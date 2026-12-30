@@ -1,0 +1,189 @@
+import Adw from 'gi://Adw';
+import Gio from 'gi://Gio';
+import Gtk from 'gi://Gtk';
+
+import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+const POSITION_OPTIONS = [
+    {nick: 'left', label: 'Left (Ubuntu default)'},
+    {nick: 'bottom', label: 'Bottom'},
+    {nick: 'right', label: 'Right'},
+];
+
+const CLICK_OPTIONS = [
+    {nick: 'focus-or-minimize', label: 'Focus or minimize'},
+    {nick: 'focus-or-cycle', label: 'Focus or cycle windows'},
+];
+
+const ACCENT_OPTIONS = [
+    {nick: 'ubuntu', label: 'Ubuntu Orange (#E95420)'},
+    {nick: 'fedora', label: 'Fedora Blue (#3584E4)'},
+    {nick: 'neutral', label: 'Neutral White'},
+];
+
+const MONITOR_OPTIONS = [
+    {nick: 'primary', label: 'Primary monitor only'},
+    {nick: 'all', label: 'All monitors'},
+];
+
+function createEnumComboRow(title, subtitle, settings, key, options) {
+    const model = Gtk.StringList.new(options.map(opt => opt.label));
+    const row = new Adw.ComboRow({
+        title,
+        subtitle,
+        model,
+    });
+
+    const currentNick = settings.get_string(key);
+    const initialIdx = Math.max(0, options.findIndex(opt => opt.nick === currentNick));
+    row.set_selected(initialIdx);
+
+    row.connect('notify::selected', () => {
+        const chosen = options[row.get_selected()];
+        if (chosen)
+            settings.set_string(key, chosen.nick);
+    });
+
+    return row;
+}
+
+export default class FedoraUbuntuDockPrefs extends ExtensionPreferences {
+    fillPreferencesWindow(window) {
+        const settings = this.getSettings();
+        window.set_default_size(560, 620);
+
+        const page = new Adw.PreferencesPage({
+            title: 'Ubuntu Dock',
+            icon_name: 'view-app-grid-symbolic',
+        });
+        window.add(page);
+
+        // Layout & Position
+        const layoutGroup = new Adw.PreferencesGroup({
+            title: 'Position and Layout',
+            description: 'Configure where the dock sits and how it reserves screen space.',
+        });
+        page.add(layoutGroup);
+
+        layoutGroup.add(createEnumComboRow(
+            'Screen edge',
+            'Choose which side of the monitor holds the dock',
+            settings,
+            'dock-position',
+            POSITION_OPTIONS
+        ));
+
+        layoutGroup.add(createEnumComboRow(
+            'Multi-monitor display',
+            'Show the dock on the primary screen or every connected monitor',
+            settings,
+            'monitor-mode',
+            MONITOR_OPTIONS
+        ));
+
+        const extendRow = new Adw.SwitchRow({
+            title: 'Panel mode (extend to edge)',
+            subtitle: 'Stretch the dock along the full height or width like Ubuntu Dock',
+        });
+        settings.bind('extend-panel', extendRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        layoutGroup.add(extendRow);
+
+        const fixedRow = new Adw.SwitchRow({
+            title: 'Keep dock permanently visible',
+            subtitle: 'When disabled, intellihide tucks the dock away behind overlapping windows',
+        });
+        settings.bind('dock-fixed', fixedRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        layoutGroup.add(fixedRow);
+
+        // Appearance
+        const styleGroup = new Adw.PreferencesGroup({
+            title: 'Appearance',
+        });
+        page.add(styleGroup);
+
+        const iconSizeRow = new Adw.SpinRow({
+            title: 'Icon size',
+            subtitle: 'Logical pixel size for application icons (24–64)',
+            adjustment: new Gtk.Adjustment({
+                lower: 24,
+                upper: 64,
+                step_increment: 2,
+                page_increment: 8,
+                value: settings.get_int('icon-size'),
+            }),
+        });
+        settings.bind('icon-size', iconSizeRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        styleGroup.add(iconSizeRow);
+
+        const opacityRow = new Adw.SpinRow({
+            title: 'Background opacity (%)',
+            subtitle: 'Transparency of the dark dock surface (10–100)',
+            adjustment: new Gtk.Adjustment({
+                lower: 10,
+                upper: 100,
+                step_increment: 5,
+                page_increment: 10,
+                value: settings.get_int('background-opacity'),
+            }),
+        });
+        settings.bind('background-opacity', opacityRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        styleGroup.add(opacityRow);
+
+        styleGroup.add(createEnumComboRow(
+            'Indicator accent color',
+            'Color for running app dots and active focus highlights',
+            settings,
+            'accent-style',
+            ACCENT_OPTIONS
+        ));
+
+        // Behavior & Items
+        const behaviorGroup = new Adw.PreferencesGroup({
+            title: 'Behavior and Shortcuts',
+        });
+        page.add(behaviorGroup);
+
+        behaviorGroup.add(createEnumComboRow(
+            'Click action',
+            'Behavior when clicking a running, focused application',
+            settings,
+            'click-action',
+            CLICK_OPTIONS
+        ));
+
+        const trashRow = new Adw.SwitchRow({
+            title: 'Show Trash icon',
+            subtitle: 'Display a Trash shortcut with live empty/full status',
+        });
+        settings.bind('show-trash', trashRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        behaviorGroup.add(trashRow);
+
+        const appsBtnRow = new Adw.SwitchRow({
+            title: 'Show Applications button',
+            subtitle: 'Display the 9-dot application grid toggle at the end of the dock',
+        });
+        settings.bind('show-apps-button', appsBtnRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        behaviorGroup.add(appsBtnRow);
+
+        // Reset
+        const resetGroup = new Adw.PreferencesGroup();
+        page.add(resetGroup);
+
+        const resetRow = new Adw.ActionRow({
+            title: 'Reset to Ubuntu defaults',
+            subtitle: 'Restore left panel mode, orange indicators, Trash, and 48px icons',
+        });
+        const resetButton = new Gtk.Button({
+            label: 'Reset',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['destructive-action'],
+        });
+        resetButton.connect('clicked', () => {
+            for (const key of settings.settings_schema.list_keys())
+                settings.reset(key);
+            window.close();
+        });
+        resetRow.add_suffix(resetButton);
+        resetGroup.add(resetRow);
+    }
+}

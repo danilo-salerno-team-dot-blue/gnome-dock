@@ -1,0 +1,142 @@
+.fud-dock {
+    padding: 6px 4px;
+    border-color: rgba(255, 255, 255, 0.08);
+    border-style: solid;
+    border-width: 0;
+}
+
+.fud-dock.fud-extended.fud-pos-left {
+    border-right-width: 1px;
+}
+
+.fud-dock.fud-extended.fud-pos-right {
+    border-left-width: 1px;
+}
+
+.fud-dock.fud-extended.fud-pos-bottom {
+    border-top-width: 1px;
+    padding: 4px 6px;
+}
+
+.fud-dock.fud-floating {
+    border-radius: 16px;
+    border-width: 1px;
+    padding: 8px 6px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+.fud-dock.fud-floating.fud-pos-bottom {
+    padding: 6px 8px;
+}
+
+.fud-scroll {
+    background-color: transparent;
+}
+
+.fud-apps-box {
+    spacing: 4px;
+}
+
+.fud-footer-box {
+    spacing: 4px;
+    margin-top: 6px;
+}
+
+.fud-pos-bottom .fud-footer-box {
+    margin-top: 0;
+    margin-left: 6px;
+}
+
+.fud-app-item {
+    padding: 1px;
+}
+
+.fud-app-button {
+    padding: 5px;
+    border-radius: 10px;
+    background-color: transparent;
+    transition-duration: 140ms;
+}
+
+.fud-app-button:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.fud-app-button:active {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.fud-app-button.fud-focused {
+    background-color: rgba(233, 84, 32, 0.24);
+}
+
+.fud-accent-fedora .fud-app-button.fud-focused {
+    background-color: rgba(53, 132, 228, 0.26);
+}
+
+.fud-accent-neutral .fud-app-button.fud-focused {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.fud-show-apps-button {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.fud-dots-box {
+    spacing: 3px;
+}
+
+.fud-pos-left .fud-dots-box {
+    margin-left: 1px;
+}
+
+.fud-pos-right .fud-dots-box {
+    margin-right: 1px;
+}
+
+.fud-pos-bottom .fud-dots-box {
+    margin-bottom: 1px;
+}
+
+.fud-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: rgba(233, 84, 32, 0.92);
+}
+
+.fud-dot.fud-dot-focused {
+    width: 5px;
+    height: 5px;
+    background-color: #e95420;
+    box-shadow: 0 0 4px rgba(233, 84, 32, 0.75);
+}
+
+.fud-accent-fedora .fud-dot {
+    background-color: rgba(53, 132, 228, 0.92);
+}
+
+.fud-accent-fedora .fud-dot.fud-dot-focused {
+    background-color: #3584e4;
+    box-shadow: 0 0 4px rgba(53, 132, 228, 0.75);
+}
+
+.fud-accent-neutral .fud-dot {
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+.fud-accent-neutral .fud-dot.fud-dot-focused {
+    background-color: #ffffff;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+}
+
+.fud-tooltip {
+    background-color: rgba(20, 20, 22, 0.94);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.9em;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.position">
+    <value value="0" nick="left"/>
+    <value value="1" nick="bottom"/>
+    <value value="2" nick="right"/>
+  </enum>
+
+  <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.click-action">
+    <value value="0" nick="focus-or-cycle"/>
+    <value value="1" nick="focus-or-minimize"/>
+  </enum>
+
+  <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.accent-style">
+    <value value="0" nick="ubuntu"/>
+    <value value="1" nick="fedora"/>
+    <value value="2" nick="neutral"/>
+  </enum>
+
+  <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.monitor-mode">
+    <value value="0" nick="primary"/>
+    <value value="1" nick="all"/>
+  </enum>
+
+  <schema id="org.gnome.shell.extensions.fedora-ubuntu-dock"
+          path="/org/gnome/shell/extensions/fedora-ubuntu-dock/">
+
+    <key name="dock-position" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.position">
+      <default>'left'</default>
+      <summary>Dock position on screen</summary>
+      <description>Edge of the monitor where the dock is anchored (left, bottom, or right).</description>
+    </key>
+
+    <key name="extend-panel" type="b">
+      <default>true</default>
+      <summary>Extend dock to full edge</summary>
+      <description>Stretch the dock along the entire height or width of the screen edge, like Ubuntu Dock panel mode.</description>
+    </key>
+
+    <key name="dock-fixed" type="b">
+      <default>true</default>
+      <summary>Keep dock permanently visible</summary>
+      <description>Always show the dock and reserve screen space (struts) so maximized windows do not overlap it. When disabled, intellihide reveals the dock on edge hover.</description>
+    </key>
+
+    <key name="icon-size" type="i">
+      <range min="24" max="64"/>
+      <default>48</default>
+      <summary>Application icon size</summary>
+      <description>Size of application icons inside the dock in logical pixels.</description>
+    </key>
+
+    <key name="background-opacity" type="i">
+      <range min="10" max="100"/>
+      <default>82</default>
+      <summary>Dock background opacity</summary>
+      <description>Background opacity percentage for the dock surface.</description>
+    </key>
+
+    <key name="click-action" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.click-action">
+      <default>'focus-or-minimize'</default>
+      <summary>Click behavior for running apps</summary>
+      <description>Choose whether clicking a focused single-window app minimizes it or cycles windows.</description>
+    </key>
+
+    <key name="show-trash" type="b">
+      <default>true</default>
+      <summary>Show Trash icon</summary>
+      <description>Display a Trash shortcut at the end of the dock with live empty/full state.</description>
+    </key>
+
+    <key name="show-apps-button" type="b">
+      <default>true</default>
+      <summary>Show Applications button</summary>
+      <description>Display the 9-dot Show Applications grid button at the end of the dock.</description>
+    </key>
+
+    <key name="accent-style" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.accent-style">
+      <default>'ubuntu'</default>
+      <summary>Indicator accent color</summary>
+      <description>Color used for running indicator dots and focused app highlights (ubuntu, fedora, or neutral).</description>
+    </key>
+
+    <key name="monitor-mode" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.monitor-mode">
+      <default>'primary'</default>
+      <summary>Multi-monitor mode</summary>
+      <description>Show the dock on the primary monitor only or across all connected monitors.</description>
+    </key>
+
+  </schema>
+</schemalist>
