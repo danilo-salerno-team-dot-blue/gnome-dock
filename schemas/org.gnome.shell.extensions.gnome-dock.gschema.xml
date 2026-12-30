@@ -1,46 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.position">
+  <enum id="org.gnome.shell.extensions.gnome-dock.position">
     <value value="0" nick="left"/>
     <value value="1" nick="bottom"/>
     <value value="2" nick="right"/>
   </enum>
 
-  <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.dock-style">
-    <value value="0" nick="ubuntu"/>
+  <enum id="org.gnome.shell.extensions.gnome-dock.dock-style">
+    <value value="0" nick="classic"/>
     <value value="1" nick="shelf-3d"/>
-    <value value="2" nick="elementary"/>
+    <value value="2" nick="shelf-3d-dark"/>
+    <value value="3" nick="frosted"/>
   </enum>
 
-  <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.click-action">
+  <enum id="org.gnome.shell.extensions.gnome-dock.click-action">
     <value value="0" nick="focus-or-cycle"/>
     <value value="1" nick="focus-or-minimize"/>
   </enum>
 
-  <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.accent-style">
-    <value value="0" nick="ubuntu"/>
-    <value value="1" nick="fedora"/>
+  <enum id="org.gnome.shell.extensions.gnome-dock.accent-style">
+    <value value="0" nick="orange"/>
+    <value value="1" nick="blue"/>
     <value value="2" nick="neutral"/>
   </enum>
 
-  <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.monitor-mode">
+  <enum id="org.gnome.shell.extensions.gnome-dock.monitor-mode">
     <value value="0" nick="primary"/>
     <value value="1" nick="all"/>
   </enum>
 
-  <schema id="org.gnome.shell.extensions.fedora-ubuntu-dock"
-          path="/org/gnome/shell/extensions/fedora-ubuntu-dock/">
+  <schema id="org.gnome.shell.extensions.gnome-dock"
+          path="/org/gnome/shell/extensions/gnome-dock/">
 
-    <key name="dock-position" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.position">
+    <key name="dock-position" enum="org.gnome.shell.extensions.gnome-dock.position">
       <default>'bottom'</default>
       <summary>Dock position on screen</summary>
       <description>Edge of the monitor where the dock is anchored (left, bottom, or right).</description>
     </key>
 
-    <key name="dock-style" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.dock-style">
-      <default>'ubuntu'</default>
+    <key name="dock-style" enum="org.gnome.shell.extensions.gnome-dock.dock-style">
+      <default>'classic'</default>
       <summary>Dock visual theme</summary>
-      <description>Visual style of the dock surface: ubuntu (classic Yaru padding), shelf-3d (macOS Leopard 3D glass shelf), or elementary (minimalist frosted Plank style).</description>
+      <description>Visual style of the dock surface: classic, shelf-3d (light glass), shelf-3d-dark (smoked dark glass), or frosted (minimal).</description>
     </key>
 
     <key name="extend-panel" type="b">
@@ -58,14 +59,14 @@
     <key name="hover-animation" type="b">
       <default>true</default>
       <summary>Enable icon hover lift and zoom</summary>
-      <description>Gently lift and magnify app icons on hover for a tactile macOS Leopard and elementary OS feel.</description>
+      <description>Gently lift and magnify app icons on hover.</description>
     </key>
 
     <key name="icon-size" type="i">
       <range min="24" max="64"/>
       <default>48</default>
-      <summary>Application icon size</summary>
-      <description>Size of application icons inside the dock in logical pixels.</description>
+      <summary>Preferred application icon size</summary>
+      <description>Target size of application icons inside the dock in logical pixels. Automatically scales down when needed so all icons stay inside the monitor.</description>
     </key>
 
     <key name="background-opacity" type="i">
@@ -75,7 +76,7 @@
       <description>Background opacity percentage for the dock surface.</description>
     </key>
 
-    <key name="click-action" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.click-action">
+    <key name="click-action" enum="org.gnome.shell.extensions.gnome-dock.click-action">
       <default>'focus-or-minimize'</default>
       <summary>Click behavior for running apps</summary>
       <description>Choose whether clicking a focused single-window app minimizes it or cycles windows.</description>
@@ -93,13 +94,13 @@
       <description>Display the 9-dot Show Applications grid button at the end of the dock.</description>
     </key>
 
-    <key name="accent-style" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.accent-style">
-      <default>'ubuntu'</default>
+    <key name="accent-style" enum="org.gnome.shell.extensions.gnome-dock.accent-style">
+      <default>'orange'</default>
       <summary>Indicator accent color</summary>
-      <description>Color used for running indicator dots and focused app highlights (ubuntu, fedora, or neutral).</description>
+      <description>Color used for running indicator dots and focused app highlights (orange, blue, or neutral).</description>
     </key>
 
-    <key name="monitor-mode" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.monitor-mode">
+    <key name="monitor-mode" enum="org.gnome.shell.extensions.gnome-dock.monitor-mode">
       <default>'primary'</default>
       <summary>Multi-monitor mode</summary>
       <description>Show the dock on the primary monitor only or across all connected monitors.</description>

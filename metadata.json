@@ -1,16 +1,16 @@
 {
-  "uuid": "fedora-ubuntu-dock@danilo-salerno.github.io",
-  "name": "Fedora Ubuntu Dock",
-  "description": "A lightweight GNOME Shell extension bringing Ubuntu Dock styling to Fedora — bottom by default with authentic padding, plus optional macOS Leopard-style 3D glass shelf and elementary OS themes, intellihide, live Trash shortcut, and Adwaita preferences.",
-  "version": 2,
-  "version-name": "0.2.0",
+  "uuid": "gnome-dock@danilo-salerno.github.io",
+  "name": "GNOME Dock",
+  "description": "A lightweight GNOME Shell dock that replaces the built-in Overview dash with a sleek configurable dock — classic dark, frosted minimal, and 3D glass shelf themes (light & dark), responsive icon scaling, intellihide, live Trash shortcut, and Adwaita preferences.",
+  "version": 3,
+  "version-name": "0.3.0",
   "shell-version": [
     "48",
     "49",
     "50",
     "51"
   ],
-  "settings-schema": "org.gnome.shell.extensions.fedora-ubuntu-dock",
-  "gettext-domain": "fedora-ubuntu-dock",
-  "url": "https://github.com/danilo-salerno-team-dot-blue/fedora-ubuntu-dock"
+  "settings-schema": "org.gnome.shell.extensions.gnome-dock",
+  "gettext-domain": "gnome-dock",
+  "url": "https://github.com/danilo-salerno-team-dot-blue/gnome-dock"
 }

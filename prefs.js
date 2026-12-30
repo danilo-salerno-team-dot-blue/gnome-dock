@@ -6,14 +6,15 @@ import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/ex
 
 const POSITION_OPTIONS = [
     {nick: 'bottom', label: 'Bottom (default)'},
-    {nick: 'left', label: 'Left (classic Ubuntu)'},
+    {nick: 'left', label: 'Left'},
     {nick: 'right', label: 'Right'},
 ];
 
 const STYLE_OPTIONS = [
-    {nick: 'ubuntu', label: 'Ubuntu Dock (default)'},
-    {nick: 'shelf-3d', label: '3D Glass Shelf (macOS Leopard)'},
-    {nick: 'elementary', label: 'elementary OS (Plank frosted)'},
+    {nick: 'classic', label: 'Classic Dark (default)'},
+    {nick: 'shelf-3d', label: '3D Glass Shelf (Light)'},
+    {nick: 'shelf-3d-dark', label: '3D Glass Shelf (Dark)'},
+    {nick: 'frosted', label: 'Frosted Minimal'},
 ];
 
 const CLICK_OPTIONS = [
@@ -22,8 +23,8 @@ const CLICK_OPTIONS = [
 ];
 
 const ACCENT_OPTIONS = [
-    {nick: 'ubuntu', label: 'Ubuntu Orange (#E95420)'},
-    {nick: 'fedora', label: 'Fedora Blue (#3584E4)'},
+    {nick: 'orange', label: 'Orange (#E95420)'},
+    {nick: 'blue', label: 'Blue (#3584E4)'},
     {nick: 'neutral', label: 'Neutral White'},
 ];
 
@@ -53,13 +54,13 @@ function createEnumComboRow(title, subtitle, settings, key, options) {
     return row;
 }
 
-export default class FedoraUbuntuDockPrefs extends ExtensionPreferences {
+export default class GnomeDockPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         window.set_default_size(560, 680);
 
         const page = new Adw.PreferencesPage({
-            title: 'Ubuntu Dock',
+            title: 'GNOME Dock',
             icon_name: 'view-app-grid-symbolic',
         });
         window.add(page);
@@ -104,7 +105,7 @@ export default class FedoraUbuntuDockPrefs extends ExtensionPreferences {
         // Appearance & Theme
         const styleGroup = new Adw.PreferencesGroup({
             title: 'Appearance and 3D Style',
-            description: 'Switch between Ubuntu Dock padding, a macOS Leopard 3D glass shelf, or elementary OS.',
+            description: 'Switch between classic dark, frosted minimal, and light or dark 3D glass shelf themes.',
         });
         page.add(styleGroup);
 
@@ -124,8 +125,8 @@ export default class FedoraUbuntuDockPrefs extends ExtensionPreferences {
         styleGroup.add(hoverRow);
 
         const iconSizeRow = new Adw.SpinRow({
-            title: 'Icon size',
-            subtitle: 'Logical pixel size for application icons (24–64)',
+            title: 'Preferred icon size',
+            subtitle: 'Target pixel size (24–64); auto-scales down to fit all icons on screen',
             adjustment: new Gtk.Adjustment({
                 lower: 24,
                 upper: 64,
@@ -193,7 +194,7 @@ export default class FedoraUbuntuDockPrefs extends ExtensionPreferences {
 
         const resetRow = new Adw.ActionRow({
             title: 'Reset to defaults',
-            subtitle: 'Restore bottom Ubuntu Dock style, orange indicators, hover lift, Trash, and 48px icons',
+            subtitle: 'Restore bottom Classic Dark style, orange indicators, hover lift, Trash, and 48px icons',
         });
         const resetButton = new Gtk.Button({
             label: 'Reset',

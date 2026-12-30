@@ -1,7 +1,7 @@
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {UbuntuDock} from './dock.js';
+import {GnomeDock} from './dock.js';
 
 const REBUILD_KEYS = [
     'dock-position',
@@ -18,11 +18,15 @@ const REBUILD_KEYS = [
     'monitor-mode',
 ];
 
-export default class FedoraUbuntuDockExtension extends Extension {
+export default class GnomeDockExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._docks = [];
         this._settingsSignalIds = [];
+        this._oldDash = null;
+        this._oldDashSignals = [];
+        this._oldDashChildVisibility = new Map();
+        this._suppressingDash = false;
 
         this._monitorsChangedId = Main.layoutManager.connect(
             'monitors-changed',
@@ -49,6 +53,105 @@ export default class FedoraUbuntuDockExtension extends Extension {
         return primary ? [primary] : [];
     }
 
+    _getOverviewDashReserveHeight() {
+        const primary = this._docks[0];
+        if (!primary || this._settings.get_string('dock-position') !== 'bottom')
+            return 1;
+
+        return primary.getReservedOverviewHeight();
+    }
+
+    _applyOldDashSuppression() {
+        if (this._suppressingDash || !this._oldDash)
+            return;
+
+        this._suppressingDash = true;
+        try {
+            const dash = this._oldDash;
+            const isBottom = this._settings?.get_string('dock-position') === 'bottom';
+            const targetHeight = isBottom ? this._getOverviewDashReserveHeight() : 1;
+
+            // Hide all native dash children so no duplicate icons ever render
+            for (const child of dash.get_children()) {
+                if (!this._oldDashChildVisibility.has(child))
+                    this._oldDashChildVisibility.set(child, child.visible);
+                if (child.visible)
+                    child.hide();
+            }
+
+            dash.reactive = false;
+            dash.can_focus = false;
+            dash.set_opacity(0);
+
+            if (isBottom) {
+                // Keep dash invisible but reserve matching space in Overview so
+                // window previews and the App Grid stay cleanly above our dock.
+                if (!dash.visible)
+                    dash.show();
+            } else if (dash.visible) {
+                dash.hide();
+            }
+
+            if (dash.height !== targetHeight)
+                dash.set_height(targetHeight);
+        } finally {
+            this._suppressingDash = false;
+        }
+    }
+
+    _suppressOriginalDash() {
+        if (Main.overview.isDummy || !Main.overview.dash)
+            return;
+
+        if (!this._oldDash) {
+            this._oldDash = Main.overview.dash;
+            this._oldDashSignals.push(
+                [this._oldDash, this._oldDash.connect('notify::visible', () => this._applyOldDashSuppression())],
+                [this._oldDash, this._oldDash.connect('notify::opacity', () => this._applyOldDashSuppression())],
+                [this._oldDash, this._oldDash.connect('notify::height', () => this._applyOldDashSuppression())]
+            );
+        }
+
+        this._applyOldDashSuppression();
+    }
+
+    _restoreOriginalDash() {
+        if (!this._oldDash)
+            return;
+
+        for (const [obj, id] of this._oldDashSignals) {
+            try {
+                obj.disconnect(id);
+            } catch {
+                // Dash may already be disposed during shell shutdown
+            }
+        }
+        this._oldDashSignals = [];
+
+        for (const [child, wasVisible] of this._oldDashChildVisibility) {
+            try {
+                if (wasVisible)
+                    child.show();
+            } catch {
+                // Child may already be disposed
+            }
+        }
+        this._oldDashChildVisibility.clear();
+
+        try {
+            this._oldDash.reactive = true;
+            this._oldDash.can_focus = true;
+            this._oldDash.set_opacity(255);
+            this._oldDash.set_height(-1);
+            this._oldDash._maxHeight = -1;
+            this._oldDash.show();
+        } catch {
+            // Dash may already be disposed during shell shutdown
+        }
+
+        this._oldDash = null;
+    }
+
     _destroyDocks() {
         for (const dock of this._docks)
             dock.destroy();
@@ -59,13 +162,15 @@ export default class FedoraUbuntuDockExtension extends Extension {
         this._destroyDocks();
 
         for (const monitor of this._getTargetMonitors()) {
-            const dock = new UbuntuDock(
+            const dock = new GnomeDock(
                 monitor,
                 this._settings,
                 () => this.openPreferences()
             );
             this._docks.push(dock);
         }
+
+        this._suppressOriginalDash();
     }
 
     disable() {
@@ -81,6 +186,7 @@ export default class FedoraUbuntuDockExtension extends Extension {
         }
 
         this._destroyDocks();
+        this._restoreOriginalDash();
         this._settings = null;
     }
 }

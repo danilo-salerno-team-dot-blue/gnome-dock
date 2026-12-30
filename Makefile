@@ -1,10 +1,10 @@
-UUID := fedora-ubuntu-dock@danilo-salerno.github.io
+UUID := gnome-dock@danilo-salerno.github.io
 INSTALL_DIR := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 BUNDLE := dist/$(UUID).shell-extension.zip
 
 JS_FILES := extension.js dock.js intellihide.js trash.js prefs.js
 SCHEMA_DIR := schemas
-SCHEMA_XML := $(SCHEMA_DIR)/org.gnome.shell.extensions.fedora-ubuntu-dock.gschema.xml
+SCHEMA_XML := $(SCHEMA_DIR)/org.gnome.shell.extensions.gnome-dock.gschema.xml
 SCHEMA_COMPILED := $(SCHEMA_DIR)/gschemas.compiled
 
 FILES := metadata.json stylesheet.css $(JS_FILES) $(SCHEMA_XML) $(SCHEMA_COMPILED)
