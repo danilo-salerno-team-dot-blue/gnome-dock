@@ -1,59 +1,191 @@
+/* ============================================================
+ * Fedora Ubuntu Dock — Ubuntu / 3D Glass Shelf / elementary OS
+ * ============================================================ */
+
 .fud-dock {
-    padding: 6px 4px;
-    border-color: rgba(255, 255, 255, 0.08);
+    padding: 0;
+    border-color: rgba(255, 255, 255, 0.12);
     border-style: solid;
     border-width: 0;
 }
 
-.fud-dock.fud-extended.fud-pos-left {
+.fud-content-box {
+    spacing: 0;
+}
+
+/* ---------- UBUNTU DOCK STYLE (Default) ---------- */
+
+.fud-dock.fud-style-ubuntu.fud-floating {
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.fud-dock.fud-style-ubuntu.fud-floating.fud-pos-bottom .fud-content-box {
+    padding: 6px 10px 7px 10px;
+}
+
+.fud-dock.fud-style-ubuntu.fud-floating.fud-pos-left .fud-content-box,
+.fud-dock.fud-style-ubuntu.fud-floating.fud-pos-right .fud-content-box {
+    padding: 10px 7px 10px 7px;
+}
+
+.fud-dock.fud-style-ubuntu.fud-extended.fud-pos-bottom {
+    border-top-width: 1px;
+}
+
+.fud-dock.fud-style-ubuntu.fud-extended.fud-pos-bottom .fud-content-box {
+    padding: 6px 12px 6px 12px;
+}
+
+.fud-dock.fud-style-ubuntu.fud-extended.fud-pos-left {
     border-right-width: 1px;
 }
 
-.fud-dock.fud-extended.fud-pos-right {
+.fud-dock.fud-style-ubuntu.fud-extended.fud-pos-right {
     border-left-width: 1px;
 }
 
-.fud-dock.fud-extended.fud-pos-bottom {
-    border-top-width: 1px;
-    padding: 4px 6px;
+.fud-dock.fud-style-ubuntu.fud-extended.fud-pos-left .fud-content-box,
+.fud-dock.fud-style-ubuntu.fud-extended.fud-pos-right .fud-content-box {
+    padding: 8px 6px 8px 6px;
 }
 
-.fud-dock.fud-floating {
-    border-radius: 16px;
+/* ---------- 3D GLASS SHELF STYLE (macOS Leopard / Snow Leopard) ---------- */
+
+.fud-dock.fud-style-shelf-3d {
+    border-width: 0;
+    box-shadow: none;
+}
+
+.fud-dock.fud-style-shelf-3d.fud-pos-bottom .fud-content-box {
+    padding: 10px 26px 3px 26px;
+}
+
+.fud-dock.fud-style-shelf-3d.fud-extended.fud-pos-bottom .fud-content-box {
+    padding: 10px 20px 3px 20px;
+}
+
+.fud-dock.fud-style-shelf-3d.fud-pos-left .fud-content-box,
+.fud-dock.fud-style-shelf-3d.fud-pos-right .fud-content-box {
+    padding: 24px 10px 24px 10px;
+}
+
+.fud-dock.fud-style-shelf-3d .fud-app-button {
+    border-radius: 10px;
+    padding: 3px;
+}
+
+.fud-dock.fud-style-shelf-3d .fud-app-button:hover {
+    background-color: transparent;
+}
+
+.fud-dock.fud-style-shelf-3d .fud-app-button.fud-focused {
+    background-color: transparent;
+}
+
+/* ---------- ELEMENTARY OS / PLANK STYLE ---------- */
+
+.fud-dock.fud-style-elementary.fud-floating {
+    border-radius: 10px;
     border-width: 1px;
-    padding: 8px 6px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    border-color: rgba(255, 255, 255, 0.24);
+    border-bottom-color: rgba(0, 0, 0, 0.55);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.44),
+                inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-.fud-dock.fud-floating.fud-pos-bottom {
-    padding: 6px 8px;
+.fud-dock.fud-style-elementary.fud-floating.fud-pos-bottom .fud-content-box {
+    padding: 5px 12px 6px 12px;
 }
+
+.fud-dock.fud-style-elementary.fud-floating.fud-pos-left .fud-content-box,
+.fud-dock.fud-style-elementary.fud-floating.fud-pos-right .fud-content-box {
+    padding: 12px 6px 12px 6px;
+}
+
+.fud-dock.fud-style-elementary.fud-extended.fud-pos-bottom {
+    border-top-width: 1px;
+    border-top-color: rgba(255, 255, 255, 0.24);
+}
+
+.fud-dock.fud-style-elementary.fud-extended.fud-pos-bottom .fud-content-box {
+    padding: 5px 12px 6px 12px;
+}
+
+.fud-dock.fud-style-elementary .fud-app-button:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- SHARED LAYOUT ---------- */
 
 .fud-scroll {
     background-color: transparent;
 }
 
 .fud-apps-box {
-    spacing: 4px;
+    spacing: 6px;
+}
+
+.fud-style-shelf-3d .fud-apps-box {
+    spacing: 8px;
 }
 
 .fud-footer-box {
-    spacing: 4px;
-    margin-top: 6px;
+    spacing: 6px;
 }
 
-.fud-pos-bottom .fud-footer-box {
-    margin-top: 0;
-    margin-left: 6px;
+/* Subtle divider separating apps from Trash / Show Applications */
+.fud-separator {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.fud-pos-bottom .fud-separator {
+    width: 1px;
+    height: 30px;
+    margin: 0 10px 4px 10px;
+}
+
+.fud-pos-left .fud-separator,
+.fud-pos-right .fud-separator {
+    width: 30px;
+    height: 1px;
+    margin: 10px 0;
+}
+
+.fud-style-shelf-3d .fud-separator {
+    background-color: rgba(255, 255, 255, 0.42);
 }
 
 .fud-app-item {
-    padding: 1px;
+    padding: 0;
+}
+
+.fud-pos-bottom .fud-app-item {
+    padding-bottom: 6px;
+}
+
+.fud-pos-left .fud-app-item {
+    padding-left: 6px;
+}
+
+.fud-pos-right .fud-app-item {
+    padding-right: 6px;
+}
+
+.fud-style-shelf-3d.fud-pos-bottom .fud-app-item {
+    padding-bottom: 8px;
+}
+
+.fud-style-shelf-3d.fud-pos-bottom .fud-dots-box {
+    padding-bottom: 0;
 }
 
 .fud-app-button {
     padding: 5px;
-    border-radius: 10px;
+    border-radius: 12px;
     background-color: transparent;
     transition-duration: 140ms;
 }
@@ -75,60 +207,106 @@
 }
 
 .fud-accent-neutral .fud-app-button.fud-focused {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.18);
 }
 
 .fud-show-apps-button {
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.92);
 }
+
+/* ---------- RUNNING INDICATOR DOTS ---------- */
 
 .fud-dots-box {
-    spacing: 3px;
-}
-
-.fud-pos-left .fud-dots-box {
-    margin-left: 1px;
-}
-
-.fud-pos-right .fud-dots-box {
-    margin-right: 1px;
+    spacing: 4px;
 }
 
 .fud-pos-bottom .fud-dots-box {
-    margin-bottom: 1px;
+    margin-bottom: 0;
+}
+
+.fud-pos-left .fud-dots-box {
+    margin-left: 0;
+}
+
+.fud-pos-right .fud-dots-box {
+    margin-right: 0;
 }
 
 .fud-dot {
     width: 4px;
     height: 4px;
     border-radius: 999px;
-    background-color: rgba(233, 84, 32, 0.92);
+    background-color: rgba(233, 84, 32, 0.95);
 }
 
 .fud-dot.fud-dot-focused {
     width: 5px;
     height: 5px;
     background-color: #e95420;
-    box-shadow: 0 0 4px rgba(233, 84, 32, 0.75);
+    box-shadow: 0 0 5px rgba(233, 84, 32, 0.85);
 }
 
 .fud-accent-fedora .fud-dot {
-    background-color: rgba(53, 132, 228, 0.92);
+    background-color: rgba(53, 132, 228, 0.95);
 }
 
 .fud-accent-fedora .fud-dot.fud-dot-focused {
     background-color: #3584e4;
-    box-shadow: 0 0 4px rgba(53, 132, 228, 0.75);
+    box-shadow: 0 0 5px rgba(53, 132, 228, 0.85);
 }
 
 .fud-accent-neutral .fud-dot {
-    background-color: rgba(255, 255, 255, 0.85);
+    background-color: rgba(255, 255, 255, 0.9);
 }
 
 .fud-accent-neutral .fud-dot.fud-dot-focused {
     background-color: #ffffff;
-    box-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.72);
 }
+
+/* Luminous glass orb dots resting on the 3D shelf front lip */
+.fud-style-shelf-3d .fud-dot {
+    width: 5px;
+    height: 5px;
+    background-color: rgba(225, 240, 255, 0.88);
+    box-shadow: 0 0 6px rgba(180, 220, 255, 0.95),
+                0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.fud-style-shelf-3d.fud-accent-ubuntu .fud-dot.fud-dot-focused {
+    width: 6px;
+    height: 6px;
+    background-color: #ff7e4b;
+    box-shadow: 0 0 8px rgba(233, 84, 32, 0.95);
+}
+
+.fud-style-shelf-3d.fud-accent-fedora .fud-dot.fud-dot-focused {
+    width: 6px;
+    height: 6px;
+    background-color: #6ab0ff;
+    box-shadow: 0 0 8px rgba(53, 132, 228, 0.95);
+}
+
+.fud-style-shelf-3d.fud-accent-neutral .fud-dot.fud-dot-focused {
+    width: 6px;
+    height: 6px;
+    background-color: #ffffff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
+}
+
+/* Elementary OS crisp minimal pill dot */
+.fud-style-elementary .fud-dot {
+    width: 4px;
+    height: 4px;
+}
+
+.fud-style-elementary .fud-dot.fud-dot-focused {
+    width: 8px;
+    height: 3px;
+    border-radius: 999px;
+}
+
+/* ---------- TOOLTIP ---------- */
 
 .fud-tooltip {
     background-color: rgba(20, 20, 22, 0.94);

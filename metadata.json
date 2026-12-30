@@ -1,9 +1,9 @@
 {
   "uuid": "fedora-ubuntu-dock@danilo-salerno.github.io",
   "name": "Fedora Ubuntu Dock",
-  "description": "A lightweight GNOME Shell extension bringing the classic Ubuntu Dock experience to Fedora: left extended panel mode, Ubuntu-style running dot indicators, intelligent auto-hide, Trash shortcut, and clean Adwaita preferences.",
-  "version": 1,
-  "version-name": "0.1.0",
+  "description": "A lightweight GNOME Shell extension bringing Ubuntu Dock styling to Fedora — bottom by default with authentic padding, plus optional macOS Leopard-style 3D glass shelf and elementary OS themes, intellihide, live Trash shortcut, and Adwaita preferences.",
+  "version": 2,
+  "version-name": "0.2.0",
   "shell-version": [
     "48",
     "49",

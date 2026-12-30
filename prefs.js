@@ -5,9 +5,15 @@ import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 const POSITION_OPTIONS = [
-    {nick: 'left', label: 'Left (Ubuntu default)'},
-    {nick: 'bottom', label: 'Bottom'},
+    {nick: 'bottom', label: 'Bottom (default)'},
+    {nick: 'left', label: 'Left (classic Ubuntu)'},
     {nick: 'right', label: 'Right'},
+];
+
+const STYLE_OPTIONS = [
+    {nick: 'ubuntu', label: 'Ubuntu Dock (default)'},
+    {nick: 'shelf-3d', label: '3D Glass Shelf (macOS Leopard)'},
+    {nick: 'elementary', label: 'elementary OS (Plank frosted)'},
 ];
 
 const CLICK_OPTIONS = [
@@ -50,7 +56,7 @@ function createEnumComboRow(title, subtitle, settings, key, options) {
 export default class FedoraUbuntuDockPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        window.set_default_size(560, 620);
+        window.set_default_size(560, 680);
 
         const page = new Adw.PreferencesPage({
             title: 'Ubuntu Dock',
@@ -83,7 +89,7 @@ export default class FedoraUbuntuDockPrefs extends ExtensionPreferences {
 
         const extendRow = new Adw.SwitchRow({
             title: 'Panel mode (extend to edge)',
-            subtitle: 'Stretch the dock along the full height or width like Ubuntu Dock',
+            subtitle: 'Stretch the dock along the full width or height of the screen edge',
         });
         settings.bind('extend-panel', extendRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         layoutGroup.add(extendRow);
@@ -95,11 +101,27 @@ export default class FedoraUbuntuDockPrefs extends ExtensionPreferences {
         settings.bind('dock-fixed', fixedRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         layoutGroup.add(fixedRow);
 
-        // Appearance
+        // Appearance & Theme
         const styleGroup = new Adw.PreferencesGroup({
-            title: 'Appearance',
+            title: 'Appearance and 3D Style',
+            description: 'Switch between Ubuntu Dock padding, a macOS Leopard 3D glass shelf, or elementary OS.',
         });
         page.add(styleGroup);
+
+        styleGroup.add(createEnumComboRow(
+            'Dock theme',
+            'Surface geometry, glass depth, and indicator styling',
+            settings,
+            'dock-style',
+            STYLE_OPTIONS
+        ));
+
+        const hoverRow = new Adw.SwitchRow({
+            title: 'Icon hover lift and zoom',
+            subtitle: 'Gently elevate and magnify icons when hovering over the dock',
+        });
+        settings.bind('hover-animation', hoverRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        styleGroup.add(hoverRow);
 
         const iconSizeRow = new Adw.SpinRow({
             title: 'Icon size',
@@ -117,7 +139,7 @@ export default class FedoraUbuntuDockPrefs extends ExtensionPreferences {
 
         const opacityRow = new Adw.SpinRow({
             title: 'Background opacity (%)',
-            subtitle: 'Transparency of the dark dock surface (10–100)',
+            subtitle: 'Transparency of the dock surface or 3D glass shelf (10–100)',
             adjustment: new Gtk.Adjustment({
                 lower: 10,
                 upper: 100,
@@ -170,8 +192,8 @@ export default class FedoraUbuntuDockPrefs extends ExtensionPreferences {
         page.add(resetGroup);
 
         const resetRow = new Adw.ActionRow({
-            title: 'Reset to Ubuntu defaults',
-            subtitle: 'Restore left panel mode, orange indicators, Trash, and 48px icons',
+            title: 'Reset to defaults',
+            subtitle: 'Restore bottom Ubuntu Dock style, orange indicators, hover lift, Trash, and 48px icons',
         });
         const resetButton = new Gtk.Button({
             label: 'Reset',

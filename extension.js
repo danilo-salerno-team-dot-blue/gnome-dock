@@ -5,8 +5,10 @@ import {UbuntuDock} from './dock.js';
 
 const REBUILD_KEYS = [
     'dock-position',
+    'dock-style',
     'extend-panel',
     'dock-fixed',
+    'hover-animation',
     'icon-size',
     'background-opacity',
     'click-action',

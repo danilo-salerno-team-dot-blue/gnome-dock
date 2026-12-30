@@ -1,5 +1,5 @@
+import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -12,9 +12,9 @@ import {Intellihide} from './intellihide.js';
 import {TrashMonitor} from './trash.js';
 
 const ANIMATION_TIME_MS = 180;
+const HOVER_ANIMATION_MS = 135;
 const EDGE_TRIGGER_SIZE = 4;
 const MAX_INDICATOR_DOTS = 4;
-const DOCK_PADDING_EXTRA = 16;
 const TOOLTIP_OFFSET = 10;
 
 const ACCENT_CLASSES = {
@@ -23,8 +23,20 @@ const ACCENT_CLASSES = {
     neutral: 'fud-accent-neutral',
 };
 
+const STYLE_CLASSES = {
+    ubuntu: 'fud-style-ubuntu',
+    'shelf-3d': 'fud-style-shelf-3d',
+    elementary: 'fud-style-elementary',
+};
+
+const HOVER_PROFILES = {
+    ubuntu: {scale: 1.06, lift: 2},
+    'shelf-3d': {scale: 1.15, lift: 7},
+    elementary: {scale: 1.10, lift: 5},
+};
+
 /**
- * A single Ubuntu-style dock instance bound to one monitor.
+ * A single Ubuntu / 3D Shelf / elementary-style dock instance bound to one monitor.
  */
 export class UbuntuDock {
     constructor(monitor, settings, openPrefsCallback) {
@@ -34,8 +46,10 @@ export class UbuntuDock {
         this._destroyed = false;
 
         this._position = settings.get_string('dock-position');
+        this._dockStyle = settings.get_string('dock-style');
         this._extendPanel = settings.get_boolean('extend-panel');
         this._dockFixed = settings.get_boolean('dock-fixed');
+        this._hoverAnimation = settings.get_boolean('hover-animation');
         this._iconSize = settings.get_int('icon-size');
         this._opacity = settings.get_int('background-opacity');
         this._clickAction = settings.get_string('click-action');
@@ -61,7 +75,10 @@ export class UbuntuDock {
         this._trashMonitor = null;
         this._trashButton = null;
         this._trashIcon = null;
+        this._trashMenu = null;
         this._appsButton = null;
+        this._separator = null;
+        this._shelfCanvas = null;
         this._intellihide = null;
         this._edgeTrigger = null;
 
@@ -80,18 +97,37 @@ export class UbuntuDock {
         }
     }
 
+    _getDockThickness() {
+        if (this._dockStyle === 'shelf-3d')
+            return this._iconSize + 36;
+        if (this._dockStyle === 'elementary')
+            return this._iconSize + 24;
+        return this._iconSize + 22;
+    }
+
+    _getBottomMargin() {
+        if (this._extendPanel)
+            return 0;
+        if (this._dockStyle === 'shelf-3d')
+            return 0;
+        if (this._dockStyle === 'elementary')
+            return 4;
+        return 8;
+    }
+
     _buildUI() {
         const orientation = this._isVertical
             ? Clutter.Orientation.VERTICAL
             : Clutter.Orientation.HORIZONTAL;
 
         const accentClass = ACCENT_CLASSES[this._accentStyle] ?? ACCENT_CLASSES.ubuntu;
+        const styleClass = STYLE_CLASSES[this._dockStyle] ?? STYLE_CLASSES.ubuntu;
         const modeClass = this._extendPanel ? 'fud-extended' : 'fud-floating';
 
-        this._actor = new St.BoxLayout({
+        this._actor = new St.Widget({
             name: 'fedora-ubuntu-dock',
-            style_class: `fud-dock fud-pos-${this._position} ${modeClass} ${accentClass}`,
-            orientation,
+            style_class: `fud-dock fud-pos-${this._position} ${modeClass} ${styleClass} ${accentClass}`,
+            layout_manager: new Clutter.BinLayout(),
             reactive: true,
             track_hover: true,
             x_expand: false,
@@ -99,6 +135,27 @@ export class UbuntuDock {
         });
 
         this._applySurfaceStyle();
+
+        // Behind-the-icons Cairo canvas for true 3D perspective glass shelf mode
+        if (this._dockStyle === 'shelf-3d') {
+            this._shelfCanvas = new St.DrawingArea({
+                style_class: 'fud-shelf-canvas',
+                x_expand: true,
+                y_expand: true,
+            });
+            this._shelfCanvas.connect('repaint', area => this._drawShelf3D(area));
+            this._actor.add_child(this._shelfCanvas);
+        }
+
+        this._contentBox = new St.BoxLayout({
+            style_class: 'fud-content-box',
+            orientation,
+            x_expand: true,
+            y_expand: true,
+            x_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL,
+            y_align: this._isVertical ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.END,
+        });
+        this._actor.add_child(this._contentBox);
 
         // Scrollable app area keeps the dock usable on small displays
         this._appsScroll = new St.ScrollView({
@@ -114,27 +171,35 @@ export class UbuntuDock {
             style_class: 'fud-apps-box',
             orientation,
             x_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START,
-            y_align: this._isVertical ? Clutter.ActorAlign.START : Clutter.ActorAlign.CENTER,
+            y_align: this._isVertical ? Clutter.ActorAlign.START : Clutter.ActorAlign.END,
         });
         this._appsScroll.set_child(this._appsBox);
-        this._actor.add_child(this._appsScroll);
+        this._contentBox.add_child(this._appsScroll);
 
-        // Optional trailing section (Trash + Show Applications button)
-        this._footerBox = new St.BoxLayout({
-            style_class: 'fud-footer-box',
-            orientation,
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
+        // Optional trailing section (Separator + Trash + Show Applications button)
+        if (this._showTrash || this._showAppsButton) {
+            this._separator = new St.Widget({
+                style_class: 'fud-separator',
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            this._contentBox.add_child(this._separator);
 
-        if (this._showTrash)
-            this._addTrashButton();
+            this._footerBox = new St.BoxLayout({
+                style_class: 'fud-footer-box',
+                orientation,
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
+            });
 
-        if (this._showAppsButton)
-            this._addShowAppsButton();
+            if (this._showTrash)
+                this._addTrashButton();
 
-        if (this._showTrash || this._showAppsButton)
-            this._actor.add_child(this._footerBox);
+            if (this._showAppsButton)
+                this._addShowAppsButton();
+
+            this._contentBox.add_child(this._footerBox);
+        }
 
         this._tooltip = new St.Label({
             style_class: 'fud-tooltip',
@@ -154,10 +219,11 @@ export class UbuntuDock {
                 this._updateVisibility();
         });
 
-        // Update geometry whenever content size changes in floating mode
+        // Update geometry & repaint 3D shelf whenever content size changes
         this._actor.connect('notify::allocation', () => {
             if (!this._extendPanel)
                 this._positionFloating();
+            this._shelfCanvas?.queue_repaint();
         });
 
         // Hide the dock while Overview is open so GNOME's overview dash stays clean
@@ -166,15 +232,170 @@ export class UbuntuDock {
     }
 
     _applySurfaceStyle() {
-        const alpha = Math.max(0.1, Math.min(1, this._opacity / 100)).toFixed(2);
-        const dockThickness = this._iconSize + DOCK_PADDING_EXTRA;
+        const alpha = Math.max(0.1, Math.min(1, this._opacity / 100));
+        const dockThickness = this._getDockThickness();
         const sizeRule = this._isVertical
             ? `width: ${dockThickness}px;`
             : `height: ${dockThickness}px;`;
 
+        if (this._dockStyle === 'shelf-3d') {
+            // Surface is painted in Cairo on _shelfCanvas for true perspective glass
+            this._actor.set_style(`background-color: transparent; ${sizeRule}`);
+            return;
+        }
+
+        if (this._dockStyle === 'elementary') {
+            const topAlpha = (alpha * 0.68).toFixed(2);
+            const botAlpha = (alpha * 0.82).toFixed(2);
+            this._actor.set_style(
+                `background-gradient-direction: vertical; ` +
+                `background-gradient-start: rgba(34, 36, 42, ${topAlpha}); ` +
+                `background-gradient-end: rgba(18, 20, 24, ${botAlpha}); ` +
+                `${sizeRule}`
+            );
+            return;
+        }
+
+        // Authentic Ubuntu Dock Yaru dark translucent pill
+        const bgAlpha = alpha.toFixed(2);
         this._actor.set_style(
-            `background-color: rgba(26, 26, 28, ${alpha}); ${sizeRule}`
+            `background-color: rgba(29, 29, 32, ${bgAlpha}); ${sizeRule}`
         );
+    }
+
+    _drawShelf3D(area) {
+        const cr = area.get_context();
+        const [w, h] = area.get_surface_size();
+        if (w <= 2 || h <= 2) {
+            cr.$dispose();
+            return;
+        }
+
+        const alpha = Math.max(0.15, Math.min(1, this._opacity / 100));
+
+        if (this._position === 'bottom')
+            this._drawBottomShelf3D(cr, w, h, alpha);
+        else if (this._position === 'left')
+            this._drawSideShelf3D(cr, w, h, alpha, true);
+        else
+            this._drawSideShelf3D(cr, w, h, alpha, false);
+
+        cr.$dispose();
+    }
+
+    _drawBottomShelf3D(cr, w, h, alpha) {
+        const lipH = Math.max(5, Math.min(8, Math.round(h * 0.10)));
+        const shadowH = 2;
+        const bottomY = h - shadowH;
+        const frontY = bottomY - lipH;
+        const shelfTop = Math.round(h * 0.44);
+        const inset = this._extendPanel ? 0 : Math.min(28, Math.round(w * 0.055));
+
+        // Subtle contact shadow beneath the shelf
+        const shadowGrad = new Cairo.LinearGradient(0, bottomY, 0, h);
+        shadowGrad.addColorStopRGBA(0, 0, 0, 0, 0.42 * alpha);
+        shadowGrad.addColorStopRGBA(1, 0, 0, 0, 0);
+        cr.setSource(shadowGrad);
+        cr.rectangle(0, bottomY, w, shadowH);
+        cr.fill();
+
+        // Main perspective glass plane (trapezoid)
+        cr.newPath();
+        cr.moveTo(inset, shelfTop);
+        cr.lineTo(w - inset, shelfTop);
+        cr.lineTo(w - 1, frontY);
+        cr.lineTo(1, frontY);
+        cr.closePath();
+
+        const glassGrad = new Cairo.LinearGradient(0, shelfTop, 0, frontY);
+        glassGrad.addColorStopRGBA(0.0, 0.92, 0.95, 1.0, 0.28 * alpha);
+        glassGrad.addColorStopRGBA(0.45, 0.62, 0.68, 0.78, 0.22 * alpha);
+        glassGrad.addColorStopRGBA(0.88, 0.85, 0.89, 0.96, 0.34 * alpha);
+        glassGrad.addColorStopRGBA(1.0, 1.0, 1.0, 1.0, 0.44 * alpha);
+        cr.setSource(glassGrad);
+        cr.fillPreserve();
+
+        // Soft diagonal Leopard-style gloss reflection across the shelf
+        const glossGrad = new Cairo.LinearGradient(0, shelfTop, w * 0.7, frontY);
+        glossGrad.addColorStopRGBA(0.0, 1.0, 1.0, 1.0, 0.0);
+        glossGrad.addColorStopRGBA(0.32, 1.0, 1.0, 1.0, 0.14 * alpha);
+        glossGrad.addColorStopRGBA(0.55, 1.0, 1.0, 1.0, 0.03 * alpha);
+        glossGrad.addColorStopRGBA(1.0, 1.0, 1.0, 1.0, 0.0);
+        cr.setSource(glossGrad);
+        cr.fillPreserve();
+
+        // Crisp rim highlight on rear & angled sides
+        cr.setLineWidth(1);
+        cr.setSourceRGBA(1.0, 1.0, 1.0, 0.34 * alpha);
+        cr.stroke();
+
+        // Solid chamfered front glass lip / thickness edge
+        const lipGrad = new Cairo.LinearGradient(0, frontY, 0, bottomY);
+        lipGrad.addColorStopRGBA(0.0, 0.98, 0.99, 1.0, 0.62 * alpha);
+        lipGrad.addColorStopRGBA(0.28, 0.68, 0.72, 0.78, 0.56 * alpha);
+        lipGrad.addColorStopRGBA(0.82, 0.26, 0.29, 0.34, 0.66 * alpha);
+        lipGrad.addColorStopRGBA(1.0, 0.12, 0.14, 0.18, 0.74 * alpha);
+
+        cr.newPath();
+        cr.moveTo(1, frontY);
+        cr.lineTo(w - 1, frontY);
+        cr.lineTo(w - 1, bottomY);
+        cr.lineTo(1, bottomY);
+        cr.closePath();
+        cr.setSource(lipGrad);
+        cr.fill();
+
+        // Bright specular crease line along the top of the front lip
+        cr.setLineWidth(1);
+        cr.setSourceRGBA(1.0, 1.0, 1.0, 0.62 * alpha);
+        cr.moveTo(1, frontY + 0.5);
+        cr.lineTo(w - 1, frontY + 0.5);
+        cr.stroke();
+    }
+
+    _drawSideShelf3D(cr, w, h, alpha, isLeft) {
+        const lipW = Math.max(5, Math.min(8, Math.round(w * 0.10)));
+        const inset = this._extendPanel ? 0 : Math.min(26, Math.round(h * 0.055));
+
+        const outerX = isLeft ? 0 : w;
+        const innerFrontX = isLeft ? lipW : w - lipW;
+        const backX = isLeft ? Math.round(w * 0.56) : Math.round(w * 0.44);
+
+        // Side perspective glass plane
+        cr.newPath();
+        cr.moveTo(backX, inset);
+        cr.lineTo(backX, h - inset);
+        cr.lineTo(innerFrontX, h - 1);
+        cr.lineTo(innerFrontX, 1);
+        cr.closePath();
+
+        const glassGrad = new Cairo.LinearGradient(backX, 0, innerFrontX, 0);
+        glassGrad.addColorStopRGBA(0.0, 0.90, 0.94, 1.0, 0.28 * alpha);
+        glassGrad.addColorStopRGBA(0.5, 0.62, 0.68, 0.78, 0.22 * alpha);
+        glassGrad.addColorStopRGBA(1.0, 0.98, 0.99, 1.0, 0.42 * alpha);
+        cr.setSource(glassGrad);
+        cr.fillPreserve();
+
+        cr.setLineWidth(1);
+        cr.setSourceRGBA(1.0, 1.0, 1.0, 0.34 * alpha);
+        cr.stroke();
+
+        // Outer beveled lip
+        const lipX0 = isLeft ? outerX : innerFrontX;
+        const lipGrad = new Cairo.LinearGradient(lipX0, 0, lipX0 + lipW, 0);
+        if (isLeft) {
+            lipGrad.addColorStopRGBA(0.0, 0.16, 0.18, 0.22, 0.72 * alpha);
+            lipGrad.addColorStopRGBA(0.7, 0.66, 0.70, 0.76, 0.58 * alpha);
+            lipGrad.addColorStopRGBA(1.0, 0.98, 0.99, 1.0, 0.62 * alpha);
+        } else {
+            lipGrad.addColorStopRGBA(0.0, 0.98, 0.99, 1.0, 0.62 * alpha);
+            lipGrad.addColorStopRGBA(0.3, 0.66, 0.70, 0.76, 0.58 * alpha);
+            lipGrad.addColorStopRGBA(1.0, 0.16, 0.18, 0.22, 0.72 * alpha);
+        }
+
+        cr.setSource(lipGrad);
+        cr.rectangle(lipX0, 1, lipW, h - 2);
+        cr.fill();
     }
 
     _createEdgeTrigger() {
@@ -229,7 +450,7 @@ export class UbuntuDock {
     _updateGeometry() {
         const m = this._monitor;
         const topBarH = this._getTopBarHeight();
-        const thickness = this._iconSize + DOCK_PADDING_EXTRA;
+        const thickness = this._getDockThickness();
 
         if (this._extendPanel) {
             if (this._position === 'left') {
@@ -263,6 +484,7 @@ export class UbuntuDock {
         }
 
         this._positionEdgeTrigger();
+        this._shelfCanvas?.queue_repaint();
     }
 
     _positionFloating() {
@@ -271,23 +493,23 @@ export class UbuntuDock {
 
         const m = this._monitor;
         const topBarH = this._getTopBarHeight();
-        const margin = 8;
+        const margin = this._getBottomMargin();
         const [, natW] = this._actor.get_preferred_width(-1);
         const [, natH] = this._actor.get_preferred_height(-1);
-        const thickness = this._iconSize + DOCK_PADDING_EXTRA;
+        const thickness = this._getDockThickness();
 
         if (this._position === 'left') {
-            const availH = m.height - topBarH - margin * 2;
+            const availH = m.height - topBarH - 16;
             const h = Math.min(Math.max(natH, thickness), availH);
             const y = Math.round(m.y + topBarH + (m.height - topBarH - h) / 2);
             this._lastRect = {x: m.x + margin, y, width: thickness, height: h};
         } else if (this._position === 'right') {
-            const availH = m.height - topBarH - margin * 2;
+            const availH = m.height - topBarH - 16;
             const h = Math.min(Math.max(natH, thickness), availH);
             const y = Math.round(m.y + topBarH + (m.height - topBarH - h) / 2);
             this._lastRect = {x: m.x + m.width - thickness - margin, y, width: thickness, height: h};
         } else {
-            const availW = m.width - margin * 2;
+            const availW = m.width - 16;
             const w = Math.min(Math.max(natW, thickness), availW);
             const x = Math.round(m.x + (m.width - w) / 2);
             this._lastRect = {x, y: m.y + m.height - thickness - margin, width: w, height: thickness};
@@ -473,10 +695,53 @@ export class UbuntuDock {
             this._appButtons.set(app.get_id(), item);
         }
 
+        if (this._separator)
+            this._separator.visible = orderedApps.length > 0;
+
         this._updateAppStates();
 
         if (!this._extendPanel)
             this._positionFloating();
+
+        this._shelfCanvas?.queue_repaint();
+    }
+
+    _configureHoverPivot(actor) {
+        if (this._position === 'bottom')
+            actor.set_pivot_point(0.5, 1.0);
+        else if (this._position === 'left')
+            actor.set_pivot_point(0.0, 0.5);
+        else
+            actor.set_pivot_point(1.0, 0.5);
+    }
+
+    _animateHover(actor, hovered) {
+        if (!this._hoverAnimation || !actor || this._destroyed)
+            return;
+
+        const profile = HOVER_PROFILES[this._dockStyle] ?? HOVER_PROFILES.ubuntu;
+        const scale = hovered ? profile.scale : 1.0;
+        let tx = 0;
+        let ty = 0;
+
+        if (hovered) {
+            if (this._position === 'bottom')
+                ty = -profile.lift;
+            else if (this._position === 'left')
+                tx = profile.lift;
+            else
+                tx = -profile.lift;
+        }
+
+        actor.remove_all_transitions();
+        actor.ease({
+            scale_x: scale,
+            scale_y: scale,
+            translation_x: tx,
+            translation_y: ty,
+            duration: HOVER_ANIMATION_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
     }
 
     _createAppButton(app) {
@@ -484,7 +749,7 @@ export class UbuntuDock {
             style_class: 'fud-app-item',
             layout_manager: new Clutter.BinLayout(),
             x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
+            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
         });
 
         const button = new St.Button({
@@ -493,8 +758,9 @@ export class UbuntuDock {
             can_focus: true,
             track_hover: true,
             x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
+            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
         });
+        this._configureHoverPivot(button);
 
         const iconActor = app.create_icon_texture(this._iconSize);
         iconActor.set_size(this._iconSize, this._iconSize);
@@ -531,6 +797,7 @@ export class UbuntuDock {
                 const btnNum = event.get_button();
                 if (btnNum === Clutter.BUTTON_SECONDARY) {
                     this._hideTooltip();
+                    this._animateHover(button, false);
                     this._refreshAppMenu(menu, app);
                     menu.toggle();
                     return Clutter.EVENT_STOP;
@@ -545,7 +812,9 @@ export class UbuntuDock {
                 return this._handleAppScroll(app, event);
             })],
             [button, button.connect('notify::hover', () => {
-                if (button.hover && !menu.isOpen)
+                const hovered = button.hover && !menu.isOpen;
+                this._animateHover(button, hovered);
+                if (hovered)
                     this._showTooltip(button, app.get_name());
                 else
                     this._hideTooltip();
@@ -689,7 +958,14 @@ export class UbuntuDock {
     }
 
     _addTrashButton() {
-        const iconSize = Math.max(24, Math.round(this._iconSize * 0.85));
+        const iconSize = Math.max(24, Math.round(this._iconSize * 0.90));
+
+        const wrapper = new St.Widget({
+            style_class: 'fud-app-item',
+            layout_manager: new Clutter.BinLayout(),
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
+        });
 
         this._trashButton = new St.Button({
             style_class: 'fud-app-button fud-utility-button',
@@ -697,15 +973,17 @@ export class UbuntuDock {
             can_focus: true,
             track_hover: true,
             x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
+            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
         });
+        this._configureHoverPivot(this._trashButton);
 
         this._trashIcon = new St.Icon({
             icon_name: 'user-trash',
             icon_size: iconSize,
         });
         this._trashButton.set_child(this._trashIcon);
-        this._footerBox.add_child(this._trashButton);
+        wrapper.add_child(this._trashButton);
+        this._footerBox.add_child(wrapper);
 
         this._trashMonitor = new TrashMonitor(() => {
             if (this._trashIcon && !this._destroyed)
@@ -733,10 +1011,14 @@ export class UbuntuDock {
         emptyItem.connect('activate', () => this._trashMonitor?.empty());
         menu.addMenuItem(emptyItem);
 
-        this._trashButton.connect('clicked', () => this._trashMonitor?.open());
+        this._trashButton.connect('clicked', (_btn, btnNum) => {
+            if (btnNum === Clutter.BUTTON_PRIMARY || btnNum === undefined)
+                this._trashMonitor?.open();
+        });
         this._trashButton.connect('button-press-event', (_btn, event) => {
             if (event.get_button() === Clutter.BUTTON_SECONDARY) {
                 this._hideTooltip();
+                this._animateHover(this._trashButton, false);
                 emptyItem.setSensitive(!this._trashMonitor?.isEmpty);
                 menu.toggle();
                 return Clutter.EVENT_STOP;
@@ -744,7 +1026,9 @@ export class UbuntuDock {
             return Clutter.EVENT_PROPAGATE;
         });
         this._trashButton.connect('notify::hover', () => {
-            if (this._trashButton.hover && !menu.isOpen)
+            const hovered = this._trashButton.hover && !menu.isOpen;
+            this._animateHover(this._trashButton, hovered);
+            if (hovered)
                 this._showTooltip(this._trashButton, 'Trash');
             else
                 this._hideTooltip();
@@ -752,7 +1036,14 @@ export class UbuntuDock {
     }
 
     _addShowAppsButton() {
-        const iconSize = Math.max(22, Math.round(this._iconSize * 0.62));
+        const iconSize = Math.max(22, Math.round(this._iconSize * 0.64));
+
+        const wrapper = new St.Widget({
+            style_class: 'fud-app-item',
+            layout_manager: new Clutter.BinLayout(),
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
+        });
 
         this._appsButton = new St.Button({
             style_class: 'fud-app-button fud-show-apps-button',
@@ -760,15 +1051,17 @@ export class UbuntuDock {
             can_focus: true,
             track_hover: true,
             x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
+            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
         });
+        this._configureHoverPivot(this._appsButton);
 
         const icon = new St.Icon({
             icon_name: 'view-app-grid-symbolic',
             icon_size: iconSize,
         });
         this._appsButton.set_child(icon);
-        this._footerBox.add_child(this._appsButton);
+        wrapper.add_child(this._appsButton);
+        this._footerBox.add_child(wrapper);
 
         this._appsButton.connect('clicked', () => {
             this._hideTooltip();
@@ -784,7 +1077,9 @@ export class UbuntuDock {
         });
 
         this._appsButton.connect('notify::hover', () => {
-            if (this._appsButton.hover)
+            const hovered = this._appsButton.hover;
+            this._animateHover(this._appsButton, hovered);
+            if (hovered)
                 this._showTooltip(this._appsButton, 'Show Applications');
             else
                 this._hideTooltip();

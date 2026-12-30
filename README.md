@@ -1,25 +1,32 @@
 # Fedora Ubuntu Dock
 
-A lightweight, standalone GNOME Shell extension that brings the classic **Ubuntu Dock** look and workflow to **Fedora Workstation**.
+A lightweight, standalone GNOME Shell extension that brings **Ubuntu Dock** styling to **Fedora Workstation** — centered at the **bottom by default** with authentic padding and spacing, plus optional **3D Glass Shelf (macOS Leopard)** and **elementary OS** visual themes.
 
 Built from scratch as clean ESM modules for **GNOME Shell 48–51** (tested against Fedora Linux 45 / GNOME Shell 51.2 tooling).
 
+## Visual Themes
+
+Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
+
+1. **Ubuntu Dock (default)** — dark translucent Yaru-inspired pill (`rgba(29, 29, 32, alpha)`), balanced inner padding, rounded `12px` squircle hover/focus tiles, crisp orange `#E95420` running dots cleanly tucked below each icon, and a subtle divider before Trash / Show Applications.
+2. **3D Glass Shelf (macOS Leopard)** — true Cairo-rendered perspective trapezoid glass shelf with multi-stop frosted reflections, subtle diagonal gloss highlight, chamfered metallic front lip bevel, contact shadow, and luminous orb running indicators resting right on the shelf edge. Works on bottom, left, and right edges.
+3. **elementary OS (Plank frosted)** — sleek low-profile translucent bar nestled close to the edge with a crisp specular top glass edge, minimal pill focus indicators, and tactile hover bounce.
+
 ## Features
 
-- **Ubuntu-style extended panel mode**: anchored to the left edge by default and stretched cleanly below GNOME's top bar, with optional floating compact mode.
-- **Screen-edge placement**: left, bottom, or right.
-- **Fixed mode & Intellihide**: keep the dock permanently visible (reserving struts so maximized windows never overlap) or enable intelligent auto-hide with an edge-hover trigger.
-- **Running indicators**: up to 4 glowing dot indicators per app with selectable accent style — **Ubuntu Orange (`#E95420`)**, **Fedora Blue (`#3584E4`)**, or **Neutral White**.
+- **Bottom-centered by default**, with left/right placement and optional full-edge panel mode.
+- **Icon hover lift & magnification**: smooth bottom-anchored zoom and elevation (`hover-animation`).
+- **Fixed mode & Intellihide**: reserve screen space (`affectsStruts`) or automatically tuck behind overlapping windows with an edge-hover trigger.
+- **Running indicators**: up to 4 indicator dots per app with **Ubuntu Orange (`#E95420`)**, **Fedora Blue (`#3584E4`)**, or **Neutral White** accents.
 - **Smart mouse interaction**:
   - Left-click to launch, focus, minimize (configurable), or cycle windows
   - Middle-click to open a new window
   - Scroll over a running app icon to cycle its windows
   - Right-click context menu (*New Window*, *Pin/Unpin*, *Quit*, *Dock Settings*)
 - **Live Trash shortcut**: monitors `trash:///`, swaps between empty/full icons, opens Trash, and safely prompts via Nautilus D-Bus before emptying.
-- **Show Applications button**: 9-dot grid button anchored at the end of the dock.
-- **Multi-monitor support**: display on the primary monitor only or across all connected displays.
+- **Show Applications button**: 9-dot grid button anchored after the separator.
+- **Multi-monitor support**: primary monitor only or all connected displays.
 - **Automatic Overview integration**: hides while GNOME's Activities Overview is open so you never see duplicate docks.
-- **Libadwaita Preferences UI**: full GTK4/Adwaita settings window with a one-click *Reset to Ubuntu defaults* action.
 
 ## Compatibility
 
@@ -49,29 +56,19 @@ Open preferences anytime with:
 make prefs
 ```
 
-## Makefile Targets
-
-| Command | Description |
-| --- | --- |
-| `make check` | Validates `metadata.json`, GSettings schema, and ESM syntax |
-| `make build` | Compiles schemas and packages `dist/fedora-ubuntu-dock@danilo-salerno.github.io.shell-extension.zip` |
-| `make install` | Builds and installs into `~/.local/share/gnome-shell/extensions/` |
-| `make enable` / `make disable` | Enables or disables the extension via `gnome-extensions` |
-| `make prefs` | Opens the Libadwaita preferences dialog |
-| `make uninstall` | Removes the installed extension |
-| `make clean` | Deletes build artifacts and compiled schemas |
-
 ## Configuration Keys
 
 Schema: `org.gnome.shell.extensions.fedora-ubuntu-dock`
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `dock-position` | `'left'` | `'left'`, `'bottom'`, or `'right'` |
-| `extend-panel` | `true` | Full-edge Ubuntu panel mode vs. floating compact dock |
+| `dock-position` | `'bottom'` | `'bottom'`, `'left'`, or `'right'` |
+| `dock-style` | `'ubuntu'` | `'ubuntu'`, `'shelf-3d'`, or `'elementary'` |
+| `extend-panel` | `false` | Centered floating dock (`false`) vs. full-edge panel mode (`true`) |
 | `dock-fixed` | `true` | Reserve screen space (`true`) or enable intellihide (`false`) |
+| `hover-animation` | `true` | Smooth hover lift and icon magnification |
 | `icon-size` | `48` | Icon size in logical pixels (`24`–`64`) |
-| `background-opacity` | `82` | Dock surface opacity percentage (`10`–`100`) |
+| `background-opacity` | `84` | Dock surface / 3D glass opacity percentage (`10`–`100`) |
 | `click-action` | `'focus-or-minimize'` | `'focus-or-minimize'` or `'focus-or-cycle'` |
 | `show-trash` | `true` | Show live Trash icon |
 | `show-apps-button` | `true` | Show 9-dot Show Applications button |

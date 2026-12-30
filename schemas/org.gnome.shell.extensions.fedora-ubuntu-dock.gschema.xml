@@ -6,6 +6,12 @@
     <value value="2" nick="right"/>
   </enum>
 
+  <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.dock-style">
+    <value value="0" nick="ubuntu"/>
+    <value value="1" nick="shelf-3d"/>
+    <value value="2" nick="elementary"/>
+  </enum>
+
   <enum id="org.gnome.shell.extensions.fedora-ubuntu-dock.click-action">
     <value value="0" nick="focus-or-cycle"/>
     <value value="1" nick="focus-or-minimize"/>
@@ -26,21 +32,33 @@
           path="/org/gnome/shell/extensions/fedora-ubuntu-dock/">
 
     <key name="dock-position" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.position">
-      <default>'left'</default>
+      <default>'bottom'</default>
       <summary>Dock position on screen</summary>
       <description>Edge of the monitor where the dock is anchored (left, bottom, or right).</description>
     </key>
 
+    <key name="dock-style" enum="org.gnome.shell.extensions.fedora-ubuntu-dock.dock-style">
+      <default>'ubuntu'</default>
+      <summary>Dock visual theme</summary>
+      <description>Visual style of the dock surface: ubuntu (classic Yaru padding), shelf-3d (macOS Leopard 3D glass shelf), or elementary (minimalist frosted Plank style).</description>
+    </key>
+
     <key name="extend-panel" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Extend dock to full edge</summary>
-      <description>Stretch the dock along the entire height or width of the screen edge, like Ubuntu Dock panel mode.</description>
+      <description>Stretch the dock along the entire height or width of the screen edge instead of floating centered.</description>
     </key>
 
     <key name="dock-fixed" type="b">
       <default>true</default>
       <summary>Keep dock permanently visible</summary>
       <description>Always show the dock and reserve screen space (struts) so maximized windows do not overlap it. When disabled, intellihide reveals the dock on edge hover.</description>
+    </key>
+
+    <key name="hover-animation" type="b">
+      <default>true</default>
+      <summary>Enable icon hover lift and zoom</summary>
+      <description>Gently lift and magnify app icons on hover for a tactile macOS Leopard and elementary OS feel.</description>
     </key>
 
     <key name="icon-size" type="i">
@@ -52,7 +70,7 @@
 
     <key name="background-opacity" type="i">
       <range min="10" max="100"/>
-      <default>82</default>
+      <default>84</default>
       <summary>Dock background opacity</summary>
       <description>Background opacity percentage for the dock surface.</description>
     </key>
