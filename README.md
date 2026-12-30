@@ -8,9 +8,9 @@ Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 4
 
 Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 
-1. **Classic Dark (default)** — dark translucent surface with balanced inner padding, rounded squircle hover/focus tiles, crisp running dot indicators beneath each icon, and a subtle divider before Trash / Show Applications.
-2. **3D Glass Shelf (Light)** — Cairo-rendered perspective trapezoid glass shelf with multi-stop frosted reflections, subtle diagonal gloss highlight, chamfered metallic front lip bevel, contact shadow, and luminous orb running indicators. Works on bottom, left, and right edges.
-3. **3D Glass Shelf (Dark)** — smoked obsidian glass variant of the 3D perspective shelf with cool specular edge highlights, dark anodized front bevel lip, deep contact shadow, and glowing orb indicators tuned for dark wallpapers.
+1. **3D Glass Shelf (Dark, default)** — smoked obsidian glass perspective trapezoid shelf rendered in Cairo, with cool specular edge highlights, dark anodized front bevel lip, deep contact shadow, and glowing orb indicators tuned for dark wallpapers. Works on bottom, left, and right edges.
+2. **3D Glass Shelf (Light)** — Cairo-rendered light frosted perspective glass shelf with multi-stop reflections, subtle diagonal gloss highlight, chamfered metallic front lip bevel, and luminous orb running indicators.
+3. **Classic Dark** — dark translucent surface with balanced inner padding, rounded squircle hover/focus tiles, crisp running dot indicators beneath each icon, and a subtle divider before Trash / Show Applications.
 4. **Frosted Minimal** — sleek low-profile frosted bar nestled close to the edge with a crisp top highlight edge, minimal pill focus indicators, and tactile hover bounce.
 
 ## Features
@@ -66,7 +66,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 | Key | Default | Description |
 | --- | --- | --- |
 | `dock-position` | `'bottom'` | `'bottom'`, `'left'`, or `'right'` |
-| `dock-style` | `'classic'` | `'classic'`, `'shelf-3d'`, `'shelf-3d-dark'`, or `'frosted'` |
+| `dock-style` | `'shelf-3d-dark'` | `'shelf-3d-dark'`, `'shelf-3d'`, `'classic'`, or `'frosted'` |
 | `extend-panel` | `false` | Centered floating dock (`false`) vs. full-edge panel mode (`true`) |
 | `dock-fixed` | `true` | Reserve screen space (`true`) or enable intellihide (`false`) |
 | `hover-animation` | `true` | Smooth hover lift and icon magnification |

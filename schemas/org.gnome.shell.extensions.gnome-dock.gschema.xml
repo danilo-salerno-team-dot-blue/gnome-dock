@@ -39,9 +39,9 @@
     </key>
 
     <key name="dock-style" enum="org.gnome.shell.extensions.gnome-dock.dock-style">
-      <default>'classic'</default>
+      <default>'shelf-3d-dark'</default>
       <summary>Dock visual theme</summary>
-      <description>Visual style of the dock surface: classic, shelf-3d (light glass), shelf-3d-dark (smoked dark glass), or frosted (minimal).</description>
+      <description>Visual style of the dock surface: shelf-3d-dark (smoked dark glass, default), shelf-3d (light glass), classic, or frosted (minimal).</description>
     </key>
 
     <key name="extend-panel" type="b">

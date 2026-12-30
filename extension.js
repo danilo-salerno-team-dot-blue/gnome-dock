@@ -1,20 +1,26 @@
+import GLib from 'gi://GLib';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {GnomeDock} from './dock.js';
+
+const REBUILD_DEBOUNCE_MS = 80;
+
+const LIVE_KEYS = [
+    'background-opacity',
+    'accent-style',
+    'hover-animation',
+    'click-action',
+];
 
 const REBUILD_KEYS = [
     'dock-position',
     'dock-style',
     'extend-panel',
     'dock-fixed',
-    'hover-animation',
     'icon-size',
-    'background-opacity',
-    'click-action',
     'show-trash',
     'show-apps-button',
-    'accent-style',
     'monitor-mode',
 ];
 
@@ -27,21 +33,49 @@ export default class GnomeDockExtension extends Extension {
         this._oldDashSignals = [];
         this._oldDashChildVisibility = new Map();
         this._suppressingDash = false;
+        this._rebuildTimeoutId = 0;
 
         this._monitorsChangedId = Main.layoutManager.connect(
             'monitors-changed',
-            () => this._rebuildDocks()
+            () => this._scheduleRebuildDocks()
         );
+
+        for (const key of LIVE_KEYS) {
+            const id = this._settings.connect(
+                `changed::${key}`,
+                () => {
+                    for (const dock of this._docks)
+                        dock.applyLiveSettings();
+                }
+            );
+            this._settingsSignalIds.push(id);
+        }
 
         for (const key of REBUILD_KEYS) {
             const id = this._settings.connect(
                 `changed::${key}`,
-                () => this._rebuildDocks()
+                () => this._scheduleRebuildDocks()
             );
             this._settingsSignalIds.push(id);
         }
 
         this._rebuildDocks();
+    }
+
+    _scheduleRebuildDocks() {
+        if (this._rebuildTimeoutId)
+            GLib.source_remove(this._rebuildTimeoutId);
+
+        this._rebuildTimeoutId = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT,
+            REBUILD_DEBOUNCE_MS,
+            () => {
+                this._rebuildTimeoutId = 0;
+                if (this._settings)
+                    this._rebuildDocks();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
     }
 
     _getTargetMonitors() {
@@ -174,6 +208,11 @@ export default class GnomeDockExtension extends Extension {
     }
 
     disable() {
+        if (this._rebuildTimeoutId) {
+            GLib.source_remove(this._rebuildTimeoutId);
+            this._rebuildTimeoutId = 0;
+        }
+
         if (this._monitorsChangedId) {
             Main.layoutManager.disconnect(this._monitorsChangedId);
             this._monitorsChangedId = 0;

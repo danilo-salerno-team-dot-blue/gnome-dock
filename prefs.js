@@ -11,9 +11,9 @@ const POSITION_OPTIONS = [
 ];
 
 const STYLE_OPTIONS = [
-    {nick: 'classic', label: 'Classic Dark (default)'},
+    {nick: 'shelf-3d-dark', label: '3D Glass Shelf (Dark, default)'},
     {nick: 'shelf-3d', label: '3D Glass Shelf (Light)'},
-    {nick: 'shelf-3d-dark', label: '3D Glass Shelf (Dark)'},
+    {nick: 'classic', label: 'Classic Dark'},
     {nick: 'frosted', label: 'Frosted Minimal'},
 ];
 
@@ -194,7 +194,7 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
 
         const resetRow = new Adw.ActionRow({
             title: 'Reset to defaults',
-            subtitle: 'Restore bottom Classic Dark style, orange indicators, hover lift, Trash, and 48px icons',
+            subtitle: 'Restore bottom 3D Glass Shelf (Dark), orange indicators, hover lift, Trash, and 48px icons',
         });
         const resetButton = new Gtk.Button({
             label: 'Reset',

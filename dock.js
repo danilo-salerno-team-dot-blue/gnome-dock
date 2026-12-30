@@ -80,6 +80,7 @@ export class GnomeDock {
 
         this._appButtons = new Map();
         this._buttonSignals = [];
+        this._actorSignals = [];
         this._globalSignals = [];
         this._menus = [];
         this._menuManager = new PopupMenu.PopupMenuManager(Main.uiGroup);
@@ -193,7 +194,7 @@ export class GnomeDock {
                 x_expand: true,
                 y_expand: true,
             });
-            this._shelfCanvas.connect('repaint', area => this._drawShelf3D(area));
+            this._shelfRepaintId = this._shelfCanvas.connect('repaint', area => this._drawShelf3D(area));
             this._actor.add_child(this._shelfCanvas);
         }
 
@@ -263,17 +264,40 @@ export class GnomeDock {
             trackFullscreen: true,
         });
 
-        this._actor.connect('notify::hover', () => {
-            this._pointerInside = this._actor.hover;
-            if (!this._dockFixed)
-                this._updateVisibility();
-        });
+        this._actorSignals.push(
+            this._actor.connect('notify::hover', () => {
+                this._pointerInside = this._actor.hover;
+                if (!this._dockFixed)
+                    this._updateVisibility();
+            }),
+            // Never mutate allocation synchronously inside notify::allocation;
+            // defer geometry/repaint to idle to avoid stage-view warnings.
+            this._actor.connect('notify::allocation', () => {
+                this._scheduleLayoutUpdate();
+            })
+        );
+    }
 
-        // Never mutate allocation synchronously inside notify::allocation;
-        // defer geometry/repaint to idle to avoid stage-view warnings.
-        this._actor.connect('notify::allocation', () => {
-            this._scheduleLayoutUpdate();
-        });
+    applyLiveSettings() {
+        if (this._destroyed || !this._actor)
+            return;
+
+        this._opacity = this._settings.get_int('background-opacity');
+        this._hoverAnimation = this._settings.get_boolean('hover-animation');
+        this._clickAction = this._settings.get_string('click-action');
+
+        const newAccent = this._settings.get_string('accent-style');
+        if (newAccent !== this._accentStyle) {
+            const oldClass = ACCENT_CLASSES[this._accentStyle];
+            if (oldClass)
+                this._actor.remove_style_class_name(oldClass);
+            this._accentStyle = newAccent;
+            const newClass = ACCENT_CLASSES[this._accentStyle] ?? ACCENT_CLASSES.orange;
+            this._actor.add_style_class_name(newClass);
+        }
+
+        this._applySurfaceStyle();
+        this._shelfCanvas?.queue_repaint();
     }
 
     _applySurfaceStyle() {
@@ -308,6 +332,10 @@ export class GnomeDock {
 
     _drawShelf3D(area) {
         const cr = area.get_context();
+        if (this._destroyed || !this._actor || !this._actor.get_stage()) {
+            cr.$dispose();
+            return;
+        }
         const [w, h] = area.get_surface_size();
         if (w <= 2 || h <= 2) {
             cr.$dispose();
@@ -563,7 +591,7 @@ export class GnomeDock {
     }
 
     _updateGeometry() {
-        if (!this._actor || this._destroyed)
+        if (!this._actor || this._destroyed || !this._actor.get_stage())
             return;
 
         const m = this._monitor;
@@ -606,7 +634,7 @@ export class GnomeDock {
     }
 
     _positionFloating() {
-        if (!this._actor || this._destroyed)
+        if (!this._actor || this._destroyed || !this._actor.get_stage())
             return;
 
         const m = this._monitor;
@@ -1350,7 +1378,22 @@ export class GnomeDock {
             this._edgeTrigger = null;
         }
 
+        if (this._shelfCanvas && this._shelfRepaintId) {
+            this._shelfCanvas.disconnect(this._shelfRepaintId);
+            this._shelfRepaintId = 0;
+        }
+
         if (this._actor) {
+            for (const id of this._actorSignals) {
+                try {
+                    this._actor.disconnect(id);
+                } catch {
+                    // Actor already disposed
+                }
+            }
+            this._actorSignals = [];
+            this._actor.remove_all_transitions();
+            this._actor.hide();
             Main.layoutManager.removeChrome(this._actor);
             this._actor.destroy();
             this._actor = null;
