@@ -15,8 +15,12 @@ const STYLE_OPTIONS = [
     {nick: 'shelf-3d', label: '3D Glass Shelf (Light)'},
     {nick: 'shelf-wood-dark', label: '3D Wooden Shelf (Dark Walnut)'},
     {nick: 'shelf-wood', label: '3D Wooden Shelf (Light Oak)'},
+    {nick: 'shelf-adwaita-dark', label: '3D Matte Adwaita (Dark)'},
+    {nick: 'shelf-adwaita-light', label: '3D Matte Adwaita (Light)'},
     {nick: 'classic', label: 'Adwaita Dark'},
-    {nick: 'frosted', label: 'Frosted Glass'},
+    {nick: 'adwaita-light', label: 'Adwaita Light'},
+    {nick: 'frosted', label: 'Frosted Glass (Dark)'},
+    {nick: 'frosted-light', label: 'Frosted Glass (Light)'},
 ];
 
 const CLICK_OPTIONS = [

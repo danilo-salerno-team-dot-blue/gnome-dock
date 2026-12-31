@@ -1,6 +1,6 @@
 # GNOME Dock
 
-A lightweight, standalone GNOME Shell extension that replaces the built-in Overview dash with a configurable desktop dock — centered at the bottom by default, with tight Leopard-style spacing, a dedicated running-indicator lane, unclipped hover magnification, responsive icon scaling, and six themes aligned with modern vanilla GNOME (**3D Glass Shelf Dark & Light**, **3D Wooden Shelf Dark Walnut & Light Oak**, **Adwaita Dark**, and **Frosted Glass**).
+A lightweight, standalone GNOME Shell extension that replaces the built-in Overview dash with a configurable desktop dock — centered at the bottom by default, with tight Leopard-style spacing, a dedicated running-indicator lane, unclipped hover magnification, responsive icon scaling, and **10 Dark/Light themes** aligned with modern vanilla GNOME (**3D Glass Shelf**, **3D Wooden Shelf**, **3D Matte Adwaita**, **Adwaita**, and **Frosted Glass**).
 
 Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2).
 
@@ -23,8 +23,9 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 2. **3D Glass Shelf (Light)** — brushed frosted silver-gray Leopard perspective shelf tuned for vanilla Adwaita light palettes, with the same `~61°` bevel geometry, symmetrical sheen, contact shadows, receding dashed separator, chamfered aluminum-glass front lip, and high-contrast orb running indicators.
 3. **3D Wooden Shelf (Dark Walnut)** (`shelf-wood-dark`) — oiled walnut perspective plank rendered procedurally in Cairo with wavy horizontal wood grain, warm amber specular rim, solid end-grain front bevel lip, carved champagne crosswalk separator, grounded contact shadows, and warm cream/amber orb indicators.
 4. **3D Wooden Shelf (Light Oak)** (`shelf-wood`) — Scandinavian honeyed oak perspective plank with procedural wood grain, sunlit bevel highlight, solid oak front plank edge, dark espresso-amber resting orbs for crisp contrast, and matching Show Applications squircle tile.
-5. **Adwaita Dark** (`classic`) — clean modern GNOME 51 pill dock using the native `#dash` charcoal palette (`#38383b`), proportional rounded corners, subtle hover/focus tiles, `-st-accent-color` focus ring, and crisp dot indicators in a dedicated lane below each icon.
-6. **Frosted Glass** (`frosted`) — translucent low-profile glass bar with a uniform hairline rim, subtle focused tile, minimal pill focus indicators, and full support for floating and full-edge panel modes on bottom, left, and right edges.
+5. **3D Matte Adwaita (Dark & Light)** (`shelf-adwaita-dark`, `shelf-adwaita-light`) — same `~61°` 3D shelf silhouette with a completely matte Libadwaita surface (no glass reflections, glare, or wood grain), clean chamfered lip, and grounded contact shadows.
+6. **Adwaita Dark & Light** (`classic`, `adwaita-light`) — clean modern GNOME 51 pill docks using native `#dash` charcoal (`#38383b`) and light snow (`#f6f5f4`) palettes, proportional rounded corners, subtle hover/focus tiles, and `-st-accent-color` focus ring.
+7. **Frosted Glass (Dark & Light)** (`frosted`, `frosted-light`) — translucent low-profile glass bars with a uniform hairline rim, subtle focused tile, minimal pill focus indicators, and full support for floating and full-edge panel modes.
 
 ## Features
 
@@ -96,7 +97,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 | Key | Default | Description |
 | --- | --- | --- |
 | `dock-position` | `'bottom'` | `'bottom'`, `'left'`, or `'right'` |
-| `dock-style` | `'shelf-3d-dark'` | `'shelf-3d-dark'`, `'shelf-3d'`, `'shelf-wood-dark'`, `'shelf-wood'`, `'classic'`, or `'frosted'` |
+| `dock-style` | `'shelf-3d-dark'` | `'shelf-3d-dark'`, `'shelf-3d'`, `'shelf-wood-dark'`, `'shelf-wood'`, `'shelf-adwaita-dark'`, `'shelf-adwaita-light'`, `'classic'`, `'adwaita-light'`, `'frosted'`, or `'frosted-light'` |
 | `extend-panel` | `false` | Centered floating dock (`false`) vs. full-edge panel mode (`true`) |
 | `dock-fixed` | `true` | Reserve screen space (`true`) or enable intellihide (`false`) |
 | `hover-animation` | `true` | Smooth unclipped hover lift and icon magnification |

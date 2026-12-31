@@ -13,6 +13,10 @@
     <value value="3" nick="frosted"/>
     <value value="4" nick="shelf-wood"/>
     <value value="5" nick="shelf-wood-dark"/>
+    <value value="6" nick="shelf-adwaita-light"/>
+    <value value="7" nick="shelf-adwaita-dark"/>
+    <value value="8" nick="adwaita-light"/>
+    <value value="9" nick="frosted-light"/>
   </enum>
 
   <enum id="org.gnome.shell.extensions.gnome-dock.click-action">

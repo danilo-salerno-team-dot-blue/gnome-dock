@@ -38,13 +38,26 @@ const MIN_ICON_SIZE = 22;
 const SCREEN_EDGE_GUTTER = 20;
 let failures = 0;
 
-for (const style of ['classic', 'frosted', 'shelf-3d', 'shelf-3d-dark', 'shelf-wood', 'shelf-wood-dark']) {
+const ALL_STYLES = [
+    'classic',
+    'adwaita-light',
+    'frosted',
+    'frosted-light',
+    'shelf-3d',
+    'shelf-3d-dark',
+    'shelf-wood',
+    'shelf-wood-dark',
+    'shelf-adwaita-light',
+    'shelf-adwaita-dark',
+];
+
+for (const style of ALL_STYLES) {
     for (const pos of ['bottom', 'left', 'right']) {
         for (const ext of [false, true]) {
             for (const size of [22, 24, 28, 32, 34, 36, 40, 44, 48, 56, 64]) {
                 const ctx = {
                     _dockStyle: style,
-                    _isShelf3D: style.startsWith('shelf-3d') || style.startsWith('shelf-wood'),
+                    _isShelf3D: style.startsWith('shelf-'),
                     _extendPanel: ext,
                     _position: pos,
                     _isVertical: pos !== 'bottom',
@@ -75,10 +88,10 @@ for (const style of ['classic', 'frosted', 'shelf-3d', 'shelf-3d-dark', 'shelf-w
 for (const width of [1024, 1280, 1440, 1920, 2560]) {
     for (const footer of [false, true]) {
         for (const scale of [1, 2]) {
-            for (const style of ['classic', 'frosted', 'shelf-3d', 'shelf-3d-dark', 'shelf-wood', 'shelf-wood-dark']) {
+            for (const style of ALL_STYLES) {
                 const ctx = {
                     _dockStyle: style,
-                    _isShelf3D: style.startsWith('shelf-3d') || style.startsWith('shelf-wood'),
+                    _isShelf3D: style.startsWith('shelf-'),
                     _extendPanel: false,
                     _position: 'bottom',
                     _isVertical: false,

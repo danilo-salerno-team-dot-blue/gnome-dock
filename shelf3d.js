@@ -37,7 +37,67 @@ function getActorCenterRelativeTo(actor, rootActor) {
     return {cx: x + w / 2, cy: y + h / 2, w, h};
 }
 
-function getShelfPalette(isDark, isWood) {
+function getShelfPalette(isDark, isWood, isMatte) {
+    if (isMatte && isDark) {
+        return {
+            deckStops: [
+                [0.00, 0.24, 0.24, 0.26, 0.96],
+                [1.00, 0.20, 0.20, 0.22, 0.98],
+            ],
+            horizon: [0, 0, 0, 0],
+            sheen: [0, 0, 0, 0],
+            contactStrength: 0.38,
+            flare: [0, 0, 0],
+            rung: [0.98, 0.98, 0.99, 0.55],
+            outerStroke: [0.0, 0.0, 0.0, 0.42],
+            innerRim: [1.0, 1.0, 1.0, 0.09],
+            lipStops: [
+                [0.00, 0.19, 0.19, 0.21, 0.98],
+                [1.00, 0.14, 0.14, 0.16, 0.99],
+            ],
+            crease: [1.0, 1.0, 1.0, 0.12],
+            bottomEdge: [0.0, 0.0, 0.0, 0.45],
+            shadowAlpha: 0.56,
+            sideDeck: [
+                [0.00, 0.24, 0.24, 0.26, 0.96],
+                [1.00, 0.20, 0.20, 0.22, 0.98],
+            ],
+            sideLip: [
+                [0.00, 0.14, 0.14, 0.16, 0.99],
+                [1.00, 0.19, 0.19, 0.21, 0.98],
+            ],
+        };
+    }
+    if (isMatte) {
+        return {
+            deckStops: [
+                [0.00, 0.96, 0.96, 0.95, 0.95],
+                [1.00, 0.91, 0.91, 0.90, 0.97],
+            ],
+            horizon: [0, 0, 0, 0],
+            sheen: [0, 0, 0, 0],
+            contactStrength: 0.20,
+            flare: [0, 0, 0],
+            rung: [0.22, 0.24, 0.28, 0.55],
+            outerStroke: [0.0, 0.0, 0.0, 0.16],
+            innerRim: [1.0, 1.0, 1.0, 0.65],
+            lipStops: [
+                [0.00, 0.87, 0.87, 0.86, 0.98],
+                [1.00, 0.78, 0.78, 0.77, 0.99],
+            ],
+            crease: [1.0, 1.0, 1.0, 0.70],
+            bottomEdge: [0.0, 0.0, 0.0, 0.22],
+            shadowAlpha: 0.34,
+            sideDeck: [
+                [0.00, 0.96, 0.96, 0.95, 0.95],
+                [1.00, 0.91, 0.91, 0.90, 0.97],
+            ],
+            sideLip: [
+                [0.00, 0.78, 0.78, 0.77, 0.99],
+                [1.00, 0.87, 0.87, 0.86, 0.98],
+            ],
+        };
+    }
     if (isWood && isDark) {
         return {
             deckStops: [
@@ -237,8 +297,8 @@ function addStops(grad, stops, alpha, reverse = false) {
 }
 
 function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
-    const {isDark, isWood, extendPanel, rootActor, appItems, extraButtons, separator} = ctx;
-    const pal = getShelfPalette(isDark, isWood);
+    const {isDark, isWood, isMatte, extendPanel, rootActor, appItems, extraButtons, separator} = ctx;
+    const pal = getShelfPalette(isDark, isWood, isMatte);
     const shadowH = Math.max(2, Math.round(3 * scale));
     const lipH = Math.max(Math.round(7 * scale), Math.min(Math.round(9 * scale), Math.round(h * 0.11)));
     const bottomY = h - shadowH;
@@ -275,25 +335,27 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     if (isWood)
         drawWoodGrain(cr, 0, shelfTop, w, deckH, alpha, scale, isDark, false, false);
 
-    const horizonGrad = new Cairo.LinearGradient(0, shelfTop, 0, shelfTop + deckH * 0.56);
-    const [hr, hg, hb, ha] = pal.horizon;
-    horizonGrad.addColorStopRGBA(0.0, hr, hg, hb, ha * alpha);
-    horizonGrad.addColorStopRGBA(0.5, hr, hg, hb, ha * 0.35 * alpha);
-    horizonGrad.addColorStopRGBA(1.0, hr, hg, hb, 0.0);
-    cr.setSource(horizonGrad);
-    cr.rectangle(0, shelfTop, w, deckH * 0.56);
-    cr.fill();
+    if (!isMatte) {
+        const horizonGrad = new Cairo.LinearGradient(0, shelfTop, 0, shelfTop + deckH * 0.56);
+        const [hr, hg, hb, ha] = pal.horizon;
+        horizonGrad.addColorStopRGBA(0.0, hr, hg, hb, ha * alpha);
+        horizonGrad.addColorStopRGBA(0.5, hr, hg, hb, ha * 0.35 * alpha);
+        horizonGrad.addColorStopRGBA(1.0, hr, hg, hb, 0.0);
+        cr.setSource(horizonGrad);
+        cr.rectangle(0, shelfTop, w, deckH * 0.56);
+        cr.fill();
 
-    const sheenGrad = new Cairo.LinearGradient(0, 0, w, 0);
-    const [sr, sg, sb, sa] = pal.sheen;
-    sheenGrad.addColorStopRGBA(0.00, sr, sg, sb, 0.0);
-    sheenGrad.addColorStopRGBA(0.28, sr, sg, sb, sa * 0.45 * alpha);
-    sheenGrad.addColorStopRGBA(0.50, sr, sg, sb, sa * alpha);
-    sheenGrad.addColorStopRGBA(0.72, sr, sg, sb, sa * 0.45 * alpha);
-    sheenGrad.addColorStopRGBA(1.00, sr, sg, sb, 0.0);
-    cr.setSource(sheenGrad);
-    cr.rectangle(0, shelfTop, w, deckH);
-    cr.fill();
+        const sheenGrad = new Cairo.LinearGradient(0, 0, w, 0);
+        const [sr, sg, sb, sa] = pal.sheen;
+        sheenGrad.addColorStopRGBA(0.00, sr, sg, sb, 0.0);
+        sheenGrad.addColorStopRGBA(0.28, sr, sg, sb, sa * 0.45 * alpha);
+        sheenGrad.addColorStopRGBA(0.50, sr, sg, sb, sa * alpha);
+        sheenGrad.addColorStopRGBA(0.72, sr, sg, sb, sa * 0.45 * alpha);
+        sheenGrad.addColorStopRGBA(1.00, sr, sg, sb, 0.0);
+        cr.setSource(sheenGrad);
+        cr.rectangle(0, shelfTop, w, deckH);
+        cr.fill();
+    }
 
     const contactY = shelfTop + deckH * 0.72;
     const contactStrength = pal.contactStrength * alpha;
@@ -319,7 +381,7 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
 
     for (const item of appItems) {
         const info = drawContactShadow(item.button);
-        if (info && item.dotsBox && item.dotsBox.get_n_children() > 0) {
+        if (!isMatte && info && item.dotsBox && item.dotsBox.get_n_children() > 0) {
             const isFocused = item.button.has_style_class_name('gd-focused');
             const fx = Math.max(8 * scale, info.w * (isFocused ? 0.32 : 0.24));
             const fy = Math.max(2.5 * scale, deckH * 0.16);
@@ -412,8 +474,8 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
 }
 
 function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
-    const {isDark, isWood, extendPanel} = ctx;
-    const pal = getShelfPalette(isDark, isWood);
+    const {isDark, isWood, isMatte, extendPanel} = ctx;
+    const pal = getShelfPalette(isDark, isWood, isMatte);
     const shadowW = Math.max(2, Math.round(3 * scale));
     const lipW = Math.max(Math.round(7 * scale), Math.min(Math.round(9 * scale), Math.round(w * 0.11)));
 
@@ -450,16 +512,18 @@ function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
     if (isWood)
         drawWoodGrain(cr, Math.min(backX, innerFrontX), 0, deckW, h, alpha, scale, isDark, true, false);
 
-    const sheenGrad = new Cairo.LinearGradient(0, 0, 0, h);
-    const [sr, sg, sb, sa] = pal.sheen;
-    sheenGrad.addColorStopRGBA(0.00, sr, sg, sb, 0.0);
-    sheenGrad.addColorStopRGBA(0.28, sr, sg, sb, sa * 0.45 * alpha);
-    sheenGrad.addColorStopRGBA(0.50, sr, sg, sb, sa * alpha);
-    sheenGrad.addColorStopRGBA(0.72, sr, sg, sb, sa * 0.45 * alpha);
-    sheenGrad.addColorStopRGBA(1.00, sr, sg, sb, 0.0);
-    cr.setSource(sheenGrad);
-    cr.rectangle(Math.min(backX, innerFrontX), 0, deckW, h);
-    cr.fill();
+    if (!isMatte) {
+        const sheenGrad = new Cairo.LinearGradient(0, 0, 0, h);
+        const [sr, sg, sb, sa] = pal.sheen;
+        sheenGrad.addColorStopRGBA(0.00, sr, sg, sb, 0.0);
+        sheenGrad.addColorStopRGBA(0.28, sr, sg, sb, sa * 0.45 * alpha);
+        sheenGrad.addColorStopRGBA(0.50, sr, sg, sb, sa * alpha);
+        sheenGrad.addColorStopRGBA(0.72, sr, sg, sb, sa * 0.45 * alpha);
+        sheenGrad.addColorStopRGBA(1.00, sr, sg, sb, 0.0);
+        cr.setSource(sheenGrad);
+        cr.rectangle(Math.min(backX, innerFrontX), 0, deckW, h);
+        cr.fill();
+    }
     cr.restore();
 
     cr.setLineWidth(Math.max(1, scale));

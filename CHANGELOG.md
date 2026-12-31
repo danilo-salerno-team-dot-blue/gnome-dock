@@ -4,6 +4,15 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.11.0] - 2026-12-31
+
+### Added
+- Completed the full **10-theme Dark/Light matrix** (preserving all existing enum IDs `0–5`):
+  - **3D Matte Adwaita (Dark & Light)** (`shelf-adwaita-dark`, `shelf-adwaita-light`) — same `~61°` 3D shelf silhouette rendered with a completely matte Libadwaita surface (no glass sheen, reflection flares, or wood grain), clean chamfered bevel lip, and grounded contact shadows.
+  - **Adwaita Light** (`adwaita-light`) — crisp matte snow/silver GNOME 51 pill counterpart to **Adwaita Dark**.
+  - **Frosted Glass (Light)** (`frosted-light`) — airy bright frosted glass bar counterpart to **Frosted Glass (Dark)**.
+- Added matching high-contrast Light-theme styling for running indicators, focus tiles, `.gd-running-separator`, and the Show Applications squircle tile.
+
 ## [0.10.0] - 2026-12-31
 
 ### Added

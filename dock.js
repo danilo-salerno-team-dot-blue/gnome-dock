@@ -36,16 +36,24 @@ const STYLE_CLASSES = {
     'shelf-3d-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark',
     'shelf-wood': 'gd-style-shelf-3d gd-style-shelf-wood',
     'shelf-wood-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark gd-style-shelf-wood gd-style-shelf-wood-dark',
+    'shelf-adwaita-light': 'gd-style-shelf-3d gd-style-shelf-adwaita-light',
+    'shelf-adwaita-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark gd-style-shelf-adwaita-dark',
+    'adwaita-light': 'gd-style-adwaita-light',
     frosted: 'gd-style-frosted',
+    'frosted-light': 'gd-style-frosted-light',
 };
 
 const HOVER_PROFILES = {
     classic: {scale: 1.16, lift: 5},
+    'adwaita-light': {scale: 1.16, lift: 5},
     'shelf-3d': {scale: 1.24, lift: 7},
     'shelf-3d-dark': {scale: 1.24, lift: 7},
     'shelf-wood': {scale: 1.24, lift: 7},
     'shelf-wood-dark': {scale: 1.24, lift: 7},
+    'shelf-adwaita-light': {scale: 1.24, lift: 7},
+    'shelf-adwaita-dark': {scale: 1.24, lift: 7},
     frosted: {scale: 1.16, lift: 5},
+    'frosted-light': {scale: 1.16, lift: 5},
 };
 
 /**
@@ -73,9 +81,10 @@ export class GnomeDock {
         this._accentStyle = settings.get_string('accent-style');
 
         this._isVertical = this._position === 'left' || this._position === 'right';
-        this._isShelf3D = this._dockStyle.startsWith('shelf-3d') || this._dockStyle.startsWith('shelf-wood');
-        this._isShelfDark = this._dockStyle === 'shelf-3d-dark' || this._dockStyle === 'shelf-wood-dark';
+        this._isShelf3D = this._dockStyle.startsWith('shelf-');
+        this._isShelfDark = this._dockStyle.endsWith('-dark');
         this._isShelfWood = this._dockStyle.startsWith('shelf-wood');
+        this._isShelfMatte = this._dockStyle.startsWith('shelf-adwaita');
 
         this._dockHidden = false;
         this._placed = false;
@@ -175,7 +184,7 @@ export class GnomeDock {
             padCrossStart = compact ? 8 : 10;
             // Anchor the sleeker front lip cleanly above the bottom monitor edge
             padCrossEnd = compact ? 3 : 4;
-        } else if (this._dockStyle === 'frosted') {
+        } else if (this._dockStyle.startsWith('frosted')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
@@ -447,6 +456,26 @@ export class GnomeDock {
             return;
         }
 
+        if (this._dockStyle === 'frosted-light') {
+            const topAlpha = (alpha * 0.72).toFixed(2);
+            const botAlpha = (alpha * 0.84).toFixed(2);
+            this._actor.set_style(
+                `background-gradient-direction: vertical; ` +
+                `background-gradient-start: rgba(252, 252, 254, ${topAlpha}); ` +
+                `background-gradient-end: rgba(228, 232, 238, ${botAlpha}); ` +
+                `${radiusRule} ${sizeRule}`
+            );
+            return;
+        }
+
+        if (this._dockStyle === 'adwaita-light') {
+            const bgAlpha = alpha.toFixed(2);
+            this._actor.set_style(
+                `background-color: rgba(246, 245, 244, ${bgAlpha}); ${radiusRule} ${sizeRule}`
+            );
+            return;
+        }
+
         // Adwaita Dark ('classic') — matches GNOME 51 #dash neutral charcoal (#38383b)
         const bgAlpha = alpha.toFixed(2);
         this._actor.set_style(
@@ -476,6 +505,7 @@ export class GnomeDock {
             position: this._position,
             isDark: this._isShelfDark,
             isWood: this._isShelfWood,
+            isMatte: this._isShelfMatte,
             extendPanel: this._extendPanel,
             rootActor: this._actor,
             appItems: this._appButtons.values(),
