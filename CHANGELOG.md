@@ -4,6 +4,13 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.10.0] - 2026-12-31
+
+### Added
+- Two new procedural Cairo **3D Wooden Shelf** themes sharing the calibrated `~61°` Leopard perspective geometry:
+  - **3D Wooden Shelf (Dark Walnut)** (`shelf-wood-dark`) — oiled walnut plank with subtle wavy horizontal wood grain, warm amber specular rim, solid end-grain front bevel lip, carved champagne crosswalk separator, grounded contact shadows, and warm cream/amber orb indicators.
+  - **3D Wooden Shelf (Light Oak)** (`shelf-wood`) — Scandinavian honeyed oak plank with fine procedural wood grain, sunlit bevel highlight, oak front plank edge, dark espresso-amber resting orbs for crisp contrast, and matching Show Applications squircle tile.
+
 ## [0.9.0] - 2026-12-31
 
 ### Added

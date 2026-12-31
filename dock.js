@@ -34,6 +34,8 @@ const STYLE_CLASSES = {
     classic: 'gd-style-classic',
     'shelf-3d': 'gd-style-shelf-3d',
     'shelf-3d-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark',
+    'shelf-wood': 'gd-style-shelf-3d gd-style-shelf-wood',
+    'shelf-wood-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark gd-style-shelf-wood gd-style-shelf-wood-dark',
     frosted: 'gd-style-frosted',
 };
 
@@ -41,6 +43,8 @@ const HOVER_PROFILES = {
     classic: {scale: 1.16, lift: 5},
     'shelf-3d': {scale: 1.24, lift: 7},
     'shelf-3d-dark': {scale: 1.24, lift: 7},
+    'shelf-wood': {scale: 1.24, lift: 7},
+    'shelf-wood-dark': {scale: 1.24, lift: 7},
     frosted: {scale: 1.16, lift: 5},
 };
 
@@ -69,8 +73,9 @@ export class GnomeDock {
         this._accentStyle = settings.get_string('accent-style');
 
         this._isVertical = this._position === 'left' || this._position === 'right';
-        this._isShelf3D = this._dockStyle === 'shelf-3d' || this._dockStyle === 'shelf-3d-dark';
-        this._isShelfDark = this._dockStyle === 'shelf-3d-dark';
+        this._isShelf3D = this._dockStyle.startsWith('shelf-3d') || this._dockStyle.startsWith('shelf-wood');
+        this._isShelfDark = this._dockStyle === 'shelf-3d-dark' || this._dockStyle === 'shelf-wood-dark';
+        this._isShelfWood = this._dockStyle.startsWith('shelf-wood');
 
         this._dockHidden = false;
         this._placed = false;
@@ -470,6 +475,7 @@ export class GnomeDock {
         drawShelf3D(cr, w, h, Math.max(0.15, Math.min(1, this._opacity / 100)), this._getScaleFactor(), {
             position: this._position,
             isDark: this._isShelfDark,
+            isWood: this._isShelfWood,
             extendPanel: this._extendPanel,
             rootActor: this._actor,
             appItems: this._appButtons.values(),

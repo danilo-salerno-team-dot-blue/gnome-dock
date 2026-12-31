@@ -11,6 +11,8 @@
     <value value="1" nick="shelf-3d"/>
     <value value="2" nick="shelf-3d-dark"/>
     <value value="3" nick="frosted"/>
+    <value value="4" nick="shelf-wood"/>
+    <value value="5" nick="shelf-wood-dark"/>
   </enum>
 
   <enum id="org.gnome.shell.extensions.gnome-dock.click-action">

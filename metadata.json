@@ -2,7 +2,7 @@
   "uuid": "gnome-dock@danilo-salerno.github.io",
   "name": "GNOME Dock",
   "description": "A lightweight GNOME Shell dock that replaces the built-in Overview dash with tight Leopard-style spacing, responsive icon scaling, intellihide, live Trash shortcut, and Adwaita preferences — featuring 3D Glass Shelf (Dark & Light), Adwaita Dark, and Frosted Glass themes.",
-  "version-name": "0.9.0",
+  "version-name": "0.10.0",
   "shell-version": [
     "48",
     "49",

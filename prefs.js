@@ -13,6 +13,8 @@ const POSITION_OPTIONS = [
 const STYLE_OPTIONS = [
     {nick: 'shelf-3d-dark', label: '3D Glass Shelf (Dark)'},
     {nick: 'shelf-3d', label: '3D Glass Shelf (Light)'},
+    {nick: 'shelf-wood-dark', label: '3D Wooden Shelf (Dark Walnut)'},
+    {nick: 'shelf-wood', label: '3D Wooden Shelf (Light Oak)'},
     {nick: 'classic', label: 'Adwaita Dark'},
     {nick: 'frosted', label: 'Frosted Glass'},
 ];
