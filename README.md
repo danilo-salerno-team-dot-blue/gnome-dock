@@ -111,7 +111,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because extensions.gnome.org assigns and manages the integer submission version).
 
 1. Update `version-name` in `metadata.json` and add an entry to `CHANGELOG.md`.
-2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.7.4`).
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.8.0`).
 3. GitHub Actions validates the tag against `metadata.json`, runs `make check && make build`, publishes a GitHub Release with `gnome-dock@danilo-salerno.github.io.shell-extension.zip` attached, and uploads the bundle directly to extensions.gnome.org.
 
 To enable automatic uploads to extensions.gnome.org, configure these two GitHub repository secrets once:
