@@ -238,43 +238,43 @@
 
 /* Luminous glass orb dots resting on the 3D shelf front lip */
 .gd-style-shelf-3d .gd-dot {
-    width: 5px;
-    height: 5px;
-    background-color: rgba(42, 92, 168, 0.88);
-    box-shadow: 0 0 5px rgba(255, 255, 255, 0.72);
+    width: 4px;
+    height: 4px;
+    background-color: rgba(42, 92, 168, 0.90);
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.65);
 }
 
 .gd-style-shelf-3d-dark .gd-dot {
-    background-color: rgba(180, 210, 255, 0.82);
-    box-shadow: 0 0 7px rgba(130, 185, 255, 0.76);
+    background-color: rgba(190, 218, 255, 0.88);
+    box-shadow: 0 0 4px rgba(130, 185, 255, 0.72);
 }
 
 .gd-style-shelf-3d.gd-accent-system .gd-dot.gd-dot-focused {
-    width: 6px;
-    height: 6px;
-    background-color: st-mix(-st-accent-color, #ffffff, 28%);
-    box-shadow: 0 0 8px -st-accent-color;
+    width: 5px;
+    height: 5px;
+    background-color: st-mix(-st-accent-color, #ffffff, 32%);
+    box-shadow: 0 0 5px -st-accent-color;
 }
 
 .gd-style-shelf-3d.gd-accent-neutral .gd-dot.gd-dot-focused {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
     background-color: #ffffff;
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.85);
 }
 
 .gd-style-shelf-3d.gd-accent-blue .gd-dot.gd-dot-focused {
-    width: 6px;
-    height: 6px;
-    background-color: #6ab0ff;
-    box-shadow: 0 0 8px rgba(53, 132, 228, 0.92);
+    width: 5px;
+    height: 5px;
+    background-color: #78b8ff;
+    box-shadow: 0 0 5px rgba(53, 132, 228, 0.88);
 }
 
 .gd-style-shelf-3d.gd-accent-orange .gd-dot.gd-dot-focused {
-    width: 6px;
-    height: 6px;
-    background-color: #ff8a3d;
-    box-shadow: 0 0 8px rgba(237, 91, 0, 0.92);
+    width: 5px;
+    height: 5px;
+    background-color: #ff944d;
+    box-shadow: 0 0 5px rgba(237, 91, 0, 0.88);
 }
 
 /* Frosted glass minimal pill focus indicator */

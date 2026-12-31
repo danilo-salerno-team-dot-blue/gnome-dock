@@ -4,6 +4,15 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.7.3] - 2026-12-31
+
+### Changed
+- Calibrated **3D Glass Shelf (Light & Dark)** proportions to match original Mac OS X Leopard geometry:
+  - Lowered rear deck edge (`shelfTop: 0.36 → 0.46 * h`) so ~65% of every icon rises cleanly above the glass shelf.
+  - Steeper, sleeker trapezoid bevel angle (`~61°` from horizontal, `inset = 0.56 × deckH`, matched floating `padMain: 24 / 18 px`).
+  - Thinner cut-glass front bevel lip (`lipH: 7–9 px`, `0.11× h`; `shadowH: 2–3 px`) with matching side-shelf geometry.
+  - Tightened running indicator orb size (`4 / 5 px`) and glow halo (`3–5 px`) so orbs stay crisply centered on the front bevel lip without clipping at the bottom monitor edge.
+
 ## [0.7.2] - 2026-12-31
 
 ### Changed

@@ -156,11 +156,11 @@ export class GnomeDock {
         let borderRadius = 0;
 
         if (is3D) {
-            // Keep outer icons cleanly inside the Leopard trapezoid top inset (~32px max)
-            padMain = this._extendPanel ? 16 : (compact ? 24 : 34);
+            // Keep outer icons hugging the ~61° Leopard trapezoid bevel (~22px max inset)
+            padMain = this._extendPanel ? 16 : (compact ? 18 : 24);
             padCrossStart = compact ? 8 : 10;
-            // Anchor the front lip cleanly above the bottom monitor edge
-            padCrossEnd = compact ? 4 : 5;
+            // Anchor the sleeker front lip cleanly above the bottom monitor edge
+            padCrossEnd = compact ? 3 : 4;
         } else if (this._dockStyle === 'frosted') {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
@@ -1035,8 +1035,8 @@ export class GnomeDock {
             y_expand: this._isVertical,
         });
         if (this._isShelf3D) {
-            // Seat glowing orbs cleanly on the center of the front bevel lip face
-            const lipPad = m.compact ? 1 : 2;
+            // Seat glowing orbs cleanly on the center of the sleeker 7-9px front bevel lip
+            const lipPad = 1;
             if (this._position === 'left')
                 box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-left: ${lipPad}px;`);
             else if (this._position === 'right')

@@ -39,12 +39,15 @@ function getActorCenterRelativeTo(actor, rootActor) {
 
 function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     const {isDark, extendPanel, rootActor, appItems, extraButtons, separator} = ctx;
-    const shadowH = Math.max(3, Math.round(4 * scale));
-    const lipH = Math.max(Math.round(8 * scale), Math.min(Math.round(13 * scale), Math.round(h * 0.16)));
+    const shadowH = Math.max(2, Math.round(3 * scale));
+    const lipH = Math.max(Math.round(7 * scale), Math.min(Math.round(9 * scale), Math.round(h * 0.11)));
     const bottomY = h - shadowH;
     const frontY = bottomY - lipH;
-    const shelfTop = Math.round(h * 0.36);
-    const inset = extendPanel ? 0 : Math.min(Math.round(32 * scale), Math.round(w * 0.06));
+    // Match original Leopard: rear edge cuts across the lower ~35% of the icons
+    const shelfTop = Math.round(h * 0.46);
+    const deckH = frontY - shelfTop;
+    // Sleek ~61° Leopard bevel angle from horizontal (~29° off vertical)
+    const inset = extendPanel ? 0 : Math.min(Math.round(deckH * 0.56), Math.round(w * 0.05));
     const cornerR = extendPanel ? 0 : Math.max(1.5, Math.round(2.5 * scale));
 
     const shadowGrad = new Cairo.LinearGradient(0, bottomY, 0, h);
@@ -80,8 +83,6 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     }
     cr.setSource(glassGrad);
     cr.fill();
-
-    const deckH = frontY - shelfTop;
 
     const horizonGrad = new Cairo.LinearGradient(0, shelfTop, 0, shelfTop + deckH * 0.56);
     if (isDark) {
@@ -242,13 +243,14 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
 
 function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
     const {isDark, extendPanel} = ctx;
-    const shadowW = Math.max(3, Math.round(4 * scale));
-    const lipW = Math.max(Math.round(8 * scale), Math.min(Math.round(13 * scale), Math.round(w * 0.16)));
-    const inset = extendPanel ? 0 : Math.min(Math.round(30 * scale), Math.round(h * 0.06));
+    const shadowW = Math.max(2, Math.round(3 * scale));
+    const lipW = Math.max(Math.round(7 * scale), Math.min(Math.round(9 * scale), Math.round(w * 0.11)));
 
     const outerX = isLeft ? shadowW : w - shadowW;
     const innerFrontX = isLeft ? outerX + lipW : outerX - lipW;
-    const backX = isLeft ? Math.round(w * 0.60) : Math.round(w * 0.40);
+    const backX = isLeft ? Math.round(w * 0.54) : Math.round(w * 0.46);
+    const deckW = Math.abs(backX - innerFrontX);
+    const inset = extendPanel ? 0 : Math.min(Math.round(deckW * 0.56), Math.round(h * 0.05));
 
     const shadowGrad = isLeft
         ? new Cairo.LinearGradient(outerX, 0, 0, 0)
