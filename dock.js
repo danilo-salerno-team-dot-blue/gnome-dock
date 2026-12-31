@@ -342,16 +342,16 @@ export class GnomeDock {
         });
 
         this._actorSignals.push(
-            this._actor.connect('notify::hover', () => {
+            [this._actor, this._actor.connect('notify::hover', () => {
                 this._pointerInside = this._actor.hover;
                 if (!this._dockFixed)
                     this._updateVisibility();
-            }),
+            })],
             // Never mutate allocation synchronously inside notify::allocation;
             // defer geometry/repaint to idle to avoid stage-view warnings.
-            this._actor.connect('notify::allocation', () => {
+            [this._actor, this._actor.connect('notify::allocation', () => {
                 this._scheduleLayoutUpdate();
-            })
+            })]
         );
     }
 
@@ -647,7 +647,7 @@ export class GnomeDock {
         this._positionEdgeTrigger();
 
         this._edgeTriggerSignals.push(
-            this._edgeTrigger.connect('notify::hover', () => {
+            [this._edgeTrigger, this._edgeTrigger.connect('notify::hover', () => {
                 if (this._destroyed)
                     return;
                 this._edgeHovered = this._edgeTrigger.hover;
@@ -655,7 +655,7 @@ export class GnomeDock {
                     this._showDock();
                 else
                     this._scheduleHide();
-            })
+            })]
         );
 
         Main.layoutManager.addChrome(this._edgeTrigger, {

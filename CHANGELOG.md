@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.4.2] - 2026-12-31
+
+### Fixed
+- Fixed crash (`TypeError: pairs[Symbol.iterator]().next().value is not iterable`) in `GnomeDock.destroy()` caused by `_actorSignals` and `_edgeTriggerSignals` storing bare signal IDs instead of `[actor, id]` pairs — this broke settings rebuilds and left an orphaned dock on screen when disabling.
+
 ## [0.4.1] - 2026-12-31
 
 ### Fixed
