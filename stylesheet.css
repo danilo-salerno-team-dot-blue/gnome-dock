@@ -198,8 +198,8 @@
 .gd-style-shelf-3d .gd-dot {
     width: 5px;
     height: 5px;
-    background-color: rgba(225, 240, 255, 0.88);
-    box-shadow: 0 0 6px rgba(180, 220, 255, 0.92);
+    background-color: rgba(42, 92, 168, 0.88);
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.72);
 }
 
 .gd-style-shelf-3d-dark .gd-dot {

@@ -4,6 +4,23 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.7.1] - 2026-12-31
+
+### Fixed
+- Offset hover tooltips past the magnified/lifted icon bounds so zoomed `shelf-3d` icons no longer overlap the tooltip bottom edge.
+- Reset active button hover transforms immediately when disabling `hover-animation` in Preferences.
+- Set `this._destroyed = true` in `Intellihide.destroy()` and skip `is_skip_taskbar()` windows during overlap checks.
+- Guarded `TrashMonitor.refresh()` with a sequence counter to prevent out-of-order async updates during rapid `trash:///` changes.
+- Improved resting running-indicator orb contrast on **3D Glass Shelf (Light)** so unfocused running apps remain legible on the silver-white front lip.
+
+### Added
+- Added `accessible_name` labels to app, Trash, and Show Applications buttons for screen reader (Orca) support.
+- Subscribed to `St.ThemeContext::notify::scale-factor` so icon sizing and 3D shelf geometry update live when display scaling changes.
+
+### Changed
+- Extracted Cairo 3D Glass Shelf drawing helpers from `dock.js` into `shelf3d.js` and deduplicated `skip_taskbar` window filtering via `_getAppWindowsAll()`.
+- Upgraded GitHub Actions workflows to Node 24-ready majors (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`, `softprops/action-gh-release@v3`).
+
 ## [0.7.0] - 2026-12-31
 
 ### Added

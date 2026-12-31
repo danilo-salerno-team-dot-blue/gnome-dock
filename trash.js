@@ -14,6 +14,7 @@ export class TrashMonitor {
         this._isEmpty = true;
         this._destroyed = false;
         this._debounceId = 0;
+        this._refreshSeq = 0;
         this._cancellable = new Gio.Cancellable();
         this._file = Gio.File.new_for_uri(TRASH_URI);
         this._monitor = null;
@@ -58,13 +59,15 @@ export class TrashMonitor {
         if (this._destroyed)
             return;
 
+        const seq = ++this._refreshSeq;
+
         this._file.enumerate_children_async(
             Gio.FILE_ATTRIBUTE_STANDARD_NAME,
             Gio.FileQueryInfoFlags.NONE,
             GLib.PRIORITY_LOW,
             this._cancellable,
             (file, res) => {
-                if (this._destroyed)
+                if (this._destroyed || seq !== this._refreshSeq)
                     return;
 
                 let enumerator;
@@ -95,7 +98,7 @@ export class TrashMonitor {
                             });
                         }
 
-                        if (!this._destroyed && isEmpty !== this._isEmpty) {
+                        if (!this._destroyed && seq === this._refreshSeq && isEmpty !== this._isEmpty) {
                             this._isEmpty = isEmpty;
                             this._onChanged(this._isEmpty);
                         }

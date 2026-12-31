@@ -144,7 +144,7 @@ export class Intellihide {
 
         let overlapped = false;
         for (const win of windows) {
-            if (!win || win.minimized || !win.showing_on_its_workspace())
+            if (!win || win.minimized || win.is_skip_taskbar() || !win.showing_on_its_workspace())
                 continue;
 
             if (IGNORED_WINDOW_TYPES.has(win.get_window_type()))
@@ -179,6 +179,7 @@ export class Intellihide {
     }
 
     destroy() {
+        this._destroyed = true;
         if (this._debounceId) {
             GLib.source_remove(this._debounceId);
             this._debounceId = 0;
