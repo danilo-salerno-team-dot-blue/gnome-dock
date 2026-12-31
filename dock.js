@@ -1125,8 +1125,8 @@ export class GnomeDock {
         const coord = this._isVertical ? y : x;
         for (let i = 0; i < favorites.length; i++) {
             const box = favorites[i].item.container.get_allocation_box();
-            const mid = this._isVertical ? (box.y1 + box.y2) / 2 : (box.x1 + box.x2) / 2;
-            if (coord < mid)
+            const end = this._isVertical ? box.y2 : box.x2;
+            if (coord < end)
                 return {favorites, targetIdx: i, highlightItem: favorites[i].item};
         }
         return {
@@ -1152,7 +1152,7 @@ export class GnomeDock {
         this._setDropHighlight(null);
         const appId = source._gdAppId;
         const appFavorites = AppFavorites.getAppFavorites();
-        const favIds = appFavorites.getFavoriteIds();
+        const favIds = appFavorites.getFavorites().map(a => a.get_id());
         const oldIdx = favIds.indexOf(appId);
         if (oldIdx < 0)
             return false;

@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.8.1] - 2026-12-31
+
+### Fixed
+- Fixed drag-to-reorder throwing `TypeError: appFavorites.getFavoriteIds is not a function` on GNOME Shell 51 by switching to `appFavorites.getFavorites().map(a => a.get_id())`.
+- Switched drag drop slot detection to full-icon bounds (`box.x2` / `box.y2`) so dropping onto any favorite icon places the dragged item exactly at that slot.
+
 ## [0.8.0] - 2026-12-31
 
 ### Added
