@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.4.4] - 2026-12-31
+
+### Added
+- Automated extensions.gnome.org bundle upload in `.github/workflows/release.yml` using EGO's v1 REST API (`EGO_USERNAME` / `EGO_PASSWORD` secrets, URL-encoded credentials, masked token).
+
 ## [0.4.3] - 2026-12-31
 
 ### Changed
