@@ -101,6 +101,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 | `show-apps-button` | `true` | Show 9-dot Show Applications button |
 | `accent-style` | `'system'` | `'system'` (`-st-accent-color`), `'neutral'`, `'blue'`, or `'orange'` |
 | `monitor-mode` | `'primary'` | `'primary'` or `'all'` |
+| `skip-startup-overview` | `true` | Open directly to the desktop instead of Overview on login |
 
 ## Releasing
 

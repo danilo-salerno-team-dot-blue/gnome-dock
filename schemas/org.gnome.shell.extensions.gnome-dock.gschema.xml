@@ -107,5 +107,11 @@
       <description>Show the dock on the primary monitor only or across all connected monitors.</description>
     </key>
 
+    <key name="skip-startup-overview" type="b">
+      <default>true</default>
+      <summary>Skip Overview on startup</summary>
+      <description>Open directly to the desktop instead of the Activities Overview when logging in.</description>
+    </key>
+
   </schema>
 </schemalist>

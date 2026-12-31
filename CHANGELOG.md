@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.5.0] - 2026-12-31
+
+### Added
+- `skip-startup-overview` setting (enabled by default) and preferences toggle (**Start on desktop instead of Overview**): temporarily disables `Main.sessionMode.hasOverview` while `Main.layoutManager._startingUp` is true and restores it on `startup-complete` (and in `disable()`), opening directly to the desktop on login with no Overview flash.
+
 ## [0.4.5] - 2026-12-31
 
 ### Added

@@ -203,6 +203,13 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
         settings.bind('show-apps-button', appsBtnRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         behaviorGroup.add(appsBtnRow);
 
+        const skipOverviewRow = new Adw.SwitchRow({
+            title: 'Start on desktop instead of Overview',
+            subtitle: 'Skip the Activities Overview when logging in (takes effect on next login)',
+        });
+        settings.bind('skip-startup-overview', skipOverviewRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        behaviorGroup.add(skipOverviewRow);
+
         // Reset
         const resetGroup = new Adw.PreferencesGroup();
         page.add(resetGroup);

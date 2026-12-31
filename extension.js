@@ -33,6 +33,10 @@ export default class GnomeDockExtension extends Extension {
         this._oldDashSignals = [];
         this._suppressingDash = false;
         this._rebuildTimeoutId = 0;
+        this._startupCompleteId = 0;
+        this._savedHasOverview = null;
+
+        this._suppressStartupOverview();
 
         this._monitorsChangedId = Main.layoutManager.connect(
             'monitors-changed',
@@ -200,7 +204,35 @@ export default class GnomeDockExtension extends Extension {
         this._suppressOriginalDash();
     }
 
+    _suppressStartupOverview() {
+        if (!this._settings.get_boolean('skip-startup-overview'))
+            return;
+
+        if (!Main.layoutManager._startingUp)
+            return;
+
+        this._savedHasOverview = Main.sessionMode.hasOverview;
+        Main.sessionMode.hasOverview = false;
+        this._startupCompleteId = Main.layoutManager.connect('startup-complete', () => {
+            this._restoreStartupOverview();
+        });
+    }
+
+    _restoreStartupOverview() {
+        if (this._startupCompleteId) {
+            Main.layoutManager.disconnect(this._startupCompleteId);
+            this._startupCompleteId = 0;
+        }
+
+        if (this._savedHasOverview !== null) {
+            Main.sessionMode.hasOverview = this._savedHasOverview;
+            this._savedHasOverview = null;
+        }
+    }
+
     disable() {
+        this._restoreStartupOverview();
+
         if (this._rebuildTimeoutId) {
             GLib.source_remove(this._rebuildTimeoutId);
             this._rebuildTimeoutId = 0;
