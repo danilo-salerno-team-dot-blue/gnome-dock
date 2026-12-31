@@ -162,7 +162,7 @@ export class GnomeDock {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
-            padCrossEnd = compact ? 2 : 3;
+            padCrossEnd = compact ? 3 : 5;
             const rawThickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
             borderRadius = this._extendPanel ? 0 : Math.max(10, Math.min(22, Math.round(rawThickness * 0.28)));
             padMain = this._extendPanel ? 10 : Math.max(compact ? 8 : 10, Math.round(borderRadius * 0.55));
@@ -171,7 +171,7 @@ export class GnomeDock {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
-            padCrossEnd = compact ? 2 : 3;
+            padCrossEnd = compact ? 3 : 5;
             const rawThickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
             borderRadius = this._extendPanel ? 0 : Math.max(12, Math.min(24, Math.round(rawThickness * 0.30)));
             padMain = this._extendPanel ? 10 : Math.max(compact ? 9 : 11, Math.round(borderRadius * 0.55));

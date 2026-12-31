@@ -4,6 +4,14 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.4.5] - 2026-12-31
+
+### Added
+- Theme showcase banner (`assets/showcase.png`) and individual theme screenshots in `assets/` linked from `README.md` (excluded from the extension `.zip`).
+
+### Changed
+- Added `+2 px` bottom indicator clearance (`padCrossEnd`: `5 px` normal, `3 px` compact) on **Adwaita Dark** and **Frosted Glass** so focused running dots/pills sit cleanly above the bottom border.
+
 ## [0.4.4] - 2026-12-31
 
 ### Added

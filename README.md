@@ -4,6 +4,17 @@ A lightweight, standalone GNOME Shell extension that replaces the built-in Overv
 
 Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2).
 
+## Screenshots
+
+![GNOME Dock theme showcase](assets/showcase.png)
+
+| Theme | Preview |
+| --- | --- |
+| **3D Glass Shelf (Dark, default)** | ![3D Glass Shelf Dark](assets/shelf-3d-dark.png) |
+| **3D Glass Shelf (Light)** | ![3D Glass Shelf Light](assets/shelf-3d-light.png) |
+| **Adwaita Dark** (`classic`) | ![Adwaita Dark](assets/adwaita-dark.png) |
+| **Frosted Glass** (`frosted`) | ![Frosted Glass](assets/frosted-glass.png) |
+
 ## Visual Themes
 
 Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
