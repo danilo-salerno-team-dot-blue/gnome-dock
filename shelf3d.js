@@ -160,7 +160,7 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
             for (let i = 0; i < rungs; i++) {
                 const t = (i + 0.45) / rungs;
                 const tp = Math.pow(t, 1.15);
-                const ry = shelfTop + deckH * (0.10 + tp * 0.80);
+                const ry = shelfTop + deckH * (0.14 + tp * 0.74);
                 const rw = (4.5 + tp * 7.0) * scale;
                 const rh = Math.max(1.2 * scale, (1.4 + tp * 1.4) * scale);
                 const rungAlpha = (0.34 + tp * 0.36) * alpha;

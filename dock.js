@@ -98,6 +98,7 @@ export class GnomeDock {
         this._trashSpacer = null;
         this._trashMenu = null;
         this._appsButton = null;
+        this._appsTile = null;
         this._appsIcon = null;
         this._appsWrapper = null;
         this._appsSpacer = null;
@@ -183,7 +184,7 @@ export class GnomeDock {
 
         // Separator spans ~78% of the icon size, aligned with the icon slot (excluding dot lane)
         const sepLength = Math.max(18, Math.round(iconSize * 0.78));
-        const sepMargin = compact ? 5 : 7;
+        const sepMargin = is3D ? (compact ? 7 : 9) : (compact ? 5 : 7);
 
         // Button corner radius stays proportional so focused tiles never poke into dock corners
         const btnRadius = Math.max(8, Math.min(14, Math.round(slotSize * 0.26)));
@@ -847,15 +848,20 @@ export class GnomeDock {
             : `height: ${m.dotLane}px; min-height: ${m.dotLane}px;`;
 
         if (this._trashIcon && this._trashButton) {
-            const size = Math.max(18, Math.round(this._effectiveIconSize * 0.90));
+            const size = Math.min(m.slotSize - 2, Math.max(18, Math.round(this._effectiveIconSize * 0.96)));
             this._trashIcon.set_icon_size(size);
             this._trashButton.set_style(btnStyle);
             this._trashSpacer?.set_style(laneStyle);
         }
 
         if (this._appsIcon && this._appsButton) {
-            const size = Math.max(16, Math.round(this._effectiveIconSize * 0.64));
-            this._appsIcon.set_icon_size(size);
+            const tileSize = Math.min(m.slotSize - 2, Math.max(20, Math.round(this._effectiveIconSize * 0.88)));
+            const tileRadius = Math.max(6, Math.round(tileSize * 0.25));
+            const iconSize = Math.max(12, Math.round(this._effectiveIconSize * 0.54));
+            this._appsIcon.set_icon_size(iconSize);
+            this._appsTile?.set_style(
+                `width: ${tileSize}px; height: ${tileSize}px; border-radius: ${tileRadius}px;`
+            );
             this._appsButton.set_style(btnStyle);
             this._appsSpacer?.set_style(laneStyle);
         }
@@ -1291,7 +1297,8 @@ export class GnomeDock {
     }
 
     _addTrashButton() {
-        const iconSize = Math.max(18, Math.round(this._effectiveIconSize * 0.90));
+        const m = this._getLayoutMetrics();
+        const iconSize = Math.min(m.slotSize - 2, Math.max(18, Math.round(this._effectiveIconSize * 0.96)));
 
         this._trashWrapper = this._createItemContainer();
 
@@ -1371,7 +1378,10 @@ export class GnomeDock {
     }
 
     _addShowAppsButton() {
-        const iconSize = Math.max(16, Math.round(this._effectiveIconSize * 0.64));
+        const m = this._getLayoutMetrics();
+        const tileSize = Math.min(m.slotSize - 2, Math.max(20, Math.round(this._effectiveIconSize * 0.88)));
+        const tileRadius = Math.max(6, Math.round(tileSize * 0.25));
+        const iconSize = Math.max(12, Math.round(this._effectiveIconSize * 0.54));
 
         this._appsWrapper = this._createItemContainer();
 
@@ -1389,8 +1399,19 @@ export class GnomeDock {
         this._appsIcon = new St.Icon({
             icon_name: 'view-app-grid-symbolic',
             icon_size: iconSize,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
         });
-        this._appsButton.set_child(this._appsIcon);
+        this._appsTile = new St.Bin({
+            style_class: 'gd-apps-tile',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            child: this._appsIcon,
+        });
+        this._appsTile.set_style(
+            `width: ${tileSize}px; height: ${tileSize}px; border-radius: ${tileRadius}px;`
+        );
+        this._appsButton.set_child(this._appsTile);
         this._appsSpacer = this._createDotLaneBox();
         this._packItem(this._appsWrapper, this._appsButton, this._appsSpacer);
         this._footerBox.add_child(this._appsWrapper);

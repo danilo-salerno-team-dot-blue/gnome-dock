@@ -4,6 +4,13 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.7.2] - 2026-12-31
+
+### Changed
+- Wrapped the **Show Applications** 9-dot grid inside a theme-aware Adwaita squircle tile (`gd-apps-tile`) so it matches adjacent app icon weight and stays crisp on **3D Glass Shelf (Light)** as well as Dark themes.
+- Increased **Trash** icon sizing (`0.90×` → `0.96×`, capped at `slotSize - 2`) so its visual height aligns flush with neighboring app icons.
+- Gave the Leopard perspective dashed separator slightly wider horizontal breathing room on 3D shelves (`sepMargin: 9 / 7 px`) and aligned rungs from the icon baseline to the front bevel crease.
+
 ## [0.7.1] - 2026-12-31
 
 ### Fixed
