@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.5.2] - 2026-12-31
+
+### Fixed
+- Fixed `skip-startup-overview` failing on GNOME Shell 50/51 when earlier extensions load before `gnome-dock` (causing `enable()` to run after `startup-complete` or after `runStartupAnimation()` has already started): hide Overview on initial session enable even if `_startingUp` has already flipped to `false`, and also call `Main.overview.hide()` when `startup-complete` fires. Screen lock/unlock is unaffected.
+
 ## [0.5.1] - 2026-12-31
 
 ### Fixed

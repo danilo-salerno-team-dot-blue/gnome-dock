@@ -26,6 +26,9 @@ const REBUILD_KEYS = [
 
 export default class GnomeDockExtension extends Extension {
     enable() {
+        const isFirstEnable = !this._hasEnabledOnce;
+        this._hasEnabledOnce = true;
+
         this._settings = this.getSettings();
         this._docks = [];
         this._settingsSignalIds = [];
@@ -34,9 +37,10 @@ export default class GnomeDockExtension extends Extension {
         this._suppressingDash = false;
         this._rebuildTimeoutId = 0;
         this._startupCompleteId = 0;
+        this._startupHideIdleId = 0;
         this._savedHasOverview = null;
 
-        this._suppressStartupOverview();
+        this._suppressStartupOverview(isFirstEnable);
 
         this._monitorsChangedId = Main.layoutManager.connect(
             'monitors-changed',
@@ -204,21 +208,44 @@ export default class GnomeDockExtension extends Extension {
         this._suppressOriginalDash();
     }
 
-    _suppressStartupOverview() {
+    _suppressStartupOverview(isFirstEnable) {
         if (!this._settings.get_boolean('skip-startup-overview'))
             return;
 
-        if (!Main.layoutManager._startingUp)
-            return;
+        if (Main.layoutManager._startingUp) {
+            this._savedHasOverview = Main.sessionMode.hasOverview;
+            Main.sessionMode.hasOverview = false;
 
-        this._savedHasOverview = Main.sessionMode.hasOverview;
-        Main.sessionMode.hasOverview = false;
-        this._startupCompleteId = Main.layoutManager.connect('startup-complete', () => {
-            this._restoreStartupOverview();
-        });
+            if (Main.overview.visible)
+                Main.overview.hide();
+
+            this._startupCompleteId = Main.layoutManager.connect('startup-complete', () => {
+                this._restoreStartupOverview();
+                if (Main.overview.visible)
+                    Main.overview.hide();
+            });
+            return;
+        }
+
+        // On GNOME Shell 50/51, extensions load sequentially at login and
+        // earlier extensions can delay enable() until after startup-complete.
+        if (isFirstEnable && Main.overview.visible) {
+            Main.overview.hide();
+            this._startupHideIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                this._startupHideIdleId = 0;
+                if (this._settings && Main.overview.visible)
+                    Main.overview.hide();
+                return GLib.SOURCE_REMOVE;
+            });
+        }
     }
 
     _restoreStartupOverview() {
+        if (this._startupHideIdleId) {
+            GLib.source_remove(this._startupHideIdleId);
+            this._startupHideIdleId = 0;
+        }
+
         if (this._startupCompleteId) {
             Main.layoutManager.disconnect(this._startupCompleteId);
             this._startupCompleteId = 0;
