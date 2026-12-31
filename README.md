@@ -30,7 +30,7 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 ## Features
 
 - **True Overview replacement**: hides GNOME's original Overview dash cleanly (while reserving matching bottom clearance in Overview) and restores the original dash on `disable()`.
-- **Tight Leopard-style layout & dedicated dot lane**: icons stay evenly spaced (`8 px` visual gap at normal sizes, `6 px` compact) with running dots always in their own lane outside the button so they never overlap icons.
+- **Tight Leopard-style layout & dedicated dot lane**: icons stay evenly spaced (`6 px` visual gap at normal sizes, `4 px` compact) with running dots always in their own lane outside the button so they never overlap icons.
 - **Unclipped wave hover lift & magnification**: no `St.ScrollView` clipping around app icons; hovering any button smoothly elevates and magnifies it plus `±2` adjacent neighbors (`1.0 / 0.50 / 0.18` falloff), with tooltips cleared past the zoomed bounds.
 - **Responsive auto-scaling icons**: iteratively computes exact fit from layout metrics across compact/normal thresholds and live HiDPI `scale_factor` changes so icons, separator, Trash, and Show Applications always fit inside the monitor.
 - **Bottom-centered by default**, with left/right placement and optional full-edge panel mode.
@@ -115,7 +115,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because extensions.gnome.org assigns and manages the integer submission version).
 
 1. Update `version-name` in `metadata.json` and add an entry to `CHANGELOG.md`.
-2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.8.0`).
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.11.2`).
 3. GitHub Actions validates the tag against `metadata.json`, runs `make check && make build`, publishes a GitHub Release with `gnome-dock@danilo-salerno.github.io.shell-extension.zip` attached, and uploads the bundle directly to extensions.gnome.org.
 
 To enable automatic uploads to extensions.gnome.org, configure these two GitHub repository secrets once:

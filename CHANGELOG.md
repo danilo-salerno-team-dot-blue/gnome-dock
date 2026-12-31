@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.11.2] - 2026-12-31
+
+### Changed
+- Tightened icon spacing (`spacing: 0` → `6 px` visual gap at normal sizes / `4 px` compact, `~12.5–13.6%` of icon size) and separator gaps (`sepMargin: 6 / 5` on 3D, `5 / 4` on flat → `19 / 17 px` total gap) to match macOS Leopard and modern macOS Dock proportions.
+- Balanced vertical padding on flat 2D dock themes (`dotLane: 7 px`, `padCrossEnd: 3 / 2 px`) so icons sit cleanly centered inside the pill.
+
 ## [0.11.1] - 2026-12-31
 
 ### Changed

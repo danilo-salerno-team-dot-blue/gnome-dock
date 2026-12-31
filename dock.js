@@ -162,14 +162,14 @@ export class GnomeDock {
         const compact = iconSize < 36;
         const is3D = this._isShelf3D;
 
-        // Tight macOS X Leopard icon rhythm: small button padding + crisp gap
+        // Exact macOS Leopard / modern macOS icon rhythm (~12.5-13.6% visual gap)
         const btnPad = compact ? 2 : 3;
-        const spacing = compact ? 2 : 2;
+        const spacing = 0;
         const slotSize = iconSize + btnPad * 2;
 
         // Dedicated indicator lane outside the button (prevents overlap at any icon size)
         // On 3D shelves, give extra glass deck depth in front of the icons (true Leopard Z-depth)
-        const dotLane = is3D ? (compact ? 12 : 16) : (compact ? 7 : 8);
+        const dotLane = is3D ? (compact ? 12 : 16) : 7;
 
         let borderStart = 0;
         let borderEnd = 0;
@@ -188,16 +188,16 @@ export class GnomeDock {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
-            padCrossEnd = compact ? 3 : 5;
+            padCrossEnd = compact ? 2 : 3;
             const rawThickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
             borderRadius = this._extendPanel ? 0 : Math.max(10, Math.min(22, Math.round(rawThickness * 0.28)));
             padMain = this._extendPanel ? 10 : Math.max(compact ? 8 : 10, Math.round(borderRadius * 0.55));
         } else {
-            // Adwaita Dark ('classic') — clean modern GNOME 51 pill dock
+            // Adwaita Dark / Light — clean balanced modern GNOME 51 pill dock
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
-            padCrossEnd = compact ? 3 : 5;
+            padCrossEnd = compact ? 2 : 3;
             const rawThickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
             borderRadius = this._extendPanel ? 0 : Math.max(12, Math.min(24, Math.round(rawThickness * 0.30)));
             padMain = this._extendPanel ? 10 : Math.max(compact ? 9 : 11, Math.round(borderRadius * 0.55));
@@ -207,7 +207,7 @@ export class GnomeDock {
 
         // Separator spans ~78% of the icon size, aligned with the icon slot (excluding dot lane)
         const sepLength = Math.max(18, Math.round(iconSize * 0.78));
-        const sepMargin = is3D ? (compact ? 7 : 9) : (compact ? 5 : 7);
+        const sepMargin = is3D ? (compact ? 5 : 6) : (compact ? 4 : 5);
 
         // Button corner radius stays proportional so focused tiles never poke into dock corners
         const btnRadius = Math.max(8, Math.min(14, Math.round(slotSize * 0.26)));
