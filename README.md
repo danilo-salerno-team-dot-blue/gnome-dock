@@ -35,9 +35,11 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 - **Running indicators**: up to 4 indicator dots per app with **System accent** (`-st-accent-color`, default), **Neutral White**, **Blue**, or **Orange** (`#ED5B00`).
 - **Smart mouse interaction**:
   - Left-click to launch, focus, cycle windows (default), or minimize (configurable)
+  - Drag pinned favorites directly along the dock to reorder them
   - Middle-click to open a new window (hides Overview)
   - Scroll over a running app icon to cycle its windows
-  - Right-click context menu (*New Window*, *Pin/Unpin*, *Quit*, *Dock Settings*) — stays open across app state changes
+  - Right-click context menu (*Open Windows* switcher, *New Window*, *Pin/Unpin*, *Quit*, *Dock Settings*) — stays open across app state changes
+- **Unread badge counts**: listens for `com.canonical.Unity.LauncherEntry` D-Bus updates (`badges.js`) and renders crisp Adwaita pill badges (`99+` cap) on apps like Thunderbird, Slack, and Discord.
 - **Live Trash shortcut**: asynchronously monitors `trash:///`, swaps between empty/full icons, opens Trash, and prompts via Nautilus D-Bus before emptying.
 - **Show Applications button**: theme-aware Adwaita squircle tile (`gd-apps-tile`) around the 9-dot grid icon, legible on both Light and Dark themes.
 - **Accessibility**: `accessible_name` labels on app, Trash, and Show Applications buttons for screen readers (Orca).

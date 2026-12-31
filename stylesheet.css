@@ -296,6 +296,45 @@
     border-radius: 999px;
 }
 
+/* ---------- UNREAD BADGE & DRAG-TO-REORDER ---------- */
+
+.gd-badge {
+    background-color: #e01b24;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 1px 5px;
+    min-width: 16px;
+    font-size: 0.72em;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.42);
+}
+
+.gd-badge-urgent {
+    background-color: #ed5b00;
+}
+
+.gd-drop-indicator {
+    background-color: -st-accent-color;
+    border-radius: 999px;
+    box-shadow: 0 0 6px -st-accent-color;
+}
+
+.gd-drop-target {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.gd-style-shelf-3d .gd-drop-target {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.gd-menu-section-label {
+    font-size: 0.82em;
+    font-weight: 700;
+    color: rgba(250, 250, 251, 0.56);
+}
+
 /* ---------- TOOLTIP (matches GNOME 51 .dash-label pill) ---------- */
 
 .gd-tooltip {

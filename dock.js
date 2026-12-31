@@ -4,9 +4,11 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {BadgeMonitor} from './badges.js';
 import {Intellihide} from './intellihide.js';
 import {drawShelf3D} from './shelf3d.js';
 import {TrashMonitor} from './trash.js';
@@ -106,9 +108,13 @@ export class GnomeDock {
         this._shelfCanvas = null;
         this._intellihide = null;
         this._edgeTrigger = null;
+        this._badgeMonitor = null;
+        this._isDragging = false;
+        this._dropTargetButton = null;
 
         this._buildUI();
         this._connectSignals();
+        this._badgeMonitor = new BadgeMonitor((appId, state) => this._updateBadgeForApp(appId, state));
         this._rebuildApps();
         this._scheduleLayoutUpdate();
 
@@ -306,6 +312,10 @@ export class GnomeDock {
             x_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START,
             y_align: this._isVertical ? Clutter.ActorAlign.START : Clutter.ActorAlign.END,
         });
+        this._appsBox._delegate = {
+            handleDragOver: (source, actor, x, y) => this._handleDragOver(source, actor, x, y),
+            acceptDrop: (source, actor, x, y) => this._acceptDrop(source, actor, x, y),
+        };
         this._contentBox.add_child(this._appsBox);
 
         // Optional trailing section (Separator + Trash + Show Applications button)
@@ -717,7 +727,7 @@ export class GnomeDock {
             return;
         }
 
-        if (this._pointerInside || this._edgeHovered || this._menuOpenCount > 0) {
+        if (this._pointerInside || this._edgeHovered || this._menuOpenCount > 0 || this._isDragging) {
             this._showDock();
             return;
         }
@@ -743,7 +753,7 @@ export class GnomeDock {
         this._hideDelayId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 260, () => {
             this._hideDelayId = 0;
             if (!this._destroyed && !this._pointerInside && !this._edgeHovered &&
-                this._menuOpenCount === 0 && !this._dockFixed &&
+                this._menuOpenCount === 0 && !this._isDragging && !this._dockFixed &&
                 !Main.overview.visible && this._intellihide?.overlapped)
                 this._hideDock();
             return GLib.SOURCE_REMOVE;
@@ -819,6 +829,9 @@ export class GnomeDock {
     }
 
     _clearAppButtons() {
+        this._setDropHighlight(null);
+        this._isDragging = false;
+
         for (const [obj, id] of this._buttonSignals) {
             try {
                 obj.disconnect(id);
@@ -1063,8 +1076,97 @@ export class GnomeDock {
         }
     }
 
+    _applyBadgeState(badgeLabel, state) {
+        if (!badgeLabel)
+            return;
+
+        if (!state || (!state.visible && !state.urgent) || (state.visible && state.count <= 0 && !state.urgent)) {
+            badgeLabel.hide();
+            return;
+        }
+
+        if (state.visible && state.count > 0) {
+            badgeLabel.text = state.count > 99 ? '99+' : String(state.count);
+            badgeLabel.remove_style_class_name('gd-badge-urgent');
+        } else {
+            badgeLabel.text = '•';
+            badgeLabel.add_style_class_name('gd-badge-urgent');
+        }
+        badgeLabel.show();
+    }
+
+    _updateBadgeForApp(appId, state) {
+        if (this._destroyed)
+            return;
+        const item = this._appButtons.get(appId);
+        if (item?.badgeLabel)
+            this._applyBadgeState(item.badgeLabel, state);
+    }
+
+    _setDropHighlight(button) {
+        if (this._dropTargetButton === button)
+            return;
+        this._dropTargetButton?.remove_style_class_name('gd-drop-target');
+        this._dropTargetButton = button;
+        this._dropTargetButton?.add_style_class_name('gd-drop-target');
+    }
+
+    _findFavoriteDropInfo(x, y) {
+        const appFavorites = AppFavorites.getAppFavorites();
+        const favorites = [];
+        for (const item of this._appButtons.values()) {
+            const id = item.app.get_id();
+            if (appFavorites.isFavorite(id))
+                favorites.push({id, item});
+        }
+        if (favorites.length === 0)
+            return {favorites, targetIdx: 0, highlightItem: null};
+
+        const coord = this._isVertical ? y : x;
+        for (let i = 0; i < favorites.length; i++) {
+            const box = favorites[i].item.container.get_allocation_box();
+            const mid = this._isVertical ? (box.y1 + box.y2) / 2 : (box.x1 + box.x2) / 2;
+            if (coord < mid)
+                return {favorites, targetIdx: i, highlightItem: favorites[i].item};
+        }
+        return {
+            favorites,
+            targetIdx: favorites.length - 1,
+            highlightItem: favorites[favorites.length - 1].item,
+        };
+    }
+
+    _handleDragOver(source, _actor, x, y) {
+        if (!source || source._gdDock !== this || !source._gdAppId)
+            return DND.DragMotionResult.CONTINUE;
+
+        const {highlightItem} = this._findFavoriteDropInfo(x, y);
+        this._setDropHighlight(highlightItem?.button ?? null);
+        return DND.DragMotionResult.MOVE_DROP;
+    }
+
+    _acceptDrop(source, _actor, x, y) {
+        if (!source || source._gdDock !== this || !source._gdAppId)
+            return false;
+
+        this._setDropHighlight(null);
+        const appId = source._gdAppId;
+        const appFavorites = AppFavorites.getAppFavorites();
+        const favIds = appFavorites.getFavoriteIds();
+        const oldIdx = favIds.indexOf(appId);
+        if (oldIdx < 0)
+            return false;
+
+        const {targetIdx} = this._findFavoriteDropInfo(x, y);
+        const clamped = Math.max(0, Math.min(targetIdx, favIds.length - 1));
+        if (clamped !== oldIdx)
+            appFavorites.moveFavoriteToPos(appId, clamped);
+        return true;
+    }
+
     _createAppButton(app) {
         const m = this._getLayoutMetrics();
+        const appId = app.get_id();
         const container = this._createItemContainer();
 
         const button = new St.Button({
@@ -1083,13 +1185,59 @@ export class GnomeDock {
 
         // Let GNOME Shell handle scale_factor natively instead of forcing unscaled set_size()
         const iconActor = app.create_icon_texture(this._effectiveIconSize);
-        button.set_child(iconActor);
+        const badgeLabel = new St.Label({
+            style_class: 'gd-badge',
+            visible: false,
+            x_align: Clutter.ActorAlign.END,
+            y_align: Clutter.ActorAlign.START,
+            x_expand: true,
+            y_expand: true,
+        });
+        this._applyBadgeState(badgeLabel, this._badgeMonitor?.getState(appId));
+
+        const iconWrap = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+            x_expand: true,
+            y_expand: true,
+        });
+        iconWrap.add_child(iconActor);
+        iconWrap.add_child(badgeLabel);
+        button.set_child(iconWrap);
 
         const dotsBox = this._createDotLaneBox();
         this._packItem(container, button, dotsBox);
 
         const menu = this._createAppMenu(button, app);
         this._menus.push(menu);
+
+        // Allow drag-to-reorder only for pinned favorites via native GNOME Shell DND
+        if (AppFavorites.getAppFavorites().isFavorite(appId)) {
+            button._delegate = {
+                _gdDock: this,
+                _gdAppId: appId,
+                getDragActor: () => app.create_icon_texture(this._effectiveIconSize),
+                getDragActorSource: () => iconActor,
+            };
+            const draggable = DND.makeDraggable(button, {
+                restoreOnSuccess: false,
+                dragActorMaxSize: m.slotSize,
+                dragActorOpacity: 215,
+            });
+            const endDrag = () => {
+                this._isDragging = false;
+                this._setDropHighlight(null);
+                this._updateVisibility();
+            };
+            this._buttonSignals.push(
+                [draggable, draggable.connect('drag-begin', () => {
+                    this._isDragging = true;
+                    this._hideTooltip();
+                    this._resetHoverTransforms();
+                })],
+                [draggable, draggable.connect('drag-cancelled', endDrag)],
+                [draggable, draggable.connect('drag-end', endDrag)]
+            );
+        }
 
         this._buttonSignals.push(
             [button, button.connect('clicked', (_btn, btnNum) => {
@@ -1117,7 +1265,7 @@ export class GnomeDock {
                 return this._handleAppScroll(app, event);
             })],
             [button, button.connect('notify::hover', () => {
-                const hovered = button.hover && !menu.isOpen;
+                const hovered = button.hover && !menu.isOpen && !this._isDragging;
                 this._animateHover(button, hovered);
                 if (hovered)
                     this._showTooltip(button, app.get_name());
@@ -1126,7 +1274,7 @@ export class GnomeDock {
             })]
         );
 
-        return {app, container, button, dotsBox, menu};
+        return {app, container, button, badgeLabel, dotsBox, menu};
     }
 
     _getAppWindowsAll(app) {
@@ -1241,6 +1389,28 @@ export class GnomeDock {
         menu.addMenuItem(pinItem);
 
         if (windows.length > 0) {
+            const focusWin = global.display.get_focus_window();
+            menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+            if (windows.length > 1) {
+                const header = new PopupMenu.PopupMenuItem('Open Windows', {reactive: false});
+                header.label.add_style_class_name('gd-menu-section-label');
+                menu.addMenuItem(header);
+            }
+            for (const win of windows) {
+                const rawTitle = win.get_title() || app.get_name();
+                const title = rawTitle.length > 42 ? `${rawTitle.slice(0, 41)}…` : rawTitle;
+                const winItem = new PopupMenu.PopupMenuItem(title);
+                winItem.setOrnament(
+                    win === focusWin ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE
+                );
+                winItem.connect('activate', () => {
+                    if (Main.overview.visible)
+                        Main.overview.hide();
+                    Main.activateWindow(win);
+                });
+                menu.addMenuItem(winItem);
+            }
+
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
             const quitLabel = windows.length > 1
                 ? `Quit (${windows.length} windows)`
@@ -1533,6 +1703,14 @@ export class GnomeDock {
             this._trashMonitor.destroy();
             this._trashMonitor = null;
         }
+
+        if (this._badgeMonitor) {
+            this._badgeMonitor.destroy();
+            this._badgeMonitor = null;
+        }
+
+        if (this._appsBox)
+            this._appsBox._delegate = null;
 
         this._disconnectPairs(this._trashSignals);
         this._disconnectPairs(this._appsBtnSignals);

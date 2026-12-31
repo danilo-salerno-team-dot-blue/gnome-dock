@@ -4,6 +4,13 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.8.0] - 2026-12-31
+
+### Added
+- **Drag-to-reorder pinned favorites** directly on the dock using GNOME Shell's native `DND` manager (works on bottom, left, and right edges with visual target highlight).
+- **Multi-window switcher** inside each app's right-click context menu (lists open windows with the focused window marked, clicking jumps directly to that window).
+- **Unread badge counts** via `com.canonical.Unity.LauncherEntry` D-Bus (`badges.js`), rendered as Adwaita pill badges (`99+` cap) on the top-right corner of matching app icons.
+
 ## [0.7.4] - 2026-12-31
 
 ### Changed
