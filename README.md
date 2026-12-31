@@ -55,6 +55,12 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 - **Accessibility**: `accessible_name` labels on app, Trash, and Show Applications buttons for screen readers (Orca).
 - **Multi-monitor support**: primary monitor only or all connected displays.
 
+## Architecture
+
+![GNOME Dock runtime architecture](assets/architecture.png)
+
+Generated with [Archify](https://github.com/tt-a1i/archify) — also available as a [vector SVG](assets/architecture.svg) and a standalone [interactive HTML diagram](docs/architecture.html) (open locally in any browser; press `Shift+E` for Direct Edit).
+
 ## Compatibility
 
 - GNOME Shell **48, 49, 50, 51**
