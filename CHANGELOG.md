@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.4.3] - 2026-12-31
+
+### Changed
+- Increased floating 3D Glass Shelf outer horizontal padding (`padMain`: `30 px` normal, `22 px` compact) so the first and last icons sit cleanly inside the angled trapezoid top inset.
+- Lifted 3D Glass Shelf indicator dots off the bottom monitor edge (`padCrossEnd`: `6 px` normal, `4 px` compact; `dotLane`: `9 px` / `8 px`) and slightly raised the front lip bevel height so the full glowing orb sits centered on the shelf edge.
+
 ## [0.4.2] - 2026-12-31
 
 ### Fixed

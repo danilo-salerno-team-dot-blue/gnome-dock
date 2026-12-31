@@ -143,7 +143,7 @@ export class GnomeDock {
         const slotSize = iconSize + btnPad * 2;
 
         // Dedicated indicator lane outside the button (prevents overlap at any icon size)
-        const dotLane = is3D ? (compact ? 8 : 10) : (compact ? 7 : 8);
+        const dotLane = is3D ? (compact ? 8 : 9) : (compact ? 7 : 8);
 
         let borderStart = 0;
         let borderEnd = 0;
@@ -153,9 +153,11 @@ export class GnomeDock {
         let borderRadius = 0;
 
         if (is3D) {
-            padMain = this._extendPanel ? 16 : (compact ? 18 : 22);
+            // Keep outer icons cleanly inside the trapezoid top inset (~28px max on floating docks)
+            padMain = this._extendPanel ? 16 : (compact ? 22 : 30);
             padCrossStart = compact ? 8 : 10;
-            padCrossEnd = compact ? 2 : 3;
+            // Lift glowing orb dots off the bottom monitor edge onto the front shelf lip face
+            padCrossEnd = compact ? 4 : 6;
         } else if (this._dockStyle === 'frosted') {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
@@ -453,7 +455,7 @@ export class GnomeDock {
 
     _drawBottomShelf3D(cr, w, h, alpha, scale) {
         const shadowH = Math.max(2, Math.round(3 * scale));
-        const lipH = Math.max(Math.round(5 * scale), Math.min(Math.round(9 * scale), Math.round(h * 0.11)));
+        const lipH = Math.max(Math.round(7 * scale), Math.min(Math.round(12 * scale), Math.round(h * 0.14)));
         const bottomY = h - shadowH;
         const frontY = bottomY - lipH;
         const shelfTop = Math.round(h * 0.44);
@@ -544,7 +546,7 @@ export class GnomeDock {
 
     _drawSideShelf3D(cr, w, h, alpha, scale, isLeft) {
         const shadowW = Math.max(2, Math.round(3 * scale));
-        const lipW = Math.max(Math.round(5 * scale), Math.min(Math.round(9 * scale), Math.round(w * 0.11)));
+        const lipW = Math.max(Math.round(7 * scale), Math.min(Math.round(12 * scale), Math.round(w * 0.14)));
         const inset = this._extendPanel ? 0 : Math.min(Math.round(26 * scale), Math.round(h * 0.05));
 
         const outerX = isLeft ? shadowW : w - shadowW;
