@@ -88,8 +88,12 @@ export default class GnomeDockExtension extends Extension {
     }
 
     _getOverviewDashReserveHeight() {
-        const primary = this._docks[0];
-        if (!primary || this._settings.get_string('dock-position') !== 'bottom')
+        if (this._settings.get_string('dock-position') !== 'bottom')
+            return 1;
+
+        const primaryIdx = Main.layoutManager.primaryIndex;
+        const primary = this._docks.find(d => d.monitorIndex === primaryIdx) ?? this._docks[0];
+        if (!primary)
             return 1;
 
         return primary.getReservedOverviewHeight();

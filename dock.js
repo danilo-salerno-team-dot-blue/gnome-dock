@@ -17,9 +17,10 @@ const EDGE_TRIGGER_SIZE = 4;
 const MAX_INDICATOR_DOTS = 4;
 const MIN_ICON_SIZE = 22;
 const TOOLTIP_OFFSET = 10;
-const SCREEN_EDGE_GUTTER = 24;
+const SCREEN_EDGE_GUTTER = 20;
 
 const ACCENT_CLASSES = {
+    system: 'gd-accent-system',
     orange: 'gd-accent-orange',
     blue: 'gd-accent-blue',
     neutral: 'gd-accent-neutral',
@@ -33,10 +34,10 @@ const STYLE_CLASSES = {
 };
 
 const HOVER_PROFILES = {
-    classic: {scale: 1.06, lift: 2},
-    'shelf-3d': {scale: 1.15, lift: 7},
-    'shelf-3d-dark': {scale: 1.15, lift: 7},
-    frosted: {scale: 1.10, lift: 5},
+    classic: {scale: 1.16, lift: 5},
+    'shelf-3d': {scale: 1.24, lift: 7},
+    'shelf-3d-dark': {scale: 1.24, lift: 7},
+    frosted: {scale: 1.16, lift: 5},
 };
 
 /**
@@ -81,7 +82,11 @@ export class GnomeDock {
         this._appButtons = new Map();
         this._buttonSignals = [];
         this._actorSignals = [];
+        this._edgeTriggerSignals = [];
+        this._trashSignals = [];
+        this._appsBtnSignals = [];
         this._globalSignals = [];
+        this._menuSignals = new Map();
         this._menus = [];
         this._menuManager = new PopupMenu.PopupMenuManager(Main.uiGroup);
 
@@ -89,10 +94,12 @@ export class GnomeDock {
         this._trashButton = null;
         this._trashIcon = null;
         this._trashWrapper = null;
+        this._trashSpacer = null;
         this._trashMenu = null;
         this._appsButton = null;
         this._appsIcon = null;
         this._appsWrapper = null;
+        this._appsSpacer = null;
         this._separator = null;
         this._shelfCanvas = null;
         this._intellihide = null;
@@ -113,25 +120,94 @@ export class GnomeDock {
         }
     }
 
-    getReservedOverviewHeight() {
-        return this._getDockThickness() + this._getBottomMargin() + 6;
+    get monitorIndex() {
+        return this._monitor.index;
     }
 
-    _getDockThickness(iconSize = this._effectiveIconSize) {
-        if (this._isShelf3D)
-            return iconSize + 36;
-        if (this._dockStyle === 'frosted')
-            return iconSize + 24;
-        return iconSize + 22;
+    _getScaleFactor() {
+        return St.ThemeContext.get_for_stage(global.stage).scale_factor || 1;
+    }
+
+    getReservedOverviewHeight() {
+        const scale = this._getScaleFactor();
+        return Math.round((this._getLayoutMetrics().thickness + this._getBottomMargin() + 6) * scale);
+    }
+
+    _getLayoutMetrics(iconSize = this._effectiveIconSize) {
+        const compact = iconSize < 36;
+        const is3D = this._isShelf3D;
+
+        // Tight macOS X Leopard icon rhythm: small button padding + crisp gap
+        const btnPad = compact ? 2 : 3;
+        const spacing = compact ? 2 : 2;
+        const slotSize = iconSize + btnPad * 2;
+
+        // Dedicated indicator lane outside the button (prevents overlap at any icon size)
+        const dotLane = is3D ? (compact ? 8 : 10) : (compact ? 7 : 8);
+
+        let borderStart = 0;
+        let borderEnd = 0;
+        let padMain = 0;
+        let padCrossStart = 0;
+        let padCrossEnd = 0;
+        let borderRadius = 0;
+
+        if (is3D) {
+            padMain = this._extendPanel ? 16 : (compact ? 18 : 22);
+            padCrossStart = compact ? 8 : 10;
+            padCrossEnd = compact ? 2 : 3;
+        } else if (this._dockStyle === 'frosted') {
+            borderStart = 1;
+            borderEnd = this._extendPanel ? 0 : 1;
+            padCrossStart = compact ? 5 : 6;
+            padCrossEnd = compact ? 2 : 3;
+            const rawThickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
+            borderRadius = this._extendPanel ? 0 : Math.max(10, Math.min(22, Math.round(rawThickness * 0.28)));
+            padMain = this._extendPanel ? 10 : Math.max(compact ? 8 : 10, Math.round(borderRadius * 0.55));
+        } else {
+            // Adwaita Dark ('classic') — clean modern GNOME 51 pill dock
+            borderStart = 1;
+            borderEnd = this._extendPanel ? 0 : 1;
+            padCrossStart = compact ? 5 : 6;
+            padCrossEnd = compact ? 2 : 3;
+            const rawThickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
+            borderRadius = this._extendPanel ? 0 : Math.max(12, Math.min(24, Math.round(rawThickness * 0.30)));
+            padMain = this._extendPanel ? 10 : Math.max(compact ? 9 : 11, Math.round(borderRadius * 0.55));
+        }
+
+        const thickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
+
+        // Separator spans ~78% of the icon size, aligned with the icon slot (excluding dot lane)
+        const sepLength = Math.max(18, Math.round(iconSize * 0.78));
+        const sepMargin = compact ? 5 : 7;
+
+        // Button corner radius stays proportional so focused tiles never poke into dock corners
+        const btnRadius = Math.max(8, Math.min(14, Math.round(slotSize * 0.26)));
+
+        return {
+            compact,
+            btnPad,
+            spacing,
+            slotSize,
+            dotLane,
+            borderStart,
+            borderEnd,
+            padMain,
+            padCrossStart,
+            padCrossEnd,
+            borderRadius,
+            thickness,
+            sepLength,
+            sepMargin,
+            btnRadius,
+        };
     }
 
     _getBottomMargin() {
-        if (this._extendPanel)
-            return 0;
-        if (this._isShelf3D)
+        if (this._extendPanel || this._isShelf3D)
             return 0;
         if (this._dockStyle === 'frosted')
-            return 4;
+            return 6;
         return 8;
     }
 
@@ -141,29 +217,31 @@ export class GnomeDock {
         if (totalItems <= 0)
             return this._preferredIconSize;
 
+        const scale = this._getScaleFactor();
         const m = this._monitor;
         const topBarH = this._getTopBarHeight();
-        const available = this._isVertical
-            ? m.height - topBarH - SCREEN_EDGE_GUTTER
-            : m.width - SCREEN_EDGE_GUTTER;
+        const available = (this._isVertical
+            ? m.height - topBarH
+            : m.width) / scale - SCREEN_EDGE_GUTTER;
 
-        // Horizontal/vertical fixed overhead: outer dock padding + separator
-        const outerPad = this._isShelf3D ? 56 : 32;
-        const separatorSpace = appCount > 0 && footerCount > 0 ? 22 : 0;
-        const perItemPad = this._isShelf3D ? 10 : 12; // button padding + gap
+        const hasSeparator = appCount > 0 && footerCount > 0;
+        const groupGaps = Math.max(0, appCount - 1) + Math.max(0, footerCount - 1);
 
-        const maxForItems = available - outerPad - separatorSpace;
-        const fitSize = Math.floor(maxForItems / totalItems - perItemPad);
+        // Compute exact extent from _getLayoutMetrics() so JS never underestimates
+        // padding/borders/spacing when crossing the compact threshold (36px).
+        for (let size = this._preferredIconSize; size >= MIN_ICON_SIZE; size--) {
+            const metrics = this._getLayoutMetrics(size);
+            const sepSpace = hasSeparator ? (1 + metrics.sepMargin * 2) : 0;
+            const total = metrics.borderStart + metrics.borderEnd +
+                metrics.padMain * 2 +
+                totalItems * metrics.slotSize +
+                groupGaps * metrics.spacing +
+                sepSpace;
+            if (total <= available)
+                return size;
+        }
 
-        return Math.max(MIN_ICON_SIZE, Math.min(this._preferredIconSize, fitSize));
-    }
-
-    _getSlotMetrics() {
-        const compact = this._effectiveIconSize < 36;
-        const btnPad = this._isShelf3D ? (compact ? 2 : 3) : (compact ? 3 : 5);
-        const spacing = compact ? 3 : (this._isShelf3D ? 7 : 6);
-        const slotSize = this._effectiveIconSize + btnPad * 2;
-        return {compact, btnPad, spacing, slotSize};
+        return MIN_ICON_SIZE;
     }
 
     _buildUI() {
@@ -171,7 +249,7 @@ export class GnomeDock {
             ? Clutter.Orientation.VERTICAL
             : Clutter.Orientation.HORIZONTAL;
 
-        const accentClass = ACCENT_CLASSES[this._accentStyle] ?? ACCENT_CLASSES.orange;
+        const accentClass = ACCENT_CLASSES[this._accentStyle] ?? ACCENT_CLASSES.system;
         const styleClass = STYLE_CLASSES[this._dockStyle] ?? STYLE_CLASSES.classic;
         const modeClass = this._extendPanel ? 'gd-extended' : 'gd-floating';
 
@@ -184,8 +262,6 @@ export class GnomeDock {
             x_expand: false,
             y_expand: false,
         });
-
-        this._applySurfaceStyle();
 
         // Behind-the-icons Cairo canvas for true 3D perspective glass shelf mode
         if (this._isShelf3D) {
@@ -203,36 +279,35 @@ export class GnomeDock {
             orientation,
             x_expand: true,
             y_expand: true,
-            x_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL,
-            y_align: this._isVertical ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.END,
+            x_align: this._isVertical
+                ? Clutter.ActorAlign.CENTER
+                : this._extendPanel
+                    ? Clutter.ActorAlign.CENTER
+                    : Clutter.ActorAlign.FILL,
+            y_align: this._isVertical
+                ? this._extendPanel
+                    ? Clutter.ActorAlign.CENTER
+                    : Clutter.ActorAlign.FILL
+                : Clutter.ActorAlign.END,
         });
         this._actor.add_child(this._contentBox);
 
-        // Scrollable app area as a safety fallback if icon count exceeds even minimum size
-        this._appsScroll = new St.ScrollView({
-            style_class: 'gd-scroll',
-            hscrollbar_policy: this._isVertical ? St.PolicyType.NEVER : St.PolicyType.EXTERNAL,
-            vscrollbar_policy: this._isVertical ? St.PolicyType.EXTERNAL : St.PolicyType.NEVER,
-            x_expand: !this._isVertical && this._extendPanel,
-            y_expand: this._isVertical && this._extendPanel,
-            overlay_scrollbars: true,
-        });
-
+        // Place apps directly inside _contentBox (no St.ScrollView) so hover zoom
+        // and lift never clip; _computeEffectiveIconSize guarantees items fit on screen.
         this._appsBox = new St.BoxLayout({
             style_class: 'gd-apps-box',
             orientation,
             x_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START,
             y_align: this._isVertical ? Clutter.ActorAlign.START : Clutter.ActorAlign.END,
         });
-        this._appsScroll.set_child(this._appsBox);
-        this._contentBox.add_child(this._appsScroll);
+        this._contentBox.add_child(this._appsBox);
 
         // Optional trailing section (Separator + Trash + Show Applications button)
         if (this._showTrash || this._showAppsButton) {
             this._separator = new St.Widget({
                 style_class: 'gd-separator',
                 x_align: Clutter.ActorAlign.CENTER,
-                y_align: Clutter.ActorAlign.CENTER,
+                y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
             });
             this._contentBox.add_child(this._separator);
 
@@ -251,6 +326,8 @@ export class GnomeDock {
 
             this._contentBox.add_child(this._footerBox);
         }
+
+        this._applySurfaceStyle();
 
         this._tooltip = new St.Label({
             style_class: 'gd-tooltip',
@@ -292,7 +369,7 @@ export class GnomeDock {
             if (oldClass)
                 this._actor.remove_style_class_name(oldClass);
             this._accentStyle = newAccent;
-            const newClass = ACCENT_CLASSES[this._accentStyle] ?? ACCENT_CLASSES.orange;
+            const newClass = ACCENT_CLASSES[this._accentStyle] ?? ACCENT_CLASSES.system;
             this._actor.add_style_class_name(newClass);
         }
 
@@ -301,11 +378,29 @@ export class GnomeDock {
     }
 
     _applySurfaceStyle() {
+        if (!this._actor || !this._contentBox)
+            return;
+
         const alpha = Math.max(0.1, Math.min(1, this._opacity / 100));
-        const dockThickness = this._getDockThickness();
+        const m = this._getLayoutMetrics();
         const sizeRule = this._isVertical
-            ? `width: ${dockThickness}px;`
-            : `height: ${dockThickness}px;`;
+            ? `width: ${m.thickness}px;`
+            : `height: ${m.thickness}px;`;
+        const radiusRule = this._extendPanel ? '' : `border-radius: ${m.borderRadius}px;`;
+
+        if (this._position === 'left') {
+            this._contentBox.set_style(
+                `padding: ${m.padMain}px ${m.padCrossStart}px ${m.padMain}px ${m.padCrossEnd}px;`
+            );
+        } else if (this._position === 'right') {
+            this._contentBox.set_style(
+                `padding: ${m.padMain}px ${m.padCrossEnd}px ${m.padMain}px ${m.padCrossStart}px;`
+            );
+        } else {
+            this._contentBox.set_style(
+                `padding: ${m.padCrossStart}px ${m.padMain}px ${m.padCrossEnd}px ${m.padMain}px;`
+            );
+        }
 
         if (this._isShelf3D) {
             this._actor.set_style(`background-color: transparent; ${sizeRule}`);
@@ -313,20 +408,21 @@ export class GnomeDock {
         }
 
         if (this._dockStyle === 'frosted') {
-            const topAlpha = (alpha * 0.68).toFixed(2);
-            const botAlpha = (alpha * 0.82).toFixed(2);
+            const topAlpha = (alpha * 0.62).toFixed(2);
+            const botAlpha = (alpha * 0.76).toFixed(2);
             this._actor.set_style(
                 `background-gradient-direction: vertical; ` +
-                `background-gradient-start: rgba(34, 36, 42, ${topAlpha}); ` +
-                `background-gradient-end: rgba(18, 20, 24, ${botAlpha}); ` +
-                `${sizeRule}`
+                `background-gradient-start: rgba(58, 58, 64, ${topAlpha}); ` +
+                `background-gradient-end: rgba(36, 36, 42, ${botAlpha}); ` +
+                `${radiusRule} ${sizeRule}`
             );
             return;
         }
 
+        // Adwaita Dark ('classic') — matches GNOME 51 #dash neutral charcoal (#38383b)
         const bgAlpha = alpha.toFixed(2);
         this._actor.set_style(
-            `background-color: rgba(29, 29, 32, ${bgAlpha}); ${sizeRule}`
+            `background-color: rgba(56, 56, 59, ${bgAlpha}); ${radiusRule} ${sizeRule}`
         );
     }
 
@@ -343,24 +439,25 @@ export class GnomeDock {
         }
 
         const alpha = Math.max(0.15, Math.min(1, this._opacity / 100));
+        const scale = this._getScaleFactor();
 
         if (this._position === 'bottom')
-            this._drawBottomShelf3D(cr, w, h, alpha);
+            this._drawBottomShelf3D(cr, w, h, alpha, scale);
         else if (this._position === 'left')
-            this._drawSideShelf3D(cr, w, h, alpha, true);
+            this._drawSideShelf3D(cr, w, h, alpha, scale, true);
         else
-            this._drawSideShelf3D(cr, w, h, alpha, false);
+            this._drawSideShelf3D(cr, w, h, alpha, scale, false);
 
         cr.$dispose();
     }
 
-    _drawBottomShelf3D(cr, w, h, alpha) {
-        const lipH = Math.max(5, Math.min(8, Math.round(h * 0.10)));
-        const shadowH = 3;
+    _drawBottomShelf3D(cr, w, h, alpha, scale) {
+        const shadowH = Math.max(2, Math.round(3 * scale));
+        const lipH = Math.max(Math.round(5 * scale), Math.min(Math.round(9 * scale), Math.round(h * 0.11)));
         const bottomY = h - shadowH;
         const frontY = bottomY - lipH;
         const shelfTop = Math.round(h * 0.44);
-        const inset = this._extendPanel ? 0 : Math.min(28, Math.round(w * 0.055));
+        const inset = this._extendPanel ? 0 : Math.min(Math.round(28 * scale), Math.round(w * 0.05));
 
         // Contact shadow beneath the shelf
         const shadowGrad = new Cairo.LinearGradient(0, bottomY, 0, h);
@@ -445,13 +542,24 @@ export class GnomeDock {
         cr.stroke();
     }
 
-    _drawSideShelf3D(cr, w, h, alpha, isLeft) {
-        const lipW = Math.max(5, Math.min(8, Math.round(w * 0.10)));
-        const inset = this._extendPanel ? 0 : Math.min(26, Math.round(h * 0.055));
+    _drawSideShelf3D(cr, w, h, alpha, scale, isLeft) {
+        const shadowW = Math.max(2, Math.round(3 * scale));
+        const lipW = Math.max(Math.round(5 * scale), Math.min(Math.round(9 * scale), Math.round(w * 0.11)));
+        const inset = this._extendPanel ? 0 : Math.min(Math.round(26 * scale), Math.round(h * 0.05));
 
-        const outerX = isLeft ? 0 : w;
-        const innerFrontX = isLeft ? lipW : w - lipW;
+        const outerX = isLeft ? shadowW : w - shadowW;
+        const innerFrontX = isLeft ? outerX + lipW : outerX - lipW;
         const backX = isLeft ? Math.round(w * 0.56) : Math.round(w * 0.44);
+
+        // Contact shadow along the screen edge
+        const shadowGrad = isLeft
+            ? new Cairo.LinearGradient(outerX, 0, 0, 0)
+            : new Cairo.LinearGradient(outerX, 0, w, 0);
+        shadowGrad.addColorStopRGBA(0, 0, 0, 0, (this._isShelfDark ? 0.62 : 0.42) * alpha);
+        shadowGrad.addColorStopRGBA(1, 0, 0, 0, 0);
+        cr.setSource(shadowGrad);
+        cr.rectangle(isLeft ? 0 : outerX, 0, shadowW, h);
+        cr.fill();
 
         cr.newPath();
         cr.moveTo(backX, inset);
@@ -471,6 +579,16 @@ export class GnomeDock {
             glassGrad.addColorStopRGBA(1.0, 0.98, 0.99, 1.0, 0.42 * alpha);
         }
         cr.setSource(glassGrad);
+        cr.fillPreserve();
+
+        // Diagonal gloss reflection across the side glass plane
+        const glossGrad = new Cairo.LinearGradient(backX, 0, innerFrontX, h * 0.7);
+        const glossPeak = this._isShelfDark ? 0.10 : 0.15;
+        glossGrad.addColorStopRGBA(0.0, 0.88, 0.93, 1.0, 0.0);
+        glossGrad.addColorStopRGBA(0.32, 0.88, 0.93, 1.0, glossPeak * alpha);
+        glossGrad.addColorStopRGBA(0.55, 0.88, 0.93, 1.0, glossPeak * 0.2 * alpha);
+        glossGrad.addColorStopRGBA(1.0, 0.88, 0.93, 1.0, 0.0);
+        cr.setSource(glossGrad);
         cr.fillPreserve();
 
         cr.setLineWidth(1);
@@ -505,6 +623,17 @@ export class GnomeDock {
         cr.setSource(lipGrad);
         cr.rectangle(lipX0, 1, lipW, h - 2);
         cr.fill();
+
+        // Specular crease along the inner edge of the front lip
+        cr.setLineWidth(1);
+        if (this._isShelfDark)
+            cr.setSourceRGBA(0.76, 0.85, 1.0, 0.38 * alpha);
+        else
+            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.62 * alpha);
+        const creaseX = isLeft ? innerFrontX - 0.5 : innerFrontX + 0.5;
+        cr.moveTo(creaseX, 1);
+        cr.lineTo(creaseX, h - 1);
+        cr.stroke();
     }
 
     _createEdgeTrigger() {
@@ -517,13 +646,17 @@ export class GnomeDock {
 
         this._positionEdgeTrigger();
 
-        this._edgeTrigger.connect('notify::hover', () => {
-            this._edgeHovered = this._edgeTrigger.hover;
-            if (this._edgeHovered)
-                this._showDock();
-            else
-                this._scheduleHide();
-        });
+        this._edgeTriggerSignals.push(
+            this._edgeTrigger.connect('notify::hover', () => {
+                if (this._destroyed)
+                    return;
+                this._edgeHovered = this._edgeTrigger.hover;
+                if (this._edgeHovered)
+                    this._showDock();
+                else
+                    this._scheduleHide();
+            })
+        );
 
         Main.layoutManager.addChrome(this._edgeTrigger, {
             affectsStruts: false,
@@ -595,8 +728,9 @@ export class GnomeDock {
             return;
 
         const m = this._monitor;
+        const scale = this._getScaleFactor();
         const topBarH = this._getTopBarHeight();
-        const thickness = this._getDockThickness();
+        const thickness = Math.round(this._getLayoutMetrics().thickness * scale);
 
         if (this._extendPanel) {
             if (this._position === 'left') {
@@ -638,25 +772,29 @@ export class GnomeDock {
             return;
 
         const m = this._monitor;
+        const scale = this._getScaleFactor();
         const topBarH = this._getTopBarHeight();
-        const margin = this._getBottomMargin();
+        const margin = Math.round(this._getBottomMargin() * scale);
+        const gutter = Math.round(SCREEN_EDGE_GUTTER * scale);
+        const metrics = this._getLayoutMetrics();
+        const borderMain = Math.round((metrics.borderStart + metrics.borderEnd) * scale);
         const [, natW] = this._contentBox.get_preferred_width(-1);
         const [, natH] = this._contentBox.get_preferred_height(-1);
-        const thickness = this._getDockThickness();
+        const thickness = Math.round(metrics.thickness * scale);
 
         if (this._position === 'left') {
-            const availH = m.height - topBarH - SCREEN_EDGE_GUTTER;
-            const h = Math.min(Math.max(natH, thickness), availH);
+            const availH = m.height - topBarH - gutter;
+            const h = Math.min(Math.max(natH + borderMain, thickness), availH);
             const y = Math.round(m.y + topBarH + (m.height - topBarH - h) / 2);
             this._lastRect = {x: m.x + margin, y, width: thickness, height: h};
         } else if (this._position === 'right') {
-            const availH = m.height - topBarH - SCREEN_EDGE_GUTTER;
-            const h = Math.min(Math.max(natH, thickness), availH);
+            const availH = m.height - topBarH - gutter;
+            const h = Math.min(Math.max(natH + borderMain, thickness), availH);
             const y = Math.round(m.y + topBarH + (m.height - topBarH - h) / 2);
             this._lastRect = {x: m.x + m.width - thickness - margin, y, width: thickness, height: h};
         } else {
-            const availW = m.width - SCREEN_EDGE_GUTTER;
-            const w = Math.min(Math.max(natW, thickness), availW);
+            const availW = m.width - gutter;
+            const w = Math.min(Math.max(natW + borderMain, thickness), availW);
             const x = Math.round(m.x + (m.width - w) / 2);
             this._lastRect = {x, y: m.y + m.height - thickness - margin, width: w, height: thickness};
         }
@@ -707,10 +845,15 @@ export class GnomeDock {
     }
 
     _onOverlapChanged(_overlapped) {
+        if (this._destroyed)
+            return;
         this._updateVisibility();
     }
 
     _updateVisibility() {
+        if (this._destroyed)
+            return;
+
         if (this._dockFixed || Main.overview.visible) {
             this._showDock();
             return;
@@ -735,11 +878,15 @@ export class GnomeDock {
     }
 
     _scheduleHide() {
+        if (this._destroyed)
+            return;
+
         this._cancelHideDelay();
         this._hideDelayId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 260, () => {
             this._hideDelayId = 0;
-            if (!this._pointerInside && !this._edgeHovered && this._menuOpenCount === 0 &&
-                !this._dockFixed && !Main.overview.visible && this._intellihide?.overlapped)
+            if (!this._destroyed && !this._pointerInside && !this._edgeHovered &&
+                this._menuOpenCount === 0 && !this._dockFixed &&
+                !Main.overview.visible && this._intellihide?.overlapped)
                 this._hideDock();
             return GLib.SOURCE_REMOVE;
         });
@@ -747,7 +894,7 @@ export class GnomeDock {
 
     _showDock() {
         this._cancelHideDelay();
-        if (!this._dockHidden || !this._lastRect)
+        if (this._destroyed || !this._dockHidden || !this._lastRect)
             return;
 
         this._dockHidden = false;
@@ -763,7 +910,7 @@ export class GnomeDock {
     }
 
     _hideDock() {
-        if (this._dockHidden || !this._lastRect)
+        if (this._destroyed || this._dockHidden || !this._lastRect)
             return;
 
         this._hideTooltip();
@@ -801,6 +948,18 @@ export class GnomeDock {
         });
     }
 
+    _disconnectMenu(menu) {
+        const id = this._menuSignals.get(menu);
+        if (id) {
+            try {
+                menu.disconnect(id);
+            } catch {
+                // Menu already finalized
+            }
+            this._menuSignals.delete(menu);
+        }
+    }
+
     _clearAppButtons() {
         for (const [obj, id] of this._buttonSignals) {
             try {
@@ -812,46 +971,59 @@ export class GnomeDock {
         this._buttonSignals = [];
 
         for (const menu of this._menus) {
+            this._disconnectMenu(menu);
             this._menuManager.removeMenu(menu);
             menu.destroy();
         }
         this._menus = [];
+        this._menuOpenCount = this._trashMenu?.isOpen ? 1 : 0;
 
         this._appsBox.destroy_all_children();
         this._appButtons.clear();
     }
 
     _syncFooterIconSizes() {
-        const {btnPad, slotSize} = this._getSlotMetrics();
-        const btnStyle = `padding: ${btnPad}px; width: ${slotSize}px; height: ${slotSize}px;`;
+        const m = this._getLayoutMetrics();
+        const btnStyle = `padding: ${m.btnPad}px; width: ${m.slotSize}px; height: ${m.slotSize}px; border-radius: ${m.btnRadius}px;`;
+        const laneStyle = this._isVertical
+            ? `width: ${m.dotLane}px; min-width: ${m.dotLane}px;`
+            : `height: ${m.dotLane}px; min-height: ${m.dotLane}px;`;
 
         if (this._trashIcon && this._trashButton) {
             const size = Math.max(18, Math.round(this._effectiveIconSize * 0.90));
             this._trashIcon.set_icon_size(size);
             this._trashButton.set_style(btnStyle);
+            this._trashSpacer?.set_style(laneStyle);
         }
 
         if (this._appsIcon && this._appsButton) {
             const size = Math.max(16, Math.round(this._effectiveIconSize * 0.64));
             this._appsIcon.set_icon_size(size);
             this._appsButton.set_style(btnStyle);
+            this._appsSpacer?.set_style(laneStyle);
         }
 
         if (this._separator) {
-            const sepLen = Math.max(18, Math.round(this._effectiveIconSize * 0.65));
-            if (this._isVertical)
-                this._separator.set_style(`width: ${sepLen}px; height: 1px;`);
-            else
-                this._separator.set_style(`width: 1px; height: ${sepLen}px;`);
+            if (this._position === 'left') {
+                this._separator.set_style(
+                    `width: ${m.sepLength}px; height: 1px; margin: ${m.sepMargin}px 0 ${m.sepMargin}px ${m.dotLane}px;`
+                );
+            } else if (this._position === 'right') {
+                this._separator.set_style(
+                    `width: ${m.sepLength}px; height: 1px; margin: ${m.sepMargin}px ${m.dotLane}px ${m.sepMargin}px 0;`
+                );
+            } else {
+                const vOffset = Math.round((m.slotSize - m.sepLength) / 2);
+                this._separator.set_style(
+                    `width: 1px; height: ${m.sepLength}px; margin: 0 ${m.sepMargin}px ${m.dotLane + vOffset}px ${m.sepMargin}px;`
+                );
+            }
         }
     }
 
     _rebuildApps() {
         if (this._destroyed)
             return;
-
-        this._hideTooltip();
-        this._clearAppButtons();
 
         const favorites = AppFavorites.getAppFavorites().getFavorites();
         const favoriteIds = new Set(favorites.map(app => app.get_id()));
@@ -863,8 +1035,21 @@ export class GnomeDock {
                 orderedApps.push(app);
         }
 
+        // Skip full teardown when the app list is unchanged (avoids flicker and
+        // preserves open right-click menus during app-state-changed events).
+        const currentIds = Array.from(this._appButtons.keys());
+        const sameOrder = currentIds.length === orderedApps.length &&
+            orderedApps.every((app, idx) => app.get_id() === currentIds[idx]);
+        if (sameOrder && currentIds.length > 0) {
+            this._updateAppStates();
+            return;
+        }
+
+        this._hideTooltip();
+        this._clearAppButtons();
+
         this._effectiveIconSize = this._computeEffectiveIconSize(orderedApps.length);
-        const {spacing} = this._getSlotMetrics();
+        const {spacing} = this._getLayoutMetrics();
 
         this._appsBox.set_style(`spacing: ${spacing}px;`);
         this._footerBox?.set_style(`spacing: ${spacing}px;`);
@@ -922,15 +1107,50 @@ export class GnomeDock {
         });
     }
 
-    _createAppButton(app) {
-        const {btnPad, slotSize} = this._getSlotMetrics();
-
-        const container = new St.Widget({
+    _createItemContainer() {
+        return new St.BoxLayout({
             style_class: 'gd-app-item',
-            layout_manager: new Clutter.BinLayout(),
+            orientation: this._isVertical
+                ? Clutter.Orientation.HORIZONTAL
+                : Clutter.Orientation.VERTICAL,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
         });
+    }
+
+    _createDotLaneBox() {
+        const m = this._getLayoutMetrics();
+        const box = new St.BoxLayout({
+            style_class: 'gd-dots-box',
+            orientation: this._isVertical
+                ? Clutter.Orientation.VERTICAL
+                : Clutter.Orientation.HORIZONTAL,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            x_expand: !this._isVertical,
+            y_expand: this._isVertical,
+        });
+        box.set_style(
+            this._isVertical
+                ? `width: ${m.dotLane}px; min-width: ${m.dotLane}px;`
+                : `height: ${m.dotLane}px; min-height: ${m.dotLane}px;`
+        );
+        return box;
+    }
+
+    _packItem(container, button, dotBox) {
+        if (this._position === 'left') {
+            container.add_child(dotBox);
+            container.add_child(button);
+        } else {
+            container.add_child(button);
+            container.add_child(dotBox);
+        }
+    }
+
+    _createAppButton(app) {
+        const m = this._getLayoutMetrics();
+        const container = this._createItemContainer();
 
         const button = new St.Button({
             style_class: 'gd-app-button',
@@ -938,33 +1158,19 @@ export class GnomeDock {
             can_focus: true,
             track_hover: true,
             x_align: Clutter.ActorAlign.CENTER,
-            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
+            y_align: Clutter.ActorAlign.CENTER,
         });
-        button.set_style(`padding: ${btnPad}px; width: ${slotSize}px; height: ${slotSize}px;`);
+        button.set_style(
+            `padding: ${m.btnPad}px; width: ${m.slotSize}px; height: ${m.slotSize}px; border-radius: ${m.btnRadius}px;`
+        );
         this._configureHoverPivot(button);
 
+        // Let GNOME Shell handle scale_factor natively instead of forcing unscaled set_size()
         const iconActor = app.create_icon_texture(this._effectiveIconSize);
-        iconActor.set_size(this._effectiveIconSize, this._effectiveIconSize);
         button.set_child(iconActor);
-        container.add_child(button);
 
-        const dotsBox = new St.BoxLayout({
-            style_class: 'gd-dots-box',
-            orientation: this._isVertical
-                ? Clutter.Orientation.VERTICAL
-                : Clutter.Orientation.HORIZONTAL,
-            x_align: this._position === 'left'
-                ? Clutter.ActorAlign.START
-                : this._position === 'right'
-                    ? Clutter.ActorAlign.END
-                    : Clutter.ActorAlign.CENTER,
-            y_align: this._position === 'bottom'
-                ? Clutter.ActorAlign.END
-                : Clutter.ActorAlign.CENTER,
-            x_expand: true,
-            y_expand: true,
-        });
-        container.add_child(dotsBox);
+        const dotsBox = this._createDotLaneBox();
+        this._packItem(container, button, dotsBox);
 
         const menu = this._createAppMenu(button, app);
         this._menus.push(menu);
@@ -984,6 +1190,8 @@ export class GnomeDock {
                     return Clutter.EVENT_STOP;
                 }
                 if (btnNum === Clutter.BUTTON_MIDDLE) {
+                    if (Main.overview.visible)
+                        Main.overview.hide();
                     app.open_new_window(-1);
                     return Clutter.EVENT_STOP;
                 }
@@ -1070,12 +1278,15 @@ export class GnomeDock {
         Main.uiGroup.add_child(menu.actor);
         menu.actor.hide();
 
-        menu.connect('open-state-changed', (_m, isOpen) => {
+        const openStateId = menu.connect('open-state-changed', (_m, isOpen) => {
+            if (this._destroyed)
+                return;
             this._menuOpenCount += isOpen ? 1 : -1;
             this._menuOpenCount = Math.max(0, this._menuOpenCount);
             if (!isOpen)
                 this._updateVisibility();
         });
+        this._menuSignals.set(menu, openStateId);
 
         this._menuManager.addMenu(menu);
         this._refreshAppMenu(menu, app);
@@ -1145,6 +1356,8 @@ export class GnomeDock {
             for (let i = 0; i < count; i++) {
                 const dot = new St.Widget({
                     style_class: isFocused ? 'gd-dot gd-dot-focused' : 'gd-dot',
+                    x_align: Clutter.ActorAlign.CENTER,
+                    y_align: Clutter.ActorAlign.CENTER,
                 });
                 item.dotsBox.add_child(dot);
             }
@@ -1154,12 +1367,7 @@ export class GnomeDock {
     _addTrashButton() {
         const iconSize = Math.max(18, Math.round(this._effectiveIconSize * 0.90));
 
-        this._trashWrapper = new St.Widget({
-            style_class: 'gd-app-item',
-            layout_manager: new Clutter.BinLayout(),
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
-        });
+        this._trashWrapper = this._createItemContainer();
 
         this._trashButton = new St.Button({
             style_class: 'gd-app-button gd-utility-button',
@@ -1167,7 +1375,7 @@ export class GnomeDock {
             can_focus: true,
             track_hover: true,
             x_align: Clutter.ActorAlign.CENTER,
-            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
+            y_align: Clutter.ActorAlign.CENTER,
         });
         this._configureHoverPivot(this._trashButton);
 
@@ -1176,7 +1384,8 @@ export class GnomeDock {
             icon_size: iconSize,
         });
         this._trashButton.set_child(this._trashIcon);
-        this._trashWrapper.add_child(this._trashButton);
+        this._trashSpacer = this._createDotLaneBox();
+        this._packItem(this._trashWrapper, this._trashButton, this._trashSpacer);
         this._footerBox.add_child(this._trashWrapper);
 
         this._trashMonitor = new TrashMonitor(() => {
@@ -1188,12 +1397,15 @@ export class GnomeDock {
         menu.actor.add_style_class_name('gd-popup-menu');
         Main.uiGroup.add_child(menu.actor);
         menu.actor.hide();
-        menu.connect('open-state-changed', (_m, isOpen) => {
+        const openStateId = menu.connect('open-state-changed', (_m, isOpen) => {
+            if (this._destroyed)
+                return;
             this._menuOpenCount += isOpen ? 1 : -1;
             this._menuOpenCount = Math.max(0, this._menuOpenCount);
             if (!isOpen)
                 this._updateVisibility();
         });
+        this._menuSignals.set(menu, openStateId);
         this._menuManager.addMenu(menu);
         this._trashMenu = menu;
 
@@ -1205,39 +1417,36 @@ export class GnomeDock {
         emptyItem.connect('activate', () => this._trashMonitor?.empty());
         menu.addMenuItem(emptyItem);
 
-        this._trashButton.connect('clicked', (_btn, btnNum) => {
-            if (btnNum === Clutter.BUTTON_PRIMARY || btnNum === undefined)
-                this._trashMonitor?.open();
-        });
-        this._trashButton.connect('button-press-event', (_btn, event) => {
-            if (event.get_button() === Clutter.BUTTON_SECONDARY) {
-                this._hideTooltip();
-                this._animateHover(this._trashButton, false);
-                emptyItem.setSensitive(!this._trashMonitor?.isEmpty);
-                menu.toggle();
-                return Clutter.EVENT_STOP;
-            }
-            return Clutter.EVENT_PROPAGATE;
-        });
-        this._trashButton.connect('notify::hover', () => {
-            const hovered = this._trashButton.hover && !menu.isOpen;
-            this._animateHover(this._trashButton, hovered);
-            if (hovered)
-                this._showTooltip(this._trashButton, 'Trash');
-            else
-                this._hideTooltip();
-        });
+        this._trashSignals.push(
+            [this._trashButton, this._trashButton.connect('clicked', (_btn, btnNum) => {
+                if (btnNum === Clutter.BUTTON_PRIMARY || btnNum === undefined)
+                    this._trashMonitor?.open();
+            })],
+            [this._trashButton, this._trashButton.connect('button-press-event', (_btn, event) => {
+                if (event.get_button() === Clutter.BUTTON_SECONDARY) {
+                    this._hideTooltip();
+                    this._animateHover(this._trashButton, false);
+                    emptyItem.setSensitive(!this._trashMonitor?.isEmpty);
+                    menu.toggle();
+                    return Clutter.EVENT_STOP;
+                }
+                return Clutter.EVENT_PROPAGATE;
+            })],
+            [this._trashButton, this._trashButton.connect('notify::hover', () => {
+                const hovered = this._trashButton.hover && !menu.isOpen;
+                this._animateHover(this._trashButton, hovered);
+                if (hovered)
+                    this._showTooltip(this._trashButton, 'Trash');
+                else
+                    this._hideTooltip();
+            })]
+        );
     }
 
     _addShowAppsButton() {
         const iconSize = Math.max(16, Math.round(this._effectiveIconSize * 0.64));
 
-        this._appsWrapper = new St.Widget({
-            style_class: 'gd-app-item',
-            layout_manager: new Clutter.BinLayout(),
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
-        });
+        this._appsWrapper = this._createItemContainer();
 
         this._appsButton = new St.Button({
             style_class: 'gd-app-button gd-show-apps-button',
@@ -1245,7 +1454,7 @@ export class GnomeDock {
             can_focus: true,
             track_hover: true,
             x_align: Clutter.ActorAlign.CENTER,
-            y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
+            y_align: Clutter.ActorAlign.CENTER,
         });
         this._configureHoverPivot(this._appsButton);
 
@@ -1254,34 +1463,35 @@ export class GnomeDock {
             icon_size: iconSize,
         });
         this._appsButton.set_child(this._appsIcon);
-        this._appsWrapper.add_child(this._appsButton);
+        this._appsSpacer = this._createDotLaneBox();
+        this._packItem(this._appsWrapper, this._appsButton, this._appsSpacer);
         this._footerBox.add_child(this._appsWrapper);
 
-        this._appsButton.connect('clicked', () => {
-            this._hideTooltip();
-            const showAppsBtn = Main.overview._overview?.controls?._dash?.showAppsButton
-                ?? Main.overview.dash?.showAppsButton;
-            const appGridVisible = Main.overview.visible && showAppsBtn?.checked;
-
-            if (appGridVisible) {
-                Main.overview.hide();
-            } else if (typeof Main.overview.showApps === 'function') {
-                Main.overview.showApps();
-            } else {
-                Main.overview.show();
-                if (showAppsBtn)
-                    showAppsBtn.checked = true;
-            }
-        });
-
-        this._appsButton.connect('notify::hover', () => {
-            const hovered = this._appsButton.hover;
-            this._animateHover(this._appsButton, hovered);
-            if (hovered)
-                this._showTooltip(this._appsButton, 'Show Applications');
-            else
+        this._appsBtnSignals.push(
+            [this._appsButton, this._appsButton.connect('clicked', () => {
                 this._hideTooltip();
-        });
+                const showAppsBtn = Main.overview.dash?.showAppsButton;
+                const appGridVisible = Main.overview.visible && showAppsBtn?.checked;
+
+                if (appGridVisible) {
+                    Main.overview.hide();
+                } else if (typeof Main.overview.showApps === 'function') {
+                    Main.overview.showApps();
+                } else {
+                    Main.overview.show();
+                    if (showAppsBtn)
+                        showAppsBtn.checked = true;
+                }
+            })],
+            [this._appsButton, this._appsButton.connect('notify::hover', () => {
+                const hovered = this._appsButton.hover;
+                this._animateHover(this._appsButton, hovered);
+                if (hovered)
+                    this._showTooltip(this._appsButton, 'Show Applications');
+                else
+                    this._hideTooltip();
+            })]
+        );
     }
 
     _getMenuSide() {
@@ -1293,7 +1503,7 @@ export class GnomeDock {
     }
 
     _showTooltip(anchor, text) {
-        if (!text || this._dockHidden)
+        if (!text || this._dockHidden || this._destroyed)
             return;
 
         this._tooltip.set_text(text);
@@ -1303,26 +1513,45 @@ export class GnomeDock {
         const [aw, ah] = anchor.get_transformed_size();
         const [, tw] = this._tooltip.get_preferred_width(-1);
         const [, th] = this._tooltip.get_preferred_height(-1);
+        const scale = this._getScaleFactor();
+        const offset = Math.round(TOOLTIP_OFFSET * scale);
+        const pad = Math.round(6 * scale);
+        const m = this._monitor;
 
         let x = ax;
         let y = ay;
 
         if (this._position === 'left') {
-            x = ax + aw + TOOLTIP_OFFSET;
+            x = ax + aw + offset;
             y = ay + (ah - th) / 2;
         } else if (this._position === 'right') {
-            x = ax - tw - TOOLTIP_OFFSET;
+            x = ax - tw - offset;
             y = ay + (ah - th) / 2;
         } else {
             x = ax + (aw - tw) / 2;
-            y = ay - th - TOOLTIP_OFFSET;
+            y = ay - th - offset;
         }
+
+        // Clamp inside the monitor so edge icons never clip tooltips off-screen
+        x = Math.max(m.x + pad, Math.min(x, m.x + m.width - tw - pad));
+        y = Math.max(m.y + pad, Math.min(y, m.y + m.height - th - pad));
 
         this._tooltip.set_position(Math.round(x), Math.round(y));
     }
 
     _hideTooltip() {
         this._tooltip?.hide();
+    }
+
+    _disconnectPairs(pairs) {
+        for (const [obj, id] of pairs) {
+            try {
+                obj.disconnect(id);
+            } catch {
+                // Object already disposed
+            }
+        }
+        pairs.length = 0;
     }
 
     destroy() {
@@ -1349,21 +1578,18 @@ export class GnomeDock {
             this._trashMonitor = null;
         }
 
+        this._disconnectPairs(this._trashSignals);
+        this._disconnectPairs(this._appsBtnSignals);
+        this._disconnectPairs(this._edgeTriggerSignals);
+
         if (this._trashMenu) {
+            this._disconnectMenu(this._trashMenu);
             this._menuManager.removeMenu(this._trashMenu);
             this._trashMenu.destroy();
             this._trashMenu = null;
         }
 
-        for (const [obj, id] of this._globalSignals) {
-            try {
-                obj.disconnect(id);
-            } catch {
-                // Object already disposed
-            }
-        }
-        this._globalSignals = [];
-
+        this._disconnectPairs(this._globalSignals);
         this._clearAppButtons();
 
         if (this._tooltip) {
@@ -1384,14 +1610,7 @@ export class GnomeDock {
         }
 
         if (this._actor) {
-            for (const id of this._actorSignals) {
-                try {
-                    this._actor.disconnect(id);
-                } catch {
-                    // Actor already disposed
-                }
-            }
-            this._actorSignals = [];
+            this._disconnectPairs(this._actorSignals);
             this._actor.remove_all_transitions();
             this._actor.hide();
             Main.layoutManager.removeChrome(this._actor);

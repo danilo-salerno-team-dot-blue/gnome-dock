@@ -22,6 +22,7 @@
     <value value="0" nick="orange"/>
     <value value="1" nick="blue"/>
     <value value="2" nick="neutral"/>
+    <value value="3" nick="system"/>
   </enum>
 
   <enum id="org.gnome.shell.extensions.gnome-dock.monitor-mode">
@@ -77,9 +78,9 @@
     </key>
 
     <key name="click-action" enum="org.gnome.shell.extensions.gnome-dock.click-action">
-      <default>'focus-or-minimize'</default>
+      <default>'focus-or-cycle'</default>
       <summary>Click behavior for running apps</summary>
-      <description>Choose whether clicking a focused single-window app minimizes it or cycles windows.</description>
+      <description>Choose whether clicking a focused single-window app cycles windows or minimizes it.</description>
     </key>
 
     <key name="show-trash" type="b">
@@ -95,9 +96,9 @@
     </key>
 
     <key name="accent-style" enum="org.gnome.shell.extensions.gnome-dock.accent-style">
-      <default>'orange'</default>
+      <default>'system'</default>
       <summary>Indicator accent color</summary>
-      <description>Color used for running indicator dots and focused app highlights (orange, blue, or neutral).</description>
+      <description>Color used for running indicator dots and focused app highlights (system, neutral, blue, or orange).</description>
     </key>
 
     <key name="monitor-mode" enum="org.gnome.shell.extensions.gnome-dock.monitor-mode">

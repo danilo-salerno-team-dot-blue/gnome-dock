@@ -11,21 +11,22 @@ const POSITION_OPTIONS = [
 ];
 
 const STYLE_OPTIONS = [
-    {nick: 'shelf-3d-dark', label: '3D Glass Shelf (Dark, default)'},
+    {nick: 'shelf-3d-dark', label: '3D Glass Shelf (Dark)'},
     {nick: 'shelf-3d', label: '3D Glass Shelf (Light)'},
-    {nick: 'classic', label: 'Classic Dark'},
-    {nick: 'frosted', label: 'Frosted Minimal'},
+    {nick: 'classic', label: 'Adwaita Dark'},
+    {nick: 'frosted', label: 'Frosted Glass'},
 ];
 
 const CLICK_OPTIONS = [
-    {nick: 'focus-or-minimize', label: 'Focus or minimize'},
     {nick: 'focus-or-cycle', label: 'Focus or cycle windows'},
+    {nick: 'focus-or-minimize', label: 'Focus or minimize'},
 ];
 
 const ACCENT_OPTIONS = [
-    {nick: 'orange', label: 'Orange (#E95420)'},
-    {nick: 'blue', label: 'Blue (#3584E4)'},
+    {nick: 'system', label: 'System accent'},
     {nick: 'neutral', label: 'Neutral White'},
+    {nick: 'blue', label: 'Blue'},
+    {nick: 'orange', label: 'Orange'},
 ];
 
 const MONITOR_OPTIONS = [
@@ -41,15 +42,29 @@ function createEnumComboRow(title, subtitle, settings, key, options) {
         model,
     });
 
-    const currentNick = settings.get_string(key);
-    const initialIdx = Math.max(0, options.findIndex(opt => opt.nick === currentNick));
-    row.set_selected(initialIdx);
+    let syncing = false;
+    const syncFromSettings = () => {
+        const currentNick = settings.get_string(key);
+        const idx = Math.max(0, options.findIndex(opt => opt.nick === currentNick));
+        if (row.get_selected() === idx)
+            return;
+        syncing = true;
+        row.set_selected(idx);
+        syncing = false;
+    };
+
+    syncFromSettings();
 
     row.connect('notify::selected', () => {
+        if (syncing)
+            return;
         const chosen = options[row.get_selected()];
-        if (chosen)
+        if (chosen && settings.get_string(key) !== chosen.nick)
             settings.set_string(key, chosen.nick);
     });
+
+    const changedId = settings.connect(`changed::${key}`, syncFromSettings);
+    row.connect('destroy', () => settings.disconnect(changedId));
 
     return row;
 }
@@ -104,8 +119,8 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
 
         // Appearance & Theme
         const styleGroup = new Adw.PreferencesGroup({
-            title: 'Appearance and 3D Style',
-            description: 'Switch between classic dark, frosted minimal, and light or dark 3D glass shelf themes.',
+            title: 'Appearance',
+            description: 'Choose the dock surface theme, icon sizing, and running indicator style.',
         });
         page.add(styleGroup);
 
@@ -194,7 +209,7 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
 
         const resetRow = new Adw.ActionRow({
             title: 'Reset to defaults',
-            subtitle: 'Restore bottom 3D Glass Shelf (Dark), orange indicators, hover lift, Trash, and 48px icons',
+            subtitle: 'Restore all dock layout, theme, and behavior settings to their default values',
         });
         const resetButton = new Gtk.Button({
             label: 'Reset',
@@ -204,7 +219,7 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
         resetButton.connect('clicked', () => {
             for (const key of settings.settings_schema.list_keys())
                 settings.reset(key);
-            window.close();
+            window.add_toast(new Adw.Toast({title: 'Defaults restored'}));
         });
         resetRow.add_suffix(resetButton);
         resetGroup.add(resetRow);

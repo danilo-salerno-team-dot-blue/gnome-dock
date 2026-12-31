@@ -14,6 +14,7 @@ export class TrashMonitor {
         this._isEmpty = true;
         this._destroyed = false;
         this._debounceId = 0;
+        this._cancellable = new Gio.Cancellable();
         this._file = Gio.File.new_for_uri(TRASH_URI);
         this._monitor = null;
         this._monitorSignalId = 0;
@@ -61,24 +62,45 @@ export class TrashMonitor {
             Gio.FILE_ATTRIBUTE_STANDARD_NAME,
             Gio.FileQueryInfoFlags.NONE,
             GLib.PRIORITY_LOW,
-            null,
+            this._cancellable,
             (file, res) => {
                 if (this._destroyed)
                     return;
 
+                let enumerator;
                 try {
-                    const enumerator = file.enumerate_children_finish(res);
-                    const info = enumerator.next_file(null);
-                    enumerator.close(null);
-
-                    const isEmpty = info === null;
-                    if (isEmpty !== this._isEmpty) {
-                        this._isEmpty = isEmpty;
-                        this._onChanged(this._isEmpty);
-                    }
+                    enumerator = file.enumerate_children_finish(res);
                 } catch {
-                    // Leave previous state intact if enumeration fails
+                    return;
                 }
+
+                enumerator.next_files_async(
+                    1,
+                    GLib.PRIORITY_LOW,
+                    this._cancellable,
+                    (enumObj, filesRes) => {
+                        let isEmpty = this._isEmpty;
+                        try {
+                            const files = enumObj.next_files_finish(filesRes);
+                            isEmpty = files.length === 0;
+                        } catch {
+                            // Leave previous state intact if enumeration fails
+                        } finally {
+                            enumObj.close_async(GLib.PRIORITY_LOW, null, (c, closeRes) => {
+                                try {
+                                    c.close_finish(closeRes);
+                                } catch {
+                                    // Ignore close failures during cancellation/shutdown
+                                }
+                            });
+                        }
+
+                        if (!this._destroyed && isEmpty !== this._isEmpty) {
+                            this._isEmpty = isEmpty;
+                            this._onChanged(this._isEmpty);
+                        }
+                    }
+                );
             }
         );
     }
@@ -103,13 +125,16 @@ export class TrashMonitor {
             null,
             Gio.DBusCallFlags.NONE,
             -1,
-            null,
+            this._cancellable,
             (conn, res) => {
+                if (this._destroyed)
+                    return;
+
                 try {
                     conn.call_finish(res);
-                } catch {
-                    // Open Trash if Nautilus FileOperations2 is unavailable
-                    this.open();
+                } catch (e) {
+                    if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                        this.open();
                 }
             }
         );
@@ -117,6 +142,7 @@ export class TrashMonitor {
 
     destroy() {
         this._destroyed = true;
+        this._cancellable?.cancel();
 
         if (this._debounceId) {
             GLib.source_remove(this._debounceId);

@@ -19,6 +19,7 @@ export class Intellihide {
         this._getDockRect = getDockRect;
         this._onOverlapChanged = onOverlapChanged;
         this._overlapped = false;
+        this._destroyed = false;
         this._debounceId = 0;
 
         this._displaySignals = [];
@@ -104,7 +105,7 @@ export class Intellihide {
     }
 
     _scheduleCheck() {
-        if (this._debounceId)
+        if (this._destroyed || this._debounceId)
             return;
 
         this._debounceId = GLib.timeout_add(
@@ -112,17 +113,28 @@ export class Intellihide {
             OVERLAP_DEBOUNCE_MS,
             () => {
                 this._debounceId = 0;
-                this._updateOverlap();
+                if (!this._destroyed)
+                    this._updateOverlap();
                 return GLib.SOURCE_REMOVE;
             }
         );
     }
 
     forceCheck() {
+        if (this._destroyed)
+            return;
+
+        if (this._debounceId) {
+            GLib.source_remove(this._debounceId);
+            this._debounceId = 0;
+        }
         this._updateOverlap();
     }
 
     _updateOverlap() {
+        if (this._destroyed)
+            return;
+
         const dockRect = this._getDockRect();
         if (!dockRect)
             return;

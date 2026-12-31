@@ -1,10 +1,12 @@
 /* ============================================================
- * GNOME Dock — Classic / 3D Glass Shelf (Light & Dark) / Frosted
+ * GNOME Dock — 3D Glass Shelf (Dark & Light) / Adwaita Dark / Frosted Glass
+ * Geometry (padding, thickness, border-radius, dot lane) is driven from
+ * dock.js _getLayoutMetrics() so JS bounds and CSS boxes never drift.
  * ============================================================ */
 
 .gd-dock {
     padding: 0;
-    border-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.10);
     border-style: solid;
     border-width: 0;
 }
@@ -13,30 +15,16 @@
     spacing: 0;
 }
 
-/* ---------- CLASSIC DARK STYLE (Default) ---------- */
+/* ---------- ADWAITA DARK STYLE ('classic', GNOME 51 #dash look) ---------- */
 
 .gd-dock.gd-style-classic.gd-floating {
-    border-radius: 16px;
     border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
-}
-
-.gd-dock.gd-style-classic.gd-floating.gd-pos-bottom .gd-content-box {
-    padding: 6px 10px 7px 10px;
-}
-
-.gd-dock.gd-style-classic.gd-floating.gd-pos-left .gd-content-box,
-.gd-dock.gd-style-classic.gd-floating.gd-pos-right .gd-content-box {
-    padding: 10px 7px 10px 7px;
+    border-color: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
 }
 
 .gd-dock.gd-style-classic.gd-extended.gd-pos-bottom {
     border-top-width: 1px;
-}
-
-.gd-dock.gd-style-classic.gd-extended.gd-pos-bottom .gd-content-box {
-    padding: 6px 12px 6px 12px;
 }
 
 .gd-dock.gd-style-classic.gd-extended.gd-pos-left {
@@ -47,9 +35,16 @@
     border-left-width: 1px;
 }
 
-.gd-dock.gd-style-classic.gd-extended.gd-pos-left .gd-content-box,
-.gd-dock.gd-style-classic.gd-extended.gd-pos-right .gd-content-box {
-    padding: 8px 6px 8px 6px;
+.gd-dock.gd-style-classic .gd-app-button:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.gd-dock.gd-style-classic .gd-app-button:active {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+.gd-dock.gd-style-classic .gd-app-button.gd-focused {
+    background-color: rgba(255, 255, 255, 0.09);
 }
 
 /* ---------- 3D GLASS SHELF STYLE (Light & Dark) ---------- */
@@ -59,187 +54,139 @@
     box-shadow: none;
 }
 
-.gd-dock.gd-style-shelf-3d.gd-pos-bottom .gd-content-box {
-    padding: 10px 26px 3px 26px;
-}
-
-.gd-dock.gd-style-shelf-3d.gd-extended.gd-pos-bottom .gd-content-box {
-    padding: 10px 20px 3px 20px;
-}
-
-.gd-dock.gd-style-shelf-3d.gd-pos-left .gd-content-box,
-.gd-dock.gd-style-shelf-3d.gd-pos-right .gd-content-box {
-    padding: 24px 10px 24px 10px;
-}
-
-.gd-dock.gd-style-shelf-3d .gd-app-button {
-    border-radius: 10px;
-}
-
 .gd-dock.gd-style-shelf-3d .gd-app-button:hover,
 .gd-dock.gd-style-shelf-3d .gd-app-button.gd-focused {
     background-color: transparent;
 }
 
-/* ---------- FROSTED MINIMAL STYLE ---------- */
+/* ---------- FROSTED GLASS STYLE ---------- */
 
 .gd-dock.gd-style-frosted.gd-floating {
-    border-radius: 10px;
     border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.24);
-    border-bottom-color: rgba(0, 0, 0, 0.55);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.44);
-}
-
-.gd-dock.gd-style-frosted.gd-floating.gd-pos-bottom .gd-content-box {
-    padding: 5px 12px 6px 12px;
-}
-
-.gd-dock.gd-style-frosted.gd-floating.gd-pos-left .gd-content-box,
-.gd-dock.gd-style-frosted.gd-floating.gd-pos-right .gd-content-box {
-    padding: 12px 6px 12px 6px;
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.34);
 }
 
 .gd-dock.gd-style-frosted.gd-extended.gd-pos-bottom {
     border-top-width: 1px;
-    border-top-color: rgba(255, 255, 255, 0.24);
+    border-top-color: rgba(255, 255, 255, 0.18);
 }
 
-.gd-dock.gd-style-frosted.gd-extended.gd-pos-bottom .gd-content-box {
-    padding: 5px 12px 6px 12px;
+.gd-dock.gd-style-frosted.gd-extended.gd-pos-left {
+    border-right-width: 1px;
+    border-right-color: rgba(255, 255, 255, 0.18);
+}
+
+.gd-dock.gd-style-frosted.gd-extended.gd-pos-right {
+    border-left-width: 1px;
+    border-left-color: rgba(255, 255, 255, 0.18);
 }
 
 .gd-dock.gd-style-frosted .gd-app-button:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.gd-dock.gd-style-frosted .gd-app-button:active {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.gd-dock.gd-style-frosted .gd-app-button.gd-focused {
+    background-color: rgba(255, 255, 255, 0.07);
 }
 
 /* ---------- SHARED LAYOUT ---------- */
 
-.gd-scroll {
-    background-color: transparent;
-}
-
-.gd-apps-box {
-    spacing: 6px;
-}
-
+.gd-apps-box,
 .gd-footer-box {
-    spacing: 6px;
+    spacing: 2px;
 }
 
-/* Subtle divider separating apps from Trash / Show Applications */
 .gd-separator {
-    background-color: rgba(255, 255, 255, 0.18);
-}
-
-.gd-pos-bottom .gd-separator {
-    width: 1px;
-    height: 30px;
-    margin: 0 10px 6px 10px;
-}
-
-.gd-pos-left .gd-separator,
-.gd-pos-right .gd-separator {
-    width: 30px;
-    height: 1px;
-    margin: 10px 0;
+    background-color: rgba(250, 250, 251, 0.14);
 }
 
 .gd-style-shelf-3d .gd-separator {
-    background-color: rgba(255, 255, 255, 0.44);
+    background-color: rgba(255, 255, 255, 0.42);
 }
 
 .gd-style-shelf-3d-dark .gd-separator {
-    background-color: rgba(190, 210, 240, 0.30);
+    background-color: rgba(190, 210, 240, 0.28);
 }
 
 .gd-app-item {
     padding: 0;
-}
-
-.gd-pos-bottom .gd-app-item {
-    padding-bottom: 6px;
-}
-
-.gd-pos-left .gd-app-item {
-    padding-left: 6px;
-}
-
-.gd-pos-right .gd-app-item {
-    padding-right: 6px;
-}
-
-.gd-style-shelf-3d.gd-pos-bottom .gd-app-item {
-    padding-bottom: 8px;
+    spacing: 0;
 }
 
 .gd-app-button {
-    padding: 5px;
+    padding: 3px;
     border-radius: 12px;
     background-color: transparent;
-    transition-duration: 140ms;
+    transition-duration: 120ms;
 }
 
 .gd-app-button:hover {
-    background-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.12);
 }
 
 .gd-app-button:active {
-    background-color: rgba(255, 255, 255, 0.22);
-}
-
-.gd-app-button.gd-focused {
-    background-color: rgba(233, 84, 32, 0.24);
-}
-
-.gd-accent-blue .gd-app-button.gd-focused {
-    background-color: rgba(53, 132, 228, 0.26);
-}
-
-.gd-accent-neutral .gd-app-button.gd-focused {
     background-color: rgba(255, 255, 255, 0.18);
 }
 
-.gd-show-apps-button {
-    color: rgba(255, 255, 255, 0.92);
+.gd-app-button:focus {
+    box-shadow: inset 0 0 0 2px st-transparentize(st-mix(-st-accent-color, #ffffff, 60%), 0.2);
 }
 
-/* ---------- RUNNING INDICATOR DOTS ---------- */
+.gd-show-apps-button {
+    color: rgba(250, 250, 251, 0.92);
+}
+
+/* ---------- RUNNING INDICATOR DOTS (dedicated lane outside icon button) ---------- */
 
 .gd-dots-box {
-    spacing: 4px;
+    spacing: 3px;
 }
 
+/* Default / 'system' accent follows Fedora / GNOME 47+ -st-accent-color */
 .gd-dot {
     width: 4px;
     height: 4px;
     border-radius: 999px;
-    background-color: rgba(233, 84, 32, 0.95);
+    background-color: st-transparentize(-st-accent-color, 0.1);
 }
 
 .gd-dot.gd-dot-focused {
     width: 5px;
     height: 5px;
-    background-color: #e95420;
-    box-shadow: 0 0 5px rgba(233, 84, 32, 0.85);
+    background-color: -st-accent-color;
+    box-shadow: 0 0 4px st-transparentize(-st-accent-color, 0.25);
+}
+
+.gd-accent-neutral .gd-dot {
+    background-color: rgba(250, 250, 251, 0.72);
+}
+
+.gd-accent-neutral .gd-dot.gd-dot-focused {
+    background-color: #fafafb;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.55);
 }
 
 .gd-accent-blue .gd-dot {
-    background-color: rgba(53, 132, 228, 0.95);
+    background-color: rgba(53, 132, 228, 0.9);
 }
 
 .gd-accent-blue .gd-dot.gd-dot-focused {
     background-color: #3584e4;
-    box-shadow: 0 0 5px rgba(53, 132, 228, 0.85);
+    box-shadow: 0 0 4px rgba(53, 132, 228, 0.75);
 }
 
-.gd-accent-neutral .gd-dot {
-    background-color: rgba(255, 255, 255, 0.9);
+.gd-accent-orange .gd-dot {
+    background-color: rgba(237, 91, 0, 0.9);
 }
 
-.gd-accent-neutral .gd-dot.gd-dot-focused {
-    background-color: #ffffff;
-    box-shadow: 0 0 5px rgba(255, 255, 255, 0.72);
+.gd-accent-orange .gd-dot.gd-dot-focused {
+    background-color: #ed5b00;
+    box-shadow: 0 0 4px rgba(237, 91, 0, 0.75);
 }
 
 /* Luminous glass orb dots resting on the 3D shelf front lip */
@@ -247,56 +194,70 @@
     width: 5px;
     height: 5px;
     background-color: rgba(225, 240, 255, 0.88);
-    box-shadow: 0 0 6px rgba(180, 220, 255, 0.95);
+    box-shadow: 0 0 6px rgba(180, 220, 255, 0.92);
 }
 
 .gd-style-shelf-3d-dark .gd-dot {
     background-color: rgba(180, 210, 255, 0.82);
-    box-shadow: 0 0 7px rgba(130, 185, 255, 0.78);
+    box-shadow: 0 0 7px rgba(130, 185, 255, 0.76);
 }
 
-.gd-style-shelf-3d.gd-accent-orange .gd-dot.gd-dot-focused {
+.gd-style-shelf-3d.gd-accent-system .gd-dot.gd-dot-focused {
     width: 6px;
     height: 6px;
-    background-color: #ff7e4b;
-    box-shadow: 0 0 8px rgba(233, 84, 32, 0.95);
-}
-
-.gd-style-shelf-3d.gd-accent-blue .gd-dot.gd-dot-focused {
-    width: 6px;
-    height: 6px;
-    background-color: #6ab0ff;
-    box-shadow: 0 0 8px rgba(53, 132, 228, 0.95);
+    background-color: st-mix(-st-accent-color, #ffffff, 28%);
+    box-shadow: 0 0 8px -st-accent-color;
 }
 
 .gd-style-shelf-3d.gd-accent-neutral .gd-dot.gd-dot-focused {
     width: 6px;
     height: 6px;
     background-color: #ffffff;
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.92);
 }
 
-/* Frosted minimal pill indicator */
+.gd-style-shelf-3d.gd-accent-blue .gd-dot.gd-dot-focused {
+    width: 6px;
+    height: 6px;
+    background-color: #6ab0ff;
+    box-shadow: 0 0 8px rgba(53, 132, 228, 0.92);
+}
+
+.gd-style-shelf-3d.gd-accent-orange .gd-dot.gd-dot-focused {
+    width: 6px;
+    height: 6px;
+    background-color: #ff8a3d;
+    box-shadow: 0 0 8px rgba(237, 91, 0, 0.92);
+}
+
+/* Frosted glass minimal pill focus indicator */
 .gd-style-frosted .gd-dot {
     width: 4px;
     height: 4px;
 }
 
-.gd-style-frosted .gd-dot.gd-dot-focused {
-    width: 8px;
+.gd-style-frosted.gd-pos-bottom .gd-dot.gd-dot-focused {
+    width: 10px;
     height: 3px;
     border-radius: 999px;
 }
 
-/* ---------- TOOLTIP ---------- */
+.gd-style-frosted.gd-pos-left .gd-dot.gd-dot-focused,
+.gd-style-frosted.gd-pos-right .gd-dot.gd-dot-focused {
+    width: 3px;
+    height: 10px;
+    border-radius: 999px;
+}
+
+/* ---------- TOOLTIP (matches GNOME 51 .dash-label pill) ---------- */
 
 .gd-tooltip {
-    background-color: rgba(20, 20, 22, 0.94);
+    background-color: rgba(0, 0, 0, 0.90);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 0.9em;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.91em;
     font-weight: 500;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
