@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y libglib2.0-bin zip
+        run: sudo apt-get update && sudo apt-get install -y libglib2.0-bin zip jq
 
       - name: Setup Node.js for validation
         uses: actions/setup-node@v4
@@ -44,3 +44,53 @@ jobs:
         with:
           generate_release_notes: true
           files: dist/*.shell-extension.zip
+
+      - name: Upload to extensions.gnome.org
+        env:
+          EGO_USERNAME: ${{ secrets.EGO_USERNAME }}
+          EGO_PASSWORD: ${{ secrets.EGO_PASSWORD }}
+        run: |
+          if [ -z "$EGO_USERNAME" ] || [ -z "$EGO_PASSWORD" ]; then
+            echo "::warning::Skipping extensions.gnome.org upload: set EGO_USERNAME and EGO_PASSWORD repository secrets to enable automatic publishing."
+            exit 0
+          fi
+
+          BUNDLE=$(ls dist/*.shell-extension.zip | head -n 1)
+          if [ ! -f "$BUNDLE" ]; then
+            echo "::error::Extension bundle not found in dist/"
+            exit 1
+          fi
+
+          LOGIN_RESP=$(curl -sS -w "\n%{http_code}" -X POST \
+            -H "Accept: application/json" \
+            --data-urlencode "login=$EGO_USERNAME" \
+            --data-urlencode "password=$EGO_PASSWORD" \
+            "https://extensions.gnome.org/api/v1/accounts/login/")
+          LOGIN_CODE=$(echo "$LOGIN_RESP" | tail -n1)
+          LOGIN_BODY=$(echo "$LOGIN_RESP" | head -n -1)
+
+          TOKEN=$(echo "$LOGIN_BODY" | jq -r '.token.token // empty')
+          if [ "$LOGIN_CODE" != "200" ] || [ -z "$TOKEN" ]; then
+            ERR=$(echo "$LOGIN_BODY" | jq -r '.detail // .error // "Authentication failed"' 2>/dev/null || echo "Authentication failed")
+            echo "::error::extensions.gnome.org login failed (HTTP $LOGIN_CODE): $ERR"
+            exit 1
+          fi
+          echo "::add-mask::$TOKEN"
+
+          UPLOAD_RESP=$(curl -sS -w "\n%{http_code}" -X POST \
+            -H "Authorization: Token $TOKEN" \
+            -H "Accept: application/json" \
+            -F "source=@$BUNDLE" \
+            -F "shell_license_compliant=true" \
+            -F "tos_compliant=true" \
+            "https://extensions.gnome.org/api/v1/extensions")
+          UPLOAD_CODE=$(echo "$UPLOAD_RESP" | tail -n1)
+          UPLOAD_BODY=$(echo "$UPLOAD_RESP" | head -n -1)
+
+          if [ "$UPLOAD_CODE" != "201" ]; then
+            ERR=$(echo "$UPLOAD_BODY" | jq -r '.detail // .error // "Upload failed"' 2>/dev/null || echo "Upload failed")
+            echo "::error::extensions.gnome.org upload failed (HTTP $UPLOAD_CODE): $ERR"
+            exit 1
+          fi
+
+          echo "Uploaded $BUNDLE to extensions.gnome.org (HTTP $UPLOAD_CODE)"

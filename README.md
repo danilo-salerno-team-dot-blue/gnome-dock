@@ -96,9 +96,17 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because extensions.gnome.org assigns and manages the integer submission version).
 
 1. Update `version-name` in `metadata.json` and add an entry to `CHANGELOG.md`.
-2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.4.0`).
-3. GitHub Actions validates the tag against `metadata.json`, runs `make check && make build`, and publishes a GitHub Release with `gnome-dock@danilo-salerno.github.io.shell-extension.zip` attached.
-4. Upload the release zip on `https://extensions.gnome.org/upload/` to publish the new version (EGO matches the UUID automatically).
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.4.3`).
+3. GitHub Actions validates the tag against `metadata.json`, runs `make check && make build`, publishes a GitHub Release with `gnome-dock@danilo-salerno.github.io.shell-extension.zip` attached, and uploads the bundle directly to extensions.gnome.org.
+
+To enable automatic uploads to extensions.gnome.org, configure these two GitHub repository secrets once:
+
+```bash
+gh secret set EGO_USERNAME -R danilo-salerno-team-dot-blue/gnome-dock
+gh secret set EGO_PASSWORD -R danilo-salerno-team-dot-blue/gnome-dock
+```
+
+If those secrets are not set, the release workflow still publishes the GitHub Release and skips the EGO upload with a warning.
 
 ## License
 
