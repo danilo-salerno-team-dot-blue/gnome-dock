@@ -12,8 +12,14 @@ Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 4
 | --- | --- |
 | **3D Glass Shelf (Dark, default)** | ![3D Glass Shelf Dark](assets/shelf-3d-dark.png) |
 | **3D Glass Shelf (Light)** | ![3D Glass Shelf Light](assets/shelf-3d-light.png) |
+| **3D Wooden Shelf (Dark Walnut)** | ![3D Wooden Shelf Dark Walnut](assets/shelf-wood-dark.png) |
+| **3D Wooden Shelf (Light Oak)** | ![3D Wooden Shelf Light Oak](assets/shelf-wood-light.png) |
+| **3D Matte Adwaita (Dark)** | ![3D Matte Adwaita Dark](assets/shelf-adwaita-dark.png) |
+| **3D Matte Adwaita (Light)** | ![3D Matte Adwaita Light](assets/shelf-adwaita-light.png) |
 | **Adwaita Dark** (`classic`) | ![Adwaita Dark](assets/adwaita-dark.png) |
-| **Frosted Glass** (`frosted`) | ![Frosted Glass](assets/frosted-glass.png) |
+| **Adwaita Light** (`adwaita-light`) | ![Adwaita Light](assets/adwaita-light.png) |
+| **Frosted Glass (Dark)** (`frosted`) | ![Frosted Glass Dark](assets/frosted-glass.png) |
+| **Frosted Glass (Light)** (`frosted-light`) | ![Frosted Glass Light](assets/frosted-light.png) |
 
 ## Visual Themes
 
