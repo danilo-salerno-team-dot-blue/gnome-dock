@@ -69,6 +69,7 @@ export class GnomeDock {
         this._isShelfDark = this._dockStyle === 'shelf-3d-dark';
 
         this._dockHidden = false;
+        this._placed = false;
         this._pointerInside = false;
         this._edgeHovered = false;
         this._menuOpenCount = 0;
@@ -259,7 +260,8 @@ export class GnomeDock {
             name: 'gnome-dock',
             style_class: `gd-dock gd-pos-${this._position} ${modeClass} ${styleClass} ${accentClass}`,
             layout_manager: new Clutter.BinLayout(),
-            reactive: true,
+            reactive: false,
+            opacity: 0,
             track_hover: true,
             x_expand: false,
             y_expand: false,
@@ -767,6 +769,13 @@ export class GnomeDock {
 
         this._positionEdgeTrigger();
         this._shelfCanvas?.queue_repaint();
+
+        if (!this._placed) {
+            this._placed = true;
+            this._actor.reactive = true;
+            if (!this._dockHidden)
+                this._actor.set_opacity(255);
+        }
     }
 
     _positionFloating() {

@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.5.1] - 2026-12-31
+
+### Fixed
+- Eliminated the brief flash at the top-left corner `(0, 0)` when switching themes or settings: create `this._actor` with `opacity: 0, reactive: false` and reveal it only after `_updateGeometry()` applies its first real size and position.
+
 ## [0.5.0] - 2026-12-31
 
 ### Added
