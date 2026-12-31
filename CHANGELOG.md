@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.8.2] - 2026-12-31
+
+### Fixed
+- `BadgeMonitor` now claims `com.canonical.Unity` (non-replacing) on the session D-Bus and broadcasts `LauncherEntry.Query` once on startup so running apps (Thunderbird, Slack, Discord) emit their unread badge counts automatically.
+- Added normalized `.desktop` ID fallback matching (e.g. `thunderbird.desktop` ↔ `net.thunderbird.Thunderbird.desktop`) so badges work across RPM, Flatpak, and Snap builds.
+
 ## [0.8.1] - 2026-12-31
 
 ### Fixed

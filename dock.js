@@ -8,7 +8,7 @@ import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {BadgeMonitor} from './badges.js';
+import {BadgeMonitor, normalizeDesktopId} from './badges.js';
 import {Intellihide} from './intellihide.js';
 import {drawShelf3D} from './shelf3d.js';
 import {TrashMonitor} from './trash.js';
@@ -1098,7 +1098,18 @@ export class GnomeDock {
     _updateBadgeForApp(appId, state) {
         if (this._destroyed)
             return;
-        const item = this._appButtons.get(appId);
+        let item = this._appButtons.get(appId);
+        if (!item) {
+            const norm = normalizeDesktopId(appId);
+            if (norm) {
+                for (const [id, candidate] of this._appButtons) {
+                    if (normalizeDesktopId(id) === norm) {
+                        item = candidate;
+                        break;
+                    }
+                }
+            }
+        }
         if (item?.badgeLabel)
             this._applyBadgeState(item.badgeLabel, state);
     }
