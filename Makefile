@@ -19,14 +19,15 @@ $(SCHEMA_COMPILED): $(SCHEMA_XML)
 	glib-compile-schemas --strict $(SCHEMA_DIR)
 
 check: schemas
-	python3 -c "import json; m = json.load(open('metadata.json')); assert m['uuid'] == '$(UUID)'; assert m['shell-version']; print('metadata.json OK:', m['uuid'], m['shell-version'])"
+	python3 -c "import json, re; m = json.load(open('metadata.json')); assert m['uuid'] == '$(UUID)'; assert m['shell-version']; vn = m.get('version-name', ''); assert re.fullmatch(r'(?![. ]+$$)[a-zA-Z0-9 .]{1,16}', vn), f'invalid version-name: {vn!r}'; print('metadata.json OK:', m['uuid'], vn, m['shell-version'])"
 	glib-compile-schemas --strict --dry-run $(SCHEMA_DIR)
 	@if command -v node >/dev/null 2>&1; then \
 		for f in $(JS_FILES); do \
 			node --input-type=module --check < "$$f" && echo "JS syntax OK: $$f"; \
 		done; \
+		node scripts/check-geometry.mjs; \
 	else \
-		echo "node not found; skipping ESM syntax check"; \
+		echo "node not found; skipping ESM syntax and geometry checks"; \
 	fi
 
 build: schemas

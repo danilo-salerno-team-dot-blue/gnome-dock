@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to **GNOME Dock** are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
+
+## [0.4.0] - 2026-12-31
+
+### Added
+- `system` option for `accent-style` following GNOME 47+ `-st-accent-color` (now the default).
+- Dedicated indicator dot lane outside icon buttons across all themes, edges, and icon sizes (with matching spacer boxes on Trash and Show Applications).
+- Keyboard focus ring using `-st-accent-color` matching GNOME Shell 51.
+- Full `extended` panel CSS for Frosted Glass on `left` and `right` edges.
+- Contact shadow, diagonal gloss, and specular lip crease on vertical 3D glass shelves.
+- Live `changed::` sync for `Adw.ComboRow` controls in preferences and an `Adw.Toast` on Reset.
+- Automated geometry verification script (`scripts/check-geometry.mjs`) run by `make check` and CI.
+- Tag-triggered GitHub Release workflow (`.github/workflows/release.yml`) and bug report issue template.
+
+### Changed
+- Redesigned `classic` (**Adwaita Dark**) to match GNOME 51 `#dash` charcoal (`#38383b`), subtle hover/focus tiles, and pill tooltips (`.dash-label` style).
+- Renamed `frosted` label to **Frosted Glass** with uniform hairline rim border and subtle focused tiles.
+- Tightened spacing to macOS X Leopard proportions (`8 px` gap at normal sizes, `6 px` compact) with proportional corner radii and a taller icon-centered separator.
+- Changed default `click-action` from `'focus-or-minimize'` to `'focus-or-cycle'` to match vanilla GNOME.
+- Replaced Ubuntu orange (`#E95420`) with GNOME orange (`#ED5B00`).
+- Omitted integer `version` from `metadata.json` so extensions.gnome.org manages submission versions cleanly, and dropped unused `gettext-domain`.
+
+### Fixed
+- Eliminated overflow and clipping on Adwaita Dark and Frosted Glass by deriving dock thickness, padding, corner radius, separator alignment, and dot lane from a single `_getLayoutMetrics()` source of truth.
+- Removed the `St.ScrollView` wrapper around `_appsBox` so hover lift and zoom never clip.
+- Computed icon auto-scaling iteratively against `_getLayoutMetrics()` to prevent overflow across the compact threshold (`< 36 px`), and included border widths in floating dock sizing.
+- Fixed HiDPI `scale_factor` mismatches between `app.create_icon_texture()`, CSS sizing, and Cairo 3D shelf drawing.
+- Fixed post-destroy GLib timer leaks when menus are open during rebuild/disable, disconnected all remaining actor/menu signals, and skipped full rebuilds when the ordered app list is unchanged.
+- Switched `TrashMonitor` enumeration to asynchronous `next_files_async()` / `close_async()` with `Gio.Cancellable` and a `_destroyed` guard in `empty()`.
+- Fixed primary monitor lookup in `_getOverviewDashReserveHeight()`, guarded `Intellihide` after destroy, clamped tooltip coordinates to monitor bounds, hid Overview on middle-click launch, and removed private `Main.overview._overview` access.
+
+## [0.3.2] - 2026-12-30
+
+### Fixed
+- Avoided off-stage allocation warnings with live settings updates and defaulted to 3D Glass Shelf (Dark).
+- Replaced multi-value `box-shadow` declarations with single-value rules supported by GNOME Shell St CSS.
+
+## [0.3.0] - 2026-12-30
+
+### Added
+- Renamed extension to **GNOME Dock** (`gnome-dock@danilo-salerno.github.io`).
+- Added 3D Glass Shelf (Dark) theme, true Overview dash replacement, and responsive icon auto-scaling.
+
+## [0.1.0] - 2026-12-30
+
+### Added
+- Initial release with configurable edges, panel mode, intellihide, hover animation, live Trash shortcut, Show Applications button, multi-monitor support, and Libadwaita preferences.

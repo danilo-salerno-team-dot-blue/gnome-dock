@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y libglib2.0-bin zip
+
+      - name: Setup Node.js for validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify tag matches metadata.json version-name
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys
+          tag = os.environ["TAG_NAME"]
+          expected = f"v{json.load(open('metadata.json'))['version-name']}"
+          if tag != expected:
+              sys.exit(f"Tag {tag} does not match metadata.json version-name ({expected})")
+          print(f"Tag OK: {tag}")
+          EOF
+
+      - name: Validate and build extension package
+        run: make check && make build
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*.shell-extension.zip

@@ -1,6 +1,6 @@
 # GNOME Dock
 
-A lightweight, standalone GNOME Shell extension that replaces the built-in Overview dash with a sleek configurable desktop dock — centered at the bottom by default, with responsive icon scaling and multiple visual themes including **3D Glass Shelf (Light & Dark)**.
+A lightweight, standalone GNOME Shell extension that replaces the built-in Overview dash with a configurable desktop dock — centered at the bottom by default, with tight Leopard-style spacing, a dedicated running-indicator lane, unclipped hover magnification, responsive icon scaling, and four themes aligned with modern vanilla GNOME (**3D Glass Shelf Dark & Light**, **Adwaita Dark**, and **Frosted Glass**).
 
 Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2).
 
@@ -8,25 +8,26 @@ Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 4
 
 Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 
-1. **3D Glass Shelf (Dark, default)** — smoked obsidian glass perspective trapezoid shelf rendered in Cairo, with cool specular edge highlights, dark anodized front bevel lip, deep contact shadow, and glowing orb indicators tuned for dark wallpapers. Works on bottom, left, and right edges.
-2. **3D Glass Shelf (Light)** — Cairo-rendered light frosted perspective glass shelf with multi-stop reflections, subtle diagonal gloss highlight, chamfered metallic front lip bevel, and luminous orb running indicators.
-3. **Classic Dark** — dark translucent surface with balanced inner padding, rounded squircle hover/focus tiles, crisp running dot indicators beneath each icon, and a subtle divider before Trash / Show Applications.
-4. **Frosted Minimal** — sleek low-profile frosted bar nestled close to the edge with a crisp top highlight edge, minimal pill focus indicators, and tactile hover bounce.
+1. **3D Glass Shelf (Dark, default)** — smoked obsidian glass perspective trapezoid shelf rendered in Cairo, with cool specular edge highlights, dark anodized front bevel lip, contact shadow, and glowing orb indicators tuned for dark wallpapers. Works on bottom, left, and right edges with matching gloss, shadow, and crease polish.
+2. **3D Glass Shelf (Light)** — Cairo-rendered light frosted perspective glass shelf with multi-stop reflections, diagonal gloss highlight, chamfered metallic front lip bevel, and luminous orb running indicators.
+3. **Adwaita Dark** (`classic`) — clean modern GNOME 51 pill dock using the native `#dash` charcoal palette (`#38383b`), proportional rounded corners, subtle hover/focus tiles, `-st-accent-color` focus ring, and crisp dot indicators in a dedicated lane below each icon.
+4. **Frosted Glass** (`frosted`) — translucent low-profile glass bar with a uniform hairline rim, subtle focused tile, minimal pill focus indicators, and full support for floating and full-edge panel modes on bottom, left, and right edges.
 
 ## Features
 
-- **True Overview replacement**: hides GNOME's original Overview dash cleanly (while reserving matching bottom clearance in Overview) and stays visible without duplicate docks or flickering, restoring the original dash on `disable()`.
-- **Responsive auto-scaling icons**: automatically scales icon size and spacing down when you have many pinned/running apps so the entire dock, separator, Trash, and Show Applications button always fit cleanly inside your monitor.
+- **True Overview replacement**: hides GNOME's original Overview dash cleanly (while reserving matching bottom clearance in Overview) and restores the original dash on `disable()`.
+- **Tight Leopard-style layout & dedicated dot lane**: icons stay evenly spaced (`8 px` visual gap at normal sizes, `6 px` compact) with running dots always in their own lane outside the button so they never overlap icons.
+- **Unclipped hover lift & magnification**: no `St.ScrollView` clipping around app icons; base-anchored zoom and elevation (`hover-animation`) extend cleanly above/beside the dock.
+- **Responsive auto-scaling icons**: iteratively computes exact fit from layout metrics across compact/normal thresholds and HiDPI `scale_factor` so icons, separator, Trash, and Show Applications always fit inside the monitor.
 - **Bottom-centered by default**, with left/right placement and optional full-edge panel mode.
-- **Icon hover lift & magnification**: smooth base-anchored zoom and elevation (`hover-animation`).
 - **Fixed mode & Intellihide**: reserve screen space (`affectsStruts`) or automatically tuck behind overlapping windows with an edge-hover trigger.
-- **Running indicators**: up to 4 indicator dots per app with **Orange (`#E95420`)**, **Blue (`#3584E4`)**, or **Neutral White** accents.
+- **Running indicators**: up to 4 indicator dots per app with **System accent** (`-st-accent-color`, default), **Neutral White**, **Blue**, or **Orange** (`#ED5B00`).
 - **Smart mouse interaction**:
-  - Left-click to launch, focus, minimize (configurable), or cycle windows
-  - Middle-click to open a new window
+  - Left-click to launch, focus, cycle windows (default), or minimize (configurable)
+  - Middle-click to open a new window (hides Overview)
   - Scroll over a running app icon to cycle its windows
-  - Right-click context menu (*New Window*, *Pin/Unpin*, *Quit*, *Dock Settings*)
-- **Live Trash shortcut**: monitors `trash:///`, swaps between empty/full icons, opens Trash, and prompts via Nautilus D-Bus before emptying.
+  - Right-click context menu (*New Window*, *Pin/Unpin*, *Quit*, *Dock Settings*) — stays open across app state changes
+- **Live Trash shortcut**: asynchronously monitors `trash:///`, swaps between empty/full icons, opens Trash, and prompts via Nautilus D-Bus before emptying.
 - **Show Applications button**: 9-dot grid button anchored after the separator.
 - **Multi-monitor support**: primary monitor only or all connected displays.
 
@@ -46,17 +47,29 @@ make check
 make install
 ```
 
-Or install the built `.zip` directly with GNOME's CLI:
+Or install the built `.zip` directly with GNOME's CLI (or download a release zip from GitHub Releases):
 
 ```bash
 gnome-extensions install --force dist/gnome-dock@danilo-salerno.github.io.shell-extension.zip
 ```
 
-On Wayland, log out and log back in so GNOME Shell discovers the newly installed extension, then enable it (or toggle it inside the **Extensions** app):
+On Wayland, log out and log back in so GNOME Shell discovers or reloads the extension, then enable it (or toggle it inside the **Extensions** app):
 
 ```bash
 make enable
 make prefs
+```
+
+To test changes on Wayland without logging out, run an isolated nested session (GNOME Shell 49+):
+
+```bash
+dbus-run-session -- gnome-shell --devkit --wayland
+```
+
+To inspect runtime logs while testing:
+
+```bash
+journalctl -f -o cat /usr/bin/gnome-shell
 ```
 
 ## Configuration Keys
@@ -66,17 +79,26 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 | Key | Default | Description |
 | --- | --- | --- |
 | `dock-position` | `'bottom'` | `'bottom'`, `'left'`, or `'right'` |
-| `dock-style` | `'shelf-3d-dark'` | `'shelf-3d-dark'`, `'shelf-3d'`, `'classic'`, or `'frosted'` |
+| `dock-style` | `'shelf-3d-dark'` | `'shelf-3d-dark'`, `'shelf-3d'`, `'classic'` (Adwaita Dark), or `'frosted'` (Frosted Glass) |
 | `extend-panel` | `false` | Centered floating dock (`false`) vs. full-edge panel mode (`true`) |
 | `dock-fixed` | `true` | Reserve screen space (`true`) or enable intellihide (`false`) |
-| `hover-animation` | `true` | Smooth hover lift and icon magnification |
+| `hover-animation` | `true` | Smooth unclipped hover lift and icon magnification |
 | `icon-size` | `48` | Preferred icon size in logical pixels (`24`–`64`), auto-scaled to fit |
 | `background-opacity` | `84` | Dock surface / 3D glass opacity percentage (`10`–`100`) |
-| `click-action` | `'focus-or-minimize'` | `'focus-or-minimize'` or `'focus-or-cycle'` |
+| `click-action` | `'focus-or-cycle'` | `'focus-or-cycle'` or `'focus-or-minimize'` |
 | `show-trash` | `true` | Show live Trash icon |
 | `show-apps-button` | `true` | Show 9-dot Show Applications button |
-| `accent-style` | `'orange'` | `'orange'`, `'blue'`, or `'neutral'` |
+| `accent-style` | `'system'` | `'system'` (`-st-accent-color`), `'neutral'`, `'blue'`, or `'orange'` |
 | `monitor-mode` | `'primary'` | `'primary'` or `'all'` |
+
+## Releasing
+
+Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because extensions.gnome.org assigns and manages the integer submission version).
+
+1. Update `version-name` in `metadata.json` and add an entry to `CHANGELOG.md`.
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.4.0`).
+3. GitHub Actions validates the tag against `metadata.json`, runs `make check && make build`, and publishes a GitHub Release with `gnome-dock@danilo-salerno.github.io.shell-extension.zip` attached.
+4. Upload the release zip on `https://extensions.gnome.org/upload/` to publish the new version (EGO matches the UUID automatically).
 
 ## License
 

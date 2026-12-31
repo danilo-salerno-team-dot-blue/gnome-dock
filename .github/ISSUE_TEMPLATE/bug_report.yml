@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a layout, theme, or runtime bug in GNOME Dock
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and how to reproduce it. Screenshots are very helpful for layout or theme bugs.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: OS & GNOME Shell version
+      placeholder: Fedora 45 / GNOME Shell 51.2 (Wayland)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Dock theme
+      options:
+        - 3D Glass Shelf (Dark)
+        - 3D Glass Shelf (Light)
+        - Adwaita Dark (classic)
+        - Frosted Glass (frosted)
+    validations:
+      required: true
+
+  - type: input
+    id: display
+    attributes:
+      label: Monitor resolution, scaling & icon count
+      placeholder: 1920x1080 @ 100%, 16 pinned/running icons
+
+  - type: textarea
+    id: settings
+    attributes:
+      label: Extension settings (optional)
+      description: Output of `dconf dump /org/gnome/shell/extensions/gnome-dock/`
+      render: ini
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (optional)
+      description: Errors/warnings from `journalctl -b --user -o cat /usr/bin/gnome-shell`
+      render: shell
