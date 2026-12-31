@@ -144,7 +144,8 @@ export class GnomeDock {
         const slotSize = iconSize + btnPad * 2;
 
         // Dedicated indicator lane outside the button (prevents overlap at any icon size)
-        const dotLane = is3D ? (compact ? 8 : 9) : (compact ? 7 : 8);
+        // On 3D shelves, give extra glass deck depth in front of the icons (true Leopard Z-depth)
+        const dotLane = is3D ? (compact ? 12 : 16) : (compact ? 7 : 8);
 
         let borderStart = 0;
         let borderEnd = 0;
@@ -157,8 +158,8 @@ export class GnomeDock {
             // Keep outer icons cleanly inside the Leopard trapezoid top inset (~32px max)
             padMain = this._extendPanel ? 16 : (compact ? 24 : 34);
             padCrossStart = compact ? 8 : 10;
-            // Lift glowing orb dots off the bottom monitor edge onto the front shelf lip face
-            padCrossEnd = compact ? 4 : 6;
+            // Anchor the front lip cleanly above the bottom monitor edge
+            padCrossEnd = compact ? 4 : 5;
         } else if (this._dockStyle === 'frosted') {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
@@ -497,7 +498,8 @@ export class GnomeDock {
         const lipH = Math.max(Math.round(8 * scale), Math.min(Math.round(13 * scale), Math.round(h * 0.16)));
         const bottomY = h - shadowH;
         const frontY = bottomY - lipH;
-        const shelfTop = Math.round(h * 0.40);
+        // Sit the glass deck deeper behind the icons (authentic Leopard Z-depth)
+        const shelfTop = Math.round(h * 0.36);
         const inset = this._extendPanel ? 0 : Math.min(Math.round(32 * scale), Math.round(w * 0.06));
         const cornerR = this._extendPanel ? 0 : Math.max(1.5, Math.round(2.5 * scale));
 
@@ -522,12 +524,12 @@ export class GnomeDock {
 
         const glassGrad = new Cairo.LinearGradient(0, shelfTop, 0, frontY);
         if (this._isShelfDark) {
-            // Smoked Adwaita charcoal-slate glass deck
-            glassGrad.addColorStopRGBA(0.00, 0.24, 0.26, 0.31, 0.72 * alpha);
-            glassGrad.addColorStopRGBA(0.30, 0.15, 0.17, 0.21, 0.80 * alpha);
-            glassGrad.addColorStopRGBA(0.62, 0.10, 0.12, 0.16, 0.85 * alpha);
-            glassGrad.addColorStopRGBA(0.88, 0.20, 0.24, 0.30, 0.88 * alpha);
-            glassGrad.addColorStopRGBA(1.00, 0.32, 0.36, 0.44, 0.90 * alpha);
+            // Slightly lifted Adwaita charcoal-slate mid-tone so contact shadows read clearly
+            glassGrad.addColorStopRGBA(0.00, 0.30, 0.33, 0.39, 0.74 * alpha);
+            glassGrad.addColorStopRGBA(0.28, 0.22, 0.25, 0.30, 0.80 * alpha);
+            glassGrad.addColorStopRGBA(0.60, 0.16, 0.19, 0.24, 0.85 * alpha);
+            glassGrad.addColorStopRGBA(0.88, 0.24, 0.28, 0.35, 0.88 * alpha);
+            glassGrad.addColorStopRGBA(1.00, 0.35, 0.40, 0.49, 0.90 * alpha);
         } else {
             // Brushed frosted silver-gray Leopard glass deck tuned for Adwaita
             glassGrad.addColorStopRGBA(0.00, 0.95, 0.96, 0.99, 0.62 * alpha);
@@ -539,62 +541,91 @@ export class GnomeDock {
         cr.setSource(glassGrad);
         cr.fill();
 
+        const deckH = frontY - shelfTop;
+
         // Soft upper horizon reflection band across the glass deck
-        const horizonGrad = new Cairo.LinearGradient(0, shelfTop, 0, shelfTop + (frontY - shelfTop) * 0.58);
+        const horizonGrad = new Cairo.LinearGradient(0, shelfTop, 0, shelfTop + deckH * 0.56);
         if (this._isShelfDark) {
-            horizonGrad.addColorStopRGBA(0.0, 0.72, 0.80, 0.94, 0.16 * alpha);
-            horizonGrad.addColorStopRGBA(0.5, 0.72, 0.80, 0.94, 0.05 * alpha);
-            horizonGrad.addColorStopRGBA(1.0, 0.72, 0.80, 0.94, 0.0);
+            horizonGrad.addColorStopRGBA(0.0, 0.76, 0.83, 0.96, 0.15 * alpha);
+            horizonGrad.addColorStopRGBA(0.5, 0.76, 0.83, 0.96, 0.05 * alpha);
+            horizonGrad.addColorStopRGBA(1.0, 0.76, 0.83, 0.96, 0.0);
         } else {
             horizonGrad.addColorStopRGBA(0.0, 1.0, 1.0, 1.0, 0.34 * alpha);
             horizonGrad.addColorStopRGBA(0.5, 1.0, 1.0, 1.0, 0.12 * alpha);
             horizonGrad.addColorStopRGBA(1.0, 1.0, 1.0, 1.0, 0.0);
         }
         cr.setSource(horizonGrad);
-        cr.rectangle(0, shelfTop, w, (frontY - shelfTop) * 0.58);
+        cr.rectangle(0, shelfTop, w, deckH * 0.56);
         cr.fill();
 
-        // Subtle diagonal specular gloss sweep across the plane
-        const glossGrad = new Cairo.LinearGradient(0, shelfTop, w * 0.72, frontY);
-        const glossPeak = this._isShelfDark ? 0.09 : 0.16;
-        glossGrad.addColorStopRGBA(0.00, 0.92, 0.95, 1.0, 0.0);
-        glossGrad.addColorStopRGBA(0.30, 0.92, 0.95, 1.0, glossPeak * alpha);
-        glossGrad.addColorStopRGBA(0.56, 0.92, 0.95, 1.0, glossPeak * 0.22 * alpha);
-        glossGrad.addColorStopRGBA(1.00, 0.92, 0.95, 1.0, 0.0);
-        cr.setSource(glossGrad);
-        cr.rectangle(0, shelfTop, w, frontY - shelfTop);
+        // Symmetrical center-lit glass sheen fading gently toward both edges
+        const sheenGrad = new Cairo.LinearGradient(0, 0, w, 0);
+        const sheenPeak = this._isShelfDark ? 0.08 : 0.16;
+        sheenGrad.addColorStopRGBA(0.00, 0.94, 0.96, 1.0, 0.0);
+        sheenGrad.addColorStopRGBA(0.28, 0.94, 0.96, 1.0, sheenPeak * 0.45 * alpha);
+        sheenGrad.addColorStopRGBA(0.50, 0.94, 0.96, 1.0, sheenPeak * alpha);
+        sheenGrad.addColorStopRGBA(0.72, 0.94, 0.96, 1.0, sheenPeak * 0.45 * alpha);
+        sheenGrad.addColorStopRGBA(1.00, 0.94, 0.96, 1.0, 0.0);
+        cr.setSource(sheenGrad);
+        cr.rectangle(0, shelfTop, w, deckH);
         cr.fill();
 
         // Grounded elliptical contact shadows beneath each icon on the glass plane
         const shadowActors = [];
         for (const item of this._appButtons.values())
-            shadowActors.push(item.button);
+            shadowActors.push(item);
+        const extraButtons = [];
         if (this._trashButton)
-            shadowActors.push(this._trashButton);
+            extraButtons.push(this._trashButton);
         if (this._appsButton)
-            shadowActors.push(this._appsButton);
+            extraButtons.push(this._appsButton);
 
-        const deckH = frontY - shelfTop;
-        const contactY = shelfTop + deckH * 0.56;
-        const contactStrength = (this._isShelfDark ? 0.42 : 0.26) * alpha;
-        for (const actor of shadowActors) {
+        const contactY = shelfTop + deckH * 0.72;
+        const contactStrength = (this._isShelfDark ? 0.52 : 0.30) * alpha;
+
+        const drawContactShadow = actor => {
             const info = this._getActorCenterRelativeToDock(actor);
             if (!info)
-                continue;
-            const rx = Math.max(8 * scale, info.w * 0.42);
-            const ry = Math.max(3 * scale, deckH * 0.22);
+                return null;
+            const rx = Math.max(9 * scale, info.w * 0.44);
+            const ry = Math.max(3.5 * scale, deckH * 0.20);
             cr.save();
             cr.translate(info.cx, contactY);
             cr.scale(rx, ry);
             const rg = new Cairo.RadialGradient(0, 0, 0.05, 0, 0, 1.0);
             rg.addColorStopRGBA(0, 0, 0, 0, contactStrength);
-            rg.addColorStopRGBA(0.6, 0, 0, 0, contactStrength * 0.42);
+            rg.addColorStopRGBA(0.55, 0, 0, 0, contactStrength * 0.48);
             rg.addColorStopRGBA(1, 0, 0, 0, 0);
             cr.setSource(rg);
             cr.arc(0, 0, 1.0, 0, Math.PI * 2);
             cr.fill();
             cr.restore();
+            return info;
+        };
+
+        for (const item of shadowActors) {
+            const info = drawContactShadow(item.button);
+            // Subtle LED reflection flare on the front glass deck above running orbs
+            if (info && item.dotsBox && item.dotsBox.get_n_children() > 0) {
+                const isFocused = item.button.has_style_class_name('gd-focused');
+                const fx = Math.max(8 * scale, info.w * (isFocused ? 0.32 : 0.24));
+                const fy = Math.max(2.5 * scale, deckH * 0.16);
+                const flareAlpha = (isFocused ? 0.34 : 0.20) * alpha;
+                const flareColor = this._isShelfDark ? [0.76, 0.88, 1.0] : [1.0, 1.0, 1.0];
+                cr.save();
+                cr.translate(info.cx, frontY - fy * 0.35);
+                cr.scale(fx, fy);
+                const fg = new Cairo.RadialGradient(0, 0, 0.05, 0, 0, 1.0);
+                fg.addColorStopRGBA(0, flareColor[0], flareColor[1], flareColor[2], flareAlpha);
+                fg.addColorStopRGBA(1, flareColor[0], flareColor[1], flareColor[2], 0);
+                cr.setSource(fg);
+                cr.arc(0, 0, 1.0, 0, Math.PI * 2);
+                cr.fill();
+                cr.restore();
+            }
         }
+        for (const actor of extraButtons)
+            drawContactShadow(actor);
 
         // Signature Leopard perspective dashed separator on bottom 3D shelf
         if (this._separator && this._separator.visible) {
@@ -605,7 +636,7 @@ export class GnomeDock {
                     const t = (i + 0.45) / rungs;
                     const tp = Math.pow(t, 1.15);
                     const ry = shelfTop + deckH * (0.10 + tp * 0.80);
-                    const rw = (4.5 + tp * 7.5) * scale;
+                    const rw = (4.5 + tp * 7.0) * scale;
                     const rh = Math.max(1.2 * scale, (1.4 + tp * 1.4) * scale);
                     const rungAlpha = (0.34 + tp * 0.36) * alpha;
 
@@ -622,18 +653,32 @@ export class GnomeDock {
 
         cr.restore();
 
-        // Subtle outer cut-glass edge + bright inner bevel highlight on rear & angled sides
+        // Subtle 1px dark outer cut-glass edge for crisp separation on bright & dark wallpapers
         cr.setLineWidth(Math.max(1, scale));
         cr.newPath();
-        cr.moveTo(inset, shelfTop + 0.5);
-        cr.lineTo(w - inset, shelfTop + 0.5);
-        cr.lineTo(w - 1, frontY);
-        cr.lineTo(1, frontY);
+        cr.moveTo(inset - 0.5, shelfTop);
+        cr.lineTo(w - inset + 0.5, shelfTop);
+        cr.lineTo(w - 0.5, frontY);
+        cr.lineTo(0.5, frontY);
         cr.closePath();
         if (this._isShelfDark)
-            cr.setSourceRGBA(0.76, 0.84, 0.96, 0.28 * alpha);
+            cr.setSourceRGBA(0.0, 0.0, 0.0, 0.46 * alpha);
         else
-            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.58 * alpha);
+            cr.setSourceRGBA(0.18, 0.22, 0.28, 0.34 * alpha);
+        cr.stroke();
+
+        // Bright inner bevel highlight on rear & angled sides
+        cr.setLineWidth(Math.max(1, scale));
+        cr.newPath();
+        cr.moveTo(inset + 0.5, shelfTop + 1);
+        cr.lineTo(w - inset - 0.5, shelfTop + 1);
+        cr.lineTo(w - 1.5, frontY - 0.5);
+        cr.lineTo(1.5, frontY - 0.5);
+        cr.closePath();
+        if (this._isShelfDark)
+            cr.setSourceRGBA(0.80, 0.88, 0.98, 0.30 * alpha);
+        else
+            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.64 * alpha);
         cr.stroke();
 
         // Sculpted chamfered front glass lip / thickness edge
@@ -704,9 +749,9 @@ export class GnomeDock {
 
         const glassGrad = new Cairo.LinearGradient(backX, 0, innerFrontX, 0);
         if (this._isShelfDark) {
-            glassGrad.addColorStopRGBA(0.00, 0.24, 0.26, 0.31, 0.72 * alpha);
-            glassGrad.addColorStopRGBA(0.45, 0.12, 0.14, 0.18, 0.84 * alpha);
-            glassGrad.addColorStopRGBA(1.00, 0.30, 0.35, 0.43, 0.90 * alpha);
+            glassGrad.addColorStopRGBA(0.00, 0.30, 0.33, 0.39, 0.74 * alpha);
+            glassGrad.addColorStopRGBA(0.45, 0.16, 0.19, 0.24, 0.84 * alpha);
+            glassGrad.addColorStopRGBA(1.00, 0.34, 0.39, 0.48, 0.90 * alpha);
         } else {
             glassGrad.addColorStopRGBA(0.00, 0.95, 0.96, 0.99, 0.62 * alpha);
             glassGrad.addColorStopRGBA(0.45, 0.70, 0.74, 0.80, 0.60 * alpha);
@@ -715,21 +760,36 @@ export class GnomeDock {
         cr.setSource(glassGrad);
         cr.fillPreserve();
 
-        // Diagonal gloss reflection across the side glass plane
-        const glossGrad = new Cairo.LinearGradient(backX, 0, innerFrontX, h * 0.72);
-        const glossPeak = this._isShelfDark ? 0.09 : 0.16;
-        glossGrad.addColorStopRGBA(0.00, 0.92, 0.95, 1.0, 0.0);
-        glossGrad.addColorStopRGBA(0.30, 0.92, 0.95, 1.0, glossPeak * alpha);
-        glossGrad.addColorStopRGBA(0.56, 0.92, 0.95, 1.0, glossPeak * 0.22 * alpha);
-        glossGrad.addColorStopRGBA(1.00, 0.92, 0.95, 1.0, 0.0);
-        cr.setSource(glossGrad);
+        // Symmetrical center-lit glass sheen fading toward top and bottom edges
+        const sheenGrad = new Cairo.LinearGradient(0, 0, 0, h);
+        const sheenPeak = this._isShelfDark ? 0.08 : 0.16;
+        sheenGrad.addColorStopRGBA(0.00, 0.94, 0.96, 1.0, 0.0);
+        sheenGrad.addColorStopRGBA(0.28, 0.94, 0.96, 1.0, sheenPeak * 0.45 * alpha);
+        sheenGrad.addColorStopRGBA(0.50, 0.94, 0.96, 1.0, sheenPeak * alpha);
+        sheenGrad.addColorStopRGBA(0.72, 0.94, 0.96, 1.0, sheenPeak * 0.45 * alpha);
+        sheenGrad.addColorStopRGBA(1.00, 0.94, 0.96, 1.0, 0.0);
+        cr.setSource(sheenGrad);
         cr.fillPreserve();
 
+        // Outer dark cut-glass rim + inner bright bevel highlight
         cr.setLineWidth(Math.max(1, scale));
         if (this._isShelfDark)
-            cr.setSourceRGBA(0.76, 0.84, 0.96, 0.28 * alpha);
+            cr.setSourceRGBA(0.0, 0.0, 0.0, 0.44 * alpha);
         else
-            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.58 * alpha);
+            cr.setSourceRGBA(0.18, 0.22, 0.28, 0.34 * alpha);
+        cr.stroke();
+
+        const rimOffset = isLeft ? -1 : 1;
+        cr.newPath();
+        cr.moveTo(backX + rimOffset, inset + 0.5);
+        cr.lineTo(backX + rimOffset, h - inset - 0.5);
+        cr.lineTo(innerFrontX - rimOffset, h - 1.5);
+        cr.lineTo(innerFrontX - rimOffset, 1.5);
+        cr.closePath();
+        if (this._isShelfDark)
+            cr.setSourceRGBA(0.80, 0.88, 0.98, 0.30 * alpha);
+        else
+            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.64 * alpha);
         cr.stroke();
 
         const lipX0 = isLeft ? outerX : innerFrontX;
@@ -1219,26 +1279,20 @@ export class GnomeDock {
             actor.set_pivot_point(1.0, 0.5);
     }
 
-    _animateHover(actor, hovered) {
-        if (!this._hoverAnimation || !actor || this._destroyed)
-            return;
+    _getOrderedHoverButtons() {
+        const buttons = [];
+        for (const item of this._appButtons.values())
+            buttons.push(item.button);
+        if (this._trashButton)
+            buttons.push(this._trashButton);
+        if (this._appsButton)
+            buttons.push(this._appsButton);
+        return buttons;
+    }
 
-        const profile = HOVER_PROFILES[this._dockStyle] ?? HOVER_PROFILES.classic;
-        const scale = hovered ? profile.scale : 1.0;
-        let tx = 0;
-        let ty = 0;
-
-        if (hovered) {
-            if (this._position === 'bottom')
-                ty = -profile.lift;
-            else if (this._position === 'left')
-                tx = profile.lift;
-            else
-                tx = -profile.lift;
-        }
-
-        actor.remove_all_transitions();
-        actor.ease({
+    _easeButton(btn, scale, tx, ty) {
+        btn.remove_all_transitions();
+        btn.ease({
             scale_x: scale,
             scale_y: scale,
             translation_x: tx,
@@ -1246,6 +1300,45 @@ export class GnomeDock {
             duration: HOVER_ANIMATION_MS,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
+    }
+
+    _animateHover(actor, hovered) {
+        if (!this._hoverAnimation || !actor || this._destroyed)
+            return;
+
+        const buttons = this._getOrderedHoverButtons();
+        const profile = HOVER_PROFILES[this._dockStyle] ?? HOVER_PROFILES.classic;
+        const maxDelta = profile.scale - 1.0;
+        const falloff = [1.0, 0.50, 0.18];
+
+        let centerIdx = -1;
+        if (hovered) {
+            centerIdx = buttons.indexOf(actor);
+        } else {
+            // Keep wave active if pointer already moved onto another dock button
+            centerIdx = buttons.findIndex(b => b !== actor && b.hover);
+        }
+
+        for (let i = 0; i < buttons.length; i++) {
+            const btn = buttons[i];
+            const dist = centerIdx >= 0 ? Math.abs(i - centerIdx) : -1;
+            const factor = dist >= 0 && dist < falloff.length ? falloff[dist] : 0;
+
+            const scale = 1.0 + maxDelta * factor;
+            const lift = profile.lift * factor;
+            let tx = 0;
+            let ty = 0;
+            if (lift > 0) {
+                if (this._position === 'bottom')
+                    ty = -lift;
+                else if (this._position === 'left')
+                    tx = lift;
+                else
+                    tx = -lift;
+            }
+
+            this._easeButton(btn, scale, tx, ty);
+        }
     }
 
     _createItemContainer() {
@@ -1271,11 +1364,22 @@ export class GnomeDock {
             x_expand: !this._isVertical,
             y_expand: this._isVertical,
         });
-        box.set_style(
-            this._isVertical
-                ? `width: ${m.dotLane}px; min-width: ${m.dotLane}px;`
-                : `height: ${m.dotLane}px; min-height: ${m.dotLane}px;`
-        );
+        if (this._isShelf3D) {
+            // Seat glowing orbs cleanly on the center of the front bevel lip face
+            const lipPad = m.compact ? 1 : 2;
+            if (this._position === 'left')
+                box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-left: ${lipPad}px;`);
+            else if (this._position === 'right')
+                box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-right: ${lipPad}px;`);
+            else
+                box.set_style(`height: ${m.dotLane}px; min-height: ${m.dotLane}px; padding-bottom: ${lipPad}px;`);
+        } else {
+            box.set_style(
+                this._isVertical
+                    ? `width: ${m.dotLane}px; min-width: ${m.dotLane}px;`
+                    : `height: ${m.dotLane}px; min-height: ${m.dotLane}px;`
+            );
+        }
         return box;
     }
 
@@ -1494,15 +1598,27 @@ export class GnomeDock {
                 item.button.remove_style_class_name('gd-focused');
 
             item.dotsBox.destroy_all_children();
+            const dotXAlign = this._isShelf3D && this._position === 'left'
+                ? Clutter.ActorAlign.START
+                : this._isShelf3D && this._position === 'right'
+                    ? Clutter.ActorAlign.END
+                    : Clutter.ActorAlign.CENTER;
+            const dotYAlign = this._isShelf3D && this._position === 'bottom'
+                ? Clutter.ActorAlign.END
+                : Clutter.ActorAlign.CENTER;
+
             for (let i = 0; i < count; i++) {
                 const dot = new St.Widget({
                     style_class: isFocused ? 'gd-dot gd-dot-focused' : 'gd-dot',
-                    x_align: Clutter.ActorAlign.CENTER,
-                    y_align: Clutter.ActorAlign.CENTER,
+                    x_align: dotXAlign,
+                    y_align: dotYAlign,
                 });
                 item.dotsBox.add_child(dot);
             }
         }
+
+        // Refresh 3D glass deck LED reflection flares whenever running/focus states change
+        this._shelfCanvas?.queue_repaint();
     }
 
     _addTrashButton() {

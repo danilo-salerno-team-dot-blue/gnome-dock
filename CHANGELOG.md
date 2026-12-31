@@ -4,6 +4,19 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.7.0] - 2026-12-31
+
+### Added
+- Mac OS X Leopard-style **neighbor wave hover magnification** across `±2` adjacent icons (including Trash and Show Applications) with smooth falloff (`1.0 / 0.50 / 0.18`).
+- Subtle **LED reflection flare** painted on the 3D glass deck crease directly above each running app's glowing indicator orb.
+
+### Changed
+- Set icons further back on both **3D Glass Shelf (Light & Dark)** decks (`dotLane: 16 / 12 px`, `shelfTop: 0.36 * h`) for authentic Leopard Z-depth and visible reflective glass in front of every icon.
+- Vertically centered running indicator orbs inside the front bevel lip face (no longer overlapping the top crease line).
+- Replaced the left-biased diagonal gloss sweep with a symmetrical center-lit glass sheen.
+- Slightly lifted the Dark 3D glass deck mid-tone so per-icon grounded contact shadows read clearly.
+- Added a `1 px` dark outer cut-glass rim outside the bright inner bevel highlight so angled trapezoid edges stay crisp on bright and dark wallpapers.
+
 ## [0.6.0] - 2026-12-31
 
 ### Changed
