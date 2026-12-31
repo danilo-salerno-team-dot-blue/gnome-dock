@@ -31,7 +31,6 @@ export default class GnomeDockExtension extends Extension {
         this._settingsSignalIds = [];
         this._oldDash = null;
         this._oldDashSignals = [];
-        this._oldDashChildVisibility = new Map();
         this._suppressingDash = false;
         this._rebuildTimeoutId = 0;
 
@@ -109,21 +108,16 @@ export default class GnomeDockExtension extends Extension {
             const isBottom = this._settings?.get_string('dock-position') === 'bottom';
             const targetHeight = isBottom ? this._getOverviewDashReserveHeight() : 1;
 
-            // Hide all native dash children so no duplicate icons ever render
-            for (const child of dash.get_children()) {
-                if (!this._oldDashChildVisibility.has(child))
-                    this._oldDashChildVisibility.set(child, child.visible);
-                if (child.visible)
-                    child.hide();
-            }
-
+            // Keep native dash children visible so GNOME Shell 50/51 keeps every
+            // BaseIcon styled and valid; clip painting & picking to 0x0 instead.
+            dash.set_clip(0, 0, 0, 0);
             dash.reactive = false;
             dash.can_focus = false;
             dash.set_opacity(0);
 
             if (isBottom) {
-                // Keep dash invisible but reserve matching space in Overview so
-                // window previews and the App Grid stay cleanly above our dock.
+                // Reserve matching space in Overview so window previews and the
+                // App Grid stay cleanly above our dock.
                 if (!dash.visible)
                     dash.show();
             } else if (dash.visible) {
@@ -166,23 +160,18 @@ export default class GnomeDockExtension extends Extension {
         }
         this._oldDashSignals = [];
 
-        for (const [child, wasVisible] of this._oldDashChildVisibility) {
-            try {
-                if (wasVisible)
-                    child.show();
-            } catch {
-                // Child may already be disposed
-            }
-        }
-        this._oldDashChildVisibility.clear();
-
         try {
-            this._oldDash.reactive = true;
-            this._oldDash.can_focus = true;
-            this._oldDash.set_opacity(255);
-            this._oldDash.set_height(-1);
-            this._oldDash._maxHeight = -1;
-            this._oldDash.show();
+            const dash = this._oldDash;
+            dash.remove_clip();
+            dash.reactive = true;
+            dash.can_focus = true;
+            dash.set_opacity(255);
+            dash.set_height(-1);
+            dash.show();
+            dash._adjustIconSize?.();
+            dash._queueRedisplay?.();
+            dash.queue_relayout();
+            dash.get_parent()?.queue_relayout();
         } catch {
             // Dash may already be disposed during shell shutdown
         }

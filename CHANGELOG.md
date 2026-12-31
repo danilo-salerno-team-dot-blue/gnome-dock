@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.4.1] - 2026-12-31
+
+### Fixed
+- Preserved GNOME's native Overview dash when disabling the extension: stop hiding `dash.get_children()` and stop resetting `dash._maxHeight = -1` (which caused icons to collapse/vanish on GNOME Shell 50/51). Instead clip painting and picking via `set_clip(0, 0, 0, 0)` with `opacity: 0` while active, and cleanly restore clip, opacity, natural height, and layout on `disable()`.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added
