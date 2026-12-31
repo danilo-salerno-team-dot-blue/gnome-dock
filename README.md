@@ -19,8 +19,8 @@ Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 4
 
 Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 
-1. **3D Glass Shelf (Dark, default)** — smoked obsidian glass perspective trapezoid shelf rendered in Cairo, with cool specular edge highlights, dark anodized front bevel lip, contact shadow, and glowing orb indicators tuned for dark wallpapers. Works on bottom, left, and right edges with matching gloss, shadow, and crease polish.
-2. **3D Glass Shelf (Light)** — Cairo-rendered light frosted perspective glass shelf with multi-stop reflections, diagonal gloss highlight, chamfered metallic front lip bevel, and luminous orb running indicators.
+1. **3D Glass Shelf (Dark, default)** — smoked Adwaita charcoal-slate perspective shelf rendered in Cairo (`shelf3d.js`) with a `~61°` Leopard bevel angle, symmetrical center-lit glass sheen, grounded per-icon contact shadows, LED reflection flares, receding dashed crosswalk separator, sleek `7–9 px` anodized front lip, and centered glowing orb indicators. Works on bottom, left, and right edges.
+2. **3D Glass Shelf (Light)** — brushed frosted silver-gray Leopard perspective shelf tuned for vanilla Adwaita light palettes, with the same `~61°` bevel geometry, symmetrical sheen, contact shadows, receding dashed separator, chamfered aluminum-glass front lip, and high-contrast orb running indicators.
 3. **Adwaita Dark** (`classic`) — clean modern GNOME 51 pill dock using the native `#dash` charcoal palette (`#38383b`), proportional rounded corners, subtle hover/focus tiles, `-st-accent-color` focus ring, and crisp dot indicators in a dedicated lane below each icon.
 4. **Frosted Glass** (`frosted`) — translucent low-profile glass bar with a uniform hairline rim, subtle focused tile, minimal pill focus indicators, and full support for floating and full-edge panel modes on bottom, left, and right edges.
 
@@ -28,10 +28,10 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 
 - **True Overview replacement**: hides GNOME's original Overview dash cleanly (while reserving matching bottom clearance in Overview) and restores the original dash on `disable()`.
 - **Tight Leopard-style layout & dedicated dot lane**: icons stay evenly spaced (`8 px` visual gap at normal sizes, `6 px` compact) with running dots always in their own lane outside the button so they never overlap icons.
-- **Unclipped hover lift & magnification**: no `St.ScrollView` clipping around app icons; base-anchored zoom and elevation (`hover-animation`) extend cleanly above/beside the dock.
-- **Responsive auto-scaling icons**: iteratively computes exact fit from layout metrics across compact/normal thresholds and HiDPI `scale_factor` so icons, separator, Trash, and Show Applications always fit inside the monitor.
+- **Unclipped wave hover lift & magnification**: no `St.ScrollView` clipping around app icons; hovering any button smoothly elevates and magnifies it plus `±2` adjacent neighbors (`1.0 / 0.50 / 0.18` falloff), with tooltips cleared past the zoomed bounds.
+- **Responsive auto-scaling icons**: iteratively computes exact fit from layout metrics across compact/normal thresholds and live HiDPI `scale_factor` changes so icons, separator, Trash, and Show Applications always fit inside the monitor.
 - **Bottom-centered by default**, with left/right placement and optional full-edge panel mode.
-- **Fixed mode & Intellihide**: reserve screen space (`affectsStruts`) or automatically tuck behind overlapping windows with an edge-hover trigger.
+- **Fixed mode & Intellihide**: reserve screen space (`affectsStruts`) or automatically tuck behind overlapping windows (ignoring `skip_taskbar` helper windows) with an edge-hover trigger.
 - **Running indicators**: up to 4 indicator dots per app with **System accent** (`-st-accent-color`, default), **Neutral White**, **Blue**, or **Orange** (`#ED5B00`).
 - **Smart mouse interaction**:
   - Left-click to launch, focus, cycle windows (default), or minimize (configurable)
@@ -39,7 +39,8 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
   - Scroll over a running app icon to cycle its windows
   - Right-click context menu (*New Window*, *Pin/Unpin*, *Quit*, *Dock Settings*) — stays open across app state changes
 - **Live Trash shortcut**: asynchronously monitors `trash:///`, swaps between empty/full icons, opens Trash, and prompts via Nautilus D-Bus before emptying.
-- **Show Applications button**: 9-dot grid button anchored after the separator.
+- **Show Applications button**: theme-aware Adwaita squircle tile (`gd-apps-tile`) around the 9-dot grid icon, legible on both Light and Dark themes.
+- **Accessibility**: `accessible_name` labels on app, Trash, and Show Applications buttons for screen readers (Orca).
 - **Multi-monitor support**: primary monitor only or all connected displays.
 
 ## Compatibility
@@ -108,7 +109,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because extensions.gnome.org assigns and manages the integer submission version).
 
 1. Update `version-name` in `metadata.json` and add an entry to `CHANGELOG.md`.
-2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.4.3`).
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.7.4`).
 3. GitHub Actions validates the tag against `metadata.json`, runs `make check && make build`, publishes a GitHub Release with `gnome-dock@danilo-salerno.github.io.shell-extension.zip` attached, and uploads the bundle directly to extensions.gnome.org.
 
 To enable automatic uploads to extensions.gnome.org, configure these two GitHub repository secrets once:
