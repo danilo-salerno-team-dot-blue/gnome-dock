@@ -1035,8 +1035,8 @@ export class GnomeDock {
             y_expand: this._isVertical,
         });
         if (this._isShelf3D) {
-            // Seat glowing orbs cleanly on the center of the sleeker 7-9px front bevel lip
-            const lipPad = 1;
+            // Seat glowing orbs dead-center on the sleek 7-9px front bevel lip face
+            const lipPad = m.compact ? 2 : 3;
             if (this._position === 'left')
                 box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-left: ${lipPad}px;`);
             else if (this._position === 'right')

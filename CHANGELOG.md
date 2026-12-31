@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.7.4] - 2026-12-31
+
+### Changed
+- Nudged 3D Glass Shelf running indicator orbs up slightly (`lipPad: 3 px` normal / `2 px` compact) so they sit cleanly centered inside the sleek `7–9 px` front bevel lip with crisp bottom clearance.
+- Refreshed theme screenshots and `assets/showcase.png` with the calibrated `v0.7.x` Leopard geometry.
+
 ## [0.7.3] - 2026-12-31
 
 ### Changed
