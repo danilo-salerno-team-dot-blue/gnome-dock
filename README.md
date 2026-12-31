@@ -34,11 +34,12 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 - **Fixed mode & Intellihide**: reserve screen space (`affectsStruts`) or automatically tuck behind overlapping windows (ignoring `skip_taskbar` helper windows) with an edge-hover trigger.
 - **Running indicators**: up to 4 indicator dots per app with **System accent** (`-st-accent-color`, default), **Neutral White**, **Blue**, or **Orange** (`#ED5B00`).
 - **Smart mouse interaction**:
-  - Left-click to launch, focus, cycle windows (default), or minimize (configurable)
-  - Drag pinned favorites directly along the dock to reorder them
-  - Middle-click to open a new window (hides Overview)
+  - Left-click to launch (with subtle launch hop), focus, cycle windows (default), or minimize (configurable)
+  - `Ctrl` + Left-click or Middle-click to open a new window (hides Overview)
+  - Drag pinned favorites to reorder, drag from the Overview App Grid (or unpinned running apps) to pin, or drag a favorite onto Show Applications to unpin
   - Scroll over a running app icon to cycle its windows
-  - Right-click context menu (*Open Windows* switcher, *New Window*, *Pin/Unpin*, *Quit*, *Dock Settings*) — stays open across app state changes
+  - Native GNOME Shell `AppMenu` on right-click (*Open Windows*, *New Window*, `.desktop` actions, Discrete/Integrated GPU launch, *Pin/Unpin*, *App Details*, *Quit*, and *Dock Settings*)
+- **Keyboard shortcuts**: native `Super + 1–9` (switch/launch), `Ctrl + Super + 1–9` (new window), and `Super + A` (Show Applications active state synced).
 - **Unread badge counts**: listens for `com.canonical.Unity.LauncherEntry` D-Bus updates (`badges.js`) and renders crisp Adwaita pill badges (`99+` cap) on apps like Thunderbird, Slack, and Discord.
 - **Live Trash shortcut**: asynchronously monitors `trash:///`, swaps between empty/full icons, opens Trash, and prompts via Nautilus D-Bus before emptying.
 - **Show Applications button**: theme-aware Adwaita squircle tile (`gd-apps-tile`) around the 9-dot grid icon, legible on both Light and Dark themes.

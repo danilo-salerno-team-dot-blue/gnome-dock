@@ -4,6 +4,16 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.9.0] - 2026-12-31
+
+### Added
+- **Full native GNOME Shell 51 `AppMenu` parity** (reuses `resource:///org/gnome/shell/ui/appMenu.js`): live Open Windows list, `.desktop` Actions (*New Private Window*, *Compose*, etc.), Discrete/Integrated GPU launch (`switcheroo-control`), Pin/Unpin with parental controls, App Details (GNOME Software), Quit, and Dock Settings.
+- **Full native `Dash` drag-and-drop parity**: drag apps from the Overview App Grid onto the dock to pin at that position (`addFavoriteAtPos`), drag unpinned running apps into favorites to pin, reorder pinned favorites, and drag favorites onto the Show Applications button to unpin (respects `favorite-apps` writability and ignores window-backed apps).
+- **Separator between pinned favorites and unpinned running apps** (matching native GNOME Shell `Dash`).
+- **`Ctrl + Click`** on any app icon opens a new window (in addition to Middle-Click).
+- **Show Applications active state** synced with `Super + A` / Overview App Grid (`gd-show-apps-active`).
+- **Subtle launch hop animation** when clicking a non-running app.
+
 ## [0.8.2] - 2026-12-31
 
 ### Fixed

@@ -4,6 +4,8 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
+import {Dash} from 'resource:///org/gnome/shell/ui/dash.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -105,6 +107,7 @@ export class GnomeDock {
         this._appsWrapper = null;
         this._appsSpacer = null;
         this._separator = null;
+        this._runningSep = null;
         this._shelfCanvas = null;
         this._intellihide = null;
         this._edgeTrigger = null;
@@ -222,7 +225,7 @@ export class GnomeDock {
         return 8;
     }
 
-    _computeEffectiveIconSize(appCount) {
+    _computeEffectiveIconSize(appCount, hasRunningSep = false) {
         const footerCount = (this._showTrash ? 1 : 0) + (this._showAppsButton ? 1 : 0);
         const totalItems = appCount + footerCount;
         if (totalItems <= 0)
@@ -236,13 +239,14 @@ export class GnomeDock {
             : m.width) / scale - SCREEN_EDGE_GUTTER;
 
         const hasSeparator = appCount > 0 && footerCount > 0;
+        const sepCount = (hasSeparator ? 1 : 0) + (hasRunningSep ? 1 : 0);
         const groupGaps = Math.max(0, appCount - 1) + Math.max(0, footerCount - 1);
 
         // Compute exact extent from _getLayoutMetrics() so JS never underestimates
         // padding/borders/spacing when crossing the compact threshold (36px).
         for (let size = this._preferredIconSize; size >= MIN_ICON_SIZE; size--) {
             const metrics = this._getLayoutMetrics(size);
-            const sepSpace = hasSeparator ? (1 + metrics.sepMargin * 2) : 0;
+            const sepSpace = sepCount * (1 + metrics.sepMargin * 2);
             const total = metrics.borderStart + metrics.borderEnd +
                 metrics.padMain * 2 +
                 totalItems * metrics.slotSize +
@@ -675,13 +679,33 @@ export class GnomeDock {
         this._globalSignals.push(
             [themeContext, themeContext.connect('notify::scale-factor', () => this._onScaleFactorChanged())]
         );
+
+        const nativeShowApps = Main.overview.dash?.showAppsButton;
+        if (nativeShowApps) {
+            this._globalSignals.push(
+                [nativeShowApps, nativeShowApps.connect('notify::checked', () => this._syncShowAppsState())]
+            );
+        }
+    }
+
+    _syncShowAppsState() {
+        if (!this._appsButton || this._destroyed)
+            return;
+        const active = Main.overview.visible && Boolean(Main.overview.dash?.showAppsButton?.checked);
+        if (active)
+            this._appsButton.add_style_class_name('gd-show-apps-active');
+        else
+            this._appsButton.remove_style_class_name('gd-show-apps-active');
     }
 
     _onScaleFactorChanged() {
         if (this._destroyed || !this._actor)
             return;
 
-        this._effectiveIconSize = this._computeEffectiveIconSize(this._appButtons.size);
+        this._effectiveIconSize = this._computeEffectiveIconSize(
+            this._appButtons.size,
+            Boolean(this._runningSep)
+        );
         const m = this._getLayoutMetrics();
         this._appsBox?.set_style(`spacing: ${m.spacing}px;`);
         this._footerBox?.set_style(`spacing: ${m.spacing}px;`);
@@ -700,12 +724,14 @@ export class GnomeDock {
         // Always reveal our dock during Overview since we replace the native dash
         this._hideTooltip();
         this._showDock();
+        this._syncShowAppsState();
     }
 
     _onOverviewHidden() {
         if (this._destroyed)
             return;
 
+        this._syncShowAppsState();
         if (!this._dockFixed && this._intellihide) {
             this._intellihide.forceCheck();
             this._updateVisibility();
@@ -850,7 +876,27 @@ export class GnomeDock {
         this._menuOpenCount = this._trashMenu?.isOpen ? 1 : 0;
 
         this._appsBox.destroy_all_children();
+        this._runningSep = null;
         this._appButtons.clear();
+    }
+
+    _styleSeparator(sep, m) {
+        if (!sep)
+            return;
+        if (this._position === 'left') {
+            sep.set_style(
+                `width: ${m.sepLength}px; height: 1px; margin: ${m.sepMargin}px 0 ${m.sepMargin}px ${m.dotLane}px;`
+            );
+        } else if (this._position === 'right') {
+            sep.set_style(
+                `width: ${m.sepLength}px; height: 1px; margin: ${m.sepMargin}px ${m.dotLane}px ${m.sepMargin}px 0;`
+            );
+        } else {
+            const vOffset = Math.round((m.slotSize - m.sepLength) / 2);
+            sep.set_style(
+                `width: 1px; height: ${m.sepLength}px; margin: 0 ${m.sepMargin}px ${m.dotLane + vOffset}px ${m.sepMargin}px;`
+            );
+        }
     }
 
     _syncFooterIconSizes() {
@@ -879,22 +925,8 @@ export class GnomeDock {
             this._appsSpacer?.set_style(laneStyle);
         }
 
-        if (this._separator) {
-            if (this._position === 'left') {
-                this._separator.set_style(
-                    `width: ${m.sepLength}px; height: 1px; margin: ${m.sepMargin}px 0 ${m.sepMargin}px ${m.dotLane}px;`
-                );
-            } else if (this._position === 'right') {
-                this._separator.set_style(
-                    `width: ${m.sepLength}px; height: 1px; margin: ${m.sepMargin}px ${m.dotLane}px ${m.sepMargin}px 0;`
-                );
-            } else {
-                const vOffset = Math.round((m.slotSize - m.sepLength) / 2);
-                this._separator.set_style(
-                    `width: 1px; height: ${m.sepLength}px; margin: 0 ${m.sepMargin}px ${m.dotLane + vOffset}px ${m.sepMargin}px;`
-                );
-            }
-        }
+        this._styleSeparator(this._separator, m);
+        this._styleSeparator(this._runningSep, m);
     }
 
     _rebuildApps() {
@@ -906,16 +938,21 @@ export class GnomeDock {
         const running = Shell.AppSystem.get_default().get_running();
 
         const orderedApps = [...favorites];
+        let unpinnedCount = 0;
         for (const app of running) {
-            if (!favoriteIds.has(app.get_id()))
+            if (!favoriteIds.has(app.get_id())) {
                 orderedApps.push(app);
+                unpinnedCount++;
+            }
         }
+        const hasRunningSep = favorites.length > 0 && unpinnedCount > 0;
 
         // Skip full teardown when the app list is unchanged (avoids flicker and
         // preserves open right-click menus during app-state-changed events).
         const currentIds = Array.from(this._appButtons.keys());
         const sameOrder = currentIds.length === orderedApps.length &&
-            orderedApps.every((app, idx) => app.get_id() === currentIds[idx]);
+            orderedApps.every((app, idx) => app.get_id() === currentIds[idx]) &&
+            Boolean(this._runningSep) === hasRunningSep;
         if (sameOrder && currentIds.length > 0) {
             this._updateAppStates();
             return;
@@ -924,15 +961,25 @@ export class GnomeDock {
         this._hideTooltip();
         this._clearAppButtons();
 
-        this._effectiveIconSize = this._computeEffectiveIconSize(orderedApps.length);
-        const {spacing} = this._getLayoutMetrics();
+        this._effectiveIconSize = this._computeEffectiveIconSize(orderedApps.length, hasRunningSep);
+        const m = this._getLayoutMetrics();
 
-        this._appsBox.set_style(`spacing: ${spacing}px;`);
-        this._footerBox?.set_style(`spacing: ${spacing}px;`);
+        this._appsBox.set_style(`spacing: ${m.spacing}px;`);
+        this._footerBox?.set_style(`spacing: ${m.spacing}px;`);
         this._applySurfaceStyle();
         this._syncFooterIconSizes();
 
-        for (const app of orderedApps) {
+        for (let i = 0; i < orderedApps.length; i++) {
+            if (hasRunningSep && i === favorites.length) {
+                this._runningSep = new St.Widget({
+                    style_class: 'gd-running-separator',
+                    x_align: Clutter.ActorAlign.CENTER,
+                    y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
+                });
+                this._styleSeparator(this._runningSep, m);
+                this._appsBox.add_child(this._runningSep);
+            }
+            const app = orderedApps[i];
             const item = this._createAppButton(app);
             this._appsBox.add_child(item.container);
             this._appButtons.set(app.get_id(), item);
@@ -1147,32 +1194,81 @@ export class GnomeDock {
         };
     }
 
+    _getAppFromDragSource(source) {
+        if (!source)
+            return null;
+        if (source._gdDock === this && source._gdApp)
+            return source._gdApp;
+        return Dash.getAppFromSource(source);
+    }
+
+    _canModifyFavorites(app) {
+        return Boolean(app) && !app.is_window_backed() && global.settings.is_writable('favorite-apps');
+    }
+
     _handleDragOver(source, _actor, x, y) {
-        if (!source || source._gdDock !== this || !source._gdAppId)
+        const app = this._getAppFromDragSource(source);
+        if (!this._canModifyFavorites(app))
             return DND.DragMotionResult.CONTINUE;
 
+        if (this._dropTargetButton === this._appsButton)
+            this._hideTooltip();
         const {highlightItem} = this._findFavoriteDropInfo(x, y);
         this._setDropHighlight(highlightItem?.button ?? null);
         return DND.DragMotionResult.MOVE_DROP;
     }
 
     _acceptDrop(source, _actor, x, y) {
-        if (!source || source._gdDock !== this || !source._gdAppId)
+        const app = this._getAppFromDragSource(source);
+        this._setDropHighlight(null);
+        if (!this._canModifyFavorites(app))
             return false;
 
-        this._setDropHighlight(null);
-        const appId = source._gdAppId;
+        const appId = app.get_id();
         const appFavorites = AppFavorites.getAppFavorites();
         const favIds = appFavorites.getFavorites().map(a => a.get_id());
         const oldIdx = favIds.indexOf(appId);
-        if (oldIdx < 0)
-            return false;
-
         const {targetIdx} = this._findFavoriteDropInfo(x, y);
-        const clamped = Math.max(0, Math.min(targetIdx, favIds.length - 1));
-        if (clamped !== oldIdx)
-            appFavorites.moveFavoriteToPos(appId, clamped);
+
+        if (oldIdx >= 0) {
+            const clamped = Math.max(0, Math.min(targetIdx, favIds.length - 1));
+            if (clamped !== oldIdx)
+                appFavorites.moveFavoriteToPos(appId, clamped);
+            return true;
+        }
+
+        // Pin unpinned running app or Overview App Grid item at the dropped slot
+        const insertPos = Math.max(0, Math.min(targetIdx, favIds.length));
+        appFavorites.addFavoriteAtPos(appId, insertPos);
         return true;
+    }
+
+    _animateLaunch(button) {
+        if (!button || this._destroyed || this._hoverAnimation)
+            return;
+
+        const hop = -5;
+        const prop = this._position === 'bottom'
+            ? {translation_y: hop}
+            : this._position === 'left'
+                ? {translation_x: -hop}
+                : {translation_x: hop};
+        button.remove_all_transitions();
+        button.ease({
+            ...prop,
+            duration: 110,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onComplete: () => {
+                if (this._destroyed || !button.get_stage())
+                    return;
+                button.ease({
+                    translation_x: 0,
+                    translation_y: 0,
+                    duration: 160,
+                    mode: Clutter.AnimationMode.EASE_IN_QUAD,
+                });
+            },
+        });
     }
 
     _createAppButton(app) {
@@ -1221,10 +1317,12 @@ export class GnomeDock {
         const menu = this._createAppMenu(button, app);
         this._menus.push(menu);
 
-        // Allow drag-to-reorder only for pinned favorites via native GNOME Shell DND
-        if (AppFavorites.getAppFavorites().isFavorite(appId)) {
+        // Allow native DND reordering for favorites, dragging running apps to pin,
+        // and dragging favorites onto Show Apps to unpin (skip window-backed apps)
+        if (!app.is_window_backed()) {
             button._delegate = {
                 _gdDock: this,
+                _gdApp: app,
                 _gdAppId: appId,
                 getDragActor: () => app.create_icon_texture(this._effectiveIconSize),
                 getDragActorSource: () => iconActor,
@@ -1237,6 +1335,7 @@ export class GnomeDock {
             const endDrag = () => {
                 this._isDragging = false;
                 this._setDropHighlight(null);
+                this._hideTooltip();
                 this._updateVisibility();
             };
             this._buttonSignals.push(
@@ -1253,14 +1352,20 @@ export class GnomeDock {
         this._buttonSignals.push(
             [button, button.connect('clicked', (_btn, btnNum) => {
                 if (btnNum === Clutter.BUTTON_PRIMARY || btnNum === undefined)
-                    this._activateApp(app);
+                    this._activateApp(app, button);
             })],
             [button, button.connect('button-press-event', (_btn, event) => {
                 const btnNum = event.get_button();
+                if (btnNum === Clutter.BUTTON_PRIMARY &&
+                    (event.get_state() & Clutter.ModifierType.CONTROL_MASK)) {
+                    if (Main.overview.visible)
+                        Main.overview.hide();
+                    app.open_new_window(-1);
+                    return Clutter.EVENT_STOP;
+                }
                 if (btnNum === Clutter.BUTTON_SECONDARY) {
                     this._hideTooltip();
                     this._animateHover(button, false);
-                    this._refreshAppMenu(menu, app);
                     menu.toggle();
                     return Clutter.EVENT_STOP;
                 }
@@ -1302,11 +1407,12 @@ export class GnomeDock {
         return onWs.length > 0 ? onWs : all;
     }
 
-    _activateApp(app) {
+    _activateApp(app, button = null) {
         const windows = this._getAppWindows(app);
         if (windows.length === 0) {
             if (Main.overview.visible)
                 Main.overview.hide();
+            this._animateLaunch(button);
             app.activate();
             return;
         }
@@ -1352,8 +1458,15 @@ export class GnomeDock {
 
     _createAppMenu(sourceActor, app) {
         const side = this._getMenuSide();
-        const menu = new PopupMenu.PopupMenu(sourceActor, 0.5, side);
+        const menu = new AppMenu(sourceActor, side, {
+            favoritesSection: true,
+            showSingleWindows: true,
+        });
         menu.actor.add_style_class_name('gd-popup-menu');
+        menu.setApp(app);
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        menu.addAction('Dock Settings', () => this._openPrefs());
+
         Main.uiGroup.add_child(menu.actor);
         menu.actor.hide();
 
@@ -1368,73 +1481,7 @@ export class GnomeDock {
         this._menuSignals.set(menu, openStateId);
 
         this._menuManager.addMenu(menu);
-        this._refreshAppMenu(menu, app);
         return menu;
-    }
-
-    _refreshAppMenu(menu, app) {
-        menu.removeAll();
-
-        const appFavorites = AppFavorites.getAppFavorites();
-        const appId = app.get_id();
-        const isFavorite = appFavorites.isFavorite(appId);
-        const windows = this._getAppWindowsAll(app);
-
-        const newWinItem = new PopupMenu.PopupMenuItem('New Window');
-        newWinItem.connect('activate', () => {
-            if (Main.overview.visible)
-                Main.overview.hide();
-            app.open_new_window(-1);
-        });
-        menu.addMenuItem(newWinItem);
-
-        const pinItem = new PopupMenu.PopupMenuItem(
-            isFavorite ? 'Unpin from Dock' : 'Pin to Dock'
-        );
-        pinItem.connect('activate', () => {
-            if (appFavorites.isFavorite(appId))
-                appFavorites.removeFavorite(appId);
-            else
-                appFavorites.addFavorite(appId);
-        });
-        menu.addMenuItem(pinItem);
-
-        if (windows.length > 0) {
-            const focusWin = global.display.get_focus_window();
-            menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-            if (windows.length > 1) {
-                const header = new PopupMenu.PopupMenuItem('Open Windows', {reactive: false});
-                header.label.add_style_class_name('gd-menu-section-label');
-                menu.addMenuItem(header);
-            }
-            for (const win of windows) {
-                const rawTitle = win.get_title() || app.get_name();
-                const title = rawTitle.length > 42 ? `${rawTitle.slice(0, 41)}…` : rawTitle;
-                const winItem = new PopupMenu.PopupMenuItem(title);
-                winItem.setOrnament(
-                    win === focusWin ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE
-                );
-                winItem.connect('activate', () => {
-                    if (Main.overview.visible)
-                        Main.overview.hide();
-                    Main.activateWindow(win);
-                });
-                menu.addMenuItem(winItem);
-            }
-
-            menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-            const quitLabel = windows.length > 1
-                ? `Quit (${windows.length} windows)`
-                : 'Quit';
-            const quitItem = new PopupMenu.PopupMenuItem(quitLabel);
-            quitItem.connect('activate', () => app.request_quit());
-            menu.addMenuItem(quitItem);
-        }
-
-        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        const prefsItem = new PopupMenu.PopupMenuItem('Dock Settings');
-        prefsItem.connect('activate', () => this._openPrefs());
-        menu.addMenuItem(prefsItem);
     }
 
     _updateAppStates() {
@@ -1593,9 +1640,33 @@ export class GnomeDock {
             `width: ${tileSize}px; height: ${tileSize}px; border-radius: ${tileRadius}px;`
         );
         this._appsButton.set_child(this._appsTile);
+        this._appsButton._delegate = {
+            handleDragOver: source => {
+                const app = this._getAppFromDragSource(source);
+                if (!this._canModifyFavorites(app) || !AppFavorites.getAppFavorites().isFavorite(app.get_id()))
+                    return DND.DragMotionResult.NO_DROP;
+                this._setDropHighlight(this._appsButton);
+                this._showTooltip(this._appsButton, 'Unpin');
+                return DND.DragMotionResult.MOVE_DROP;
+            },
+            acceptDrop: source => {
+                this._setDropHighlight(null);
+                this._hideTooltip();
+                const app = this._getAppFromDragSource(source);
+                if (!this._canModifyFavorites(app))
+                    return false;
+                const appId = app.get_id();
+                const favs = AppFavorites.getAppFavorites();
+                if (!favs.isFavorite(appId))
+                    return false;
+                favs.removeFavorite(appId);
+                return true;
+            },
+        };
         this._appsSpacer = this._createDotLaneBox();
         this._packItem(this._appsWrapper, this._appsButton, this._appsSpacer);
         this._footerBox.add_child(this._appsWrapper);
+        this._syncShowAppsState();
 
         this._appsBtnSignals.push(
             [this._appsButton, this._appsButton.connect('clicked', () => {
@@ -1614,11 +1685,11 @@ export class GnomeDock {
                 }
             })],
             [this._appsButton, this._appsButton.connect('notify::hover', () => {
-                const hovered = this._appsButton.hover;
+                const hovered = this._appsButton.hover && !this._isDragging;
                 this._animateHover(this._appsButton, hovered);
                 if (hovered)
                     this._showTooltip(this._appsButton, 'Show Applications');
-                else
+                else if (!this._isDragging)
                     this._hideTooltip();
             })]
         );
@@ -1722,6 +1793,9 @@ export class GnomeDock {
 
         if (this._appsBox)
             this._appsBox._delegate = null;
+
+        if (this._appsButton)
+            this._appsButton._delegate = null;
 
         this._disconnectPairs(this._trashSignals);
         this._disconnectPairs(this._appsBtnSignals);

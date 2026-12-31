@@ -105,6 +105,18 @@
     background-color: rgba(250, 250, 251, 0.14);
 }
 
+.gd-running-separator {
+    background-color: rgba(250, 250, 251, 0.18);
+}
+
+.gd-style-shelf-3d .gd-running-separator {
+    background-color: rgba(30, 38, 52, 0.34);
+}
+
+.gd-style-shelf-3d-dark .gd-running-separator {
+    background-color: rgba(220, 232, 252, 0.28);
+}
+
 .gd-style-shelf-3d .gd-separator {
     background-color: rgba(255, 255, 255, 0.42);
 }
@@ -155,9 +167,10 @@
     transition-duration: 120ms;
 }
 
-.gd-show-apps-button:hover .gd-apps-tile {
-    background-color: rgba(255, 255, 255, 0.20);
-    border-color: rgba(255, 255, 255, 0.30);
+.gd-show-apps-button:hover .gd-apps-tile,
+.gd-show-apps-button.gd-show-apps-active .gd-apps-tile {
+    background-color: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.34);
 }
 
 .gd-style-shelf-3d .gd-apps-tile {
@@ -168,7 +181,8 @@
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
 }
 
-.gd-style-shelf-3d .gd-show-apps-button:hover .gd-apps-tile {
+.gd-style-shelf-3d .gd-show-apps-button:hover .gd-apps-tile,
+.gd-style-shelf-3d .gd-show-apps-button.gd-show-apps-active .gd-apps-tile {
     background-gradient-start: rgba(112, 124, 142, 0.90);
     background-gradient-end: rgba(70, 80, 96, 0.96);
     border-color: rgba(255, 255, 255, 0.56);
@@ -182,7 +196,8 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
 }
 
-.gd-style-shelf-3d-dark .gd-show-apps-button:hover .gd-apps-tile {
+.gd-style-shelf-3d-dark .gd-show-apps-button:hover .gd-apps-tile,
+.gd-style-shelf-3d-dark .gd-show-apps-button.gd-show-apps-active .gd-apps-tile {
     background-gradient-start: rgba(82, 92, 112, 0.92);
     background-gradient-end: rgba(44, 50, 64, 0.96);
     border-color: rgba(220, 234, 255, 0.42);
