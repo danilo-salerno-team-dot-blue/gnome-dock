@@ -154,8 +154,8 @@ export class GnomeDock {
         let borderRadius = 0;
 
         if (is3D) {
-            // Keep outer icons cleanly inside the trapezoid top inset (~28px max on floating docks)
-            padMain = this._extendPanel ? 16 : (compact ? 22 : 30);
+            // Keep outer icons cleanly inside the Leopard trapezoid top inset (~32px max)
+            padMain = this._extendPanel ? 16 : (compact ? 24 : 34);
             padCrossStart = compact ? 8 : 10;
             // Lift glowing orb dots off the bottom monitor edge onto the front shelf lip face
             padCrossEnd = compact ? 4 : 6;
@@ -455,111 +455,241 @@ export class GnomeDock {
         cr.$dispose();
     }
 
+    _getActorCenterRelativeToDock(actor) {
+        if (!actor || !this._actor || !actor.visible)
+            return null;
+
+        let x = 0;
+        let y = 0;
+        let node = actor;
+        while (node && node !== this._actor) {
+            const box = node.get_allocation_box();
+            x += box.x1;
+            y += box.y1;
+            node = node.get_parent();
+        }
+        if (node !== this._actor)
+            return null;
+
+        const box = actor.get_allocation_box();
+        const w = box.x2 - box.x1;
+        const h = box.y2 - box.y1;
+        if (w <= 0 || h <= 0)
+            return null;
+
+        return {cx: x + w / 2, cy: y + h / 2, w, h};
+    }
+
+    _drawRoundedBottomRect(cr, x, y, w, h, r) {
+        const crR = Math.min(r, w / 2, h / 2);
+        cr.newPath();
+        cr.moveTo(x, y);
+        cr.lineTo(x + w, y);
+        cr.lineTo(x + w, y + h - crR);
+        cr.arc(x + w - crR, y + h - crR, crR, 0, Math.PI / 2);
+        cr.lineTo(x + crR, y + h);
+        cr.arc(x + crR, y + h - crR, crR, Math.PI / 2, Math.PI);
+        cr.closePath();
+    }
+
     _drawBottomShelf3D(cr, w, h, alpha, scale) {
-        const shadowH = Math.max(2, Math.round(3 * scale));
-        const lipH = Math.max(Math.round(7 * scale), Math.min(Math.round(12 * scale), Math.round(h * 0.14)));
+        const shadowH = Math.max(3, Math.round(4 * scale));
+        const lipH = Math.max(Math.round(8 * scale), Math.min(Math.round(13 * scale), Math.round(h * 0.16)));
         const bottomY = h - shadowH;
         const frontY = bottomY - lipH;
-        const shelfTop = Math.round(h * 0.44);
-        const inset = this._extendPanel ? 0 : Math.min(Math.round(28 * scale), Math.round(w * 0.05));
+        const shelfTop = Math.round(h * 0.40);
+        const inset = this._extendPanel ? 0 : Math.min(Math.round(32 * scale), Math.round(w * 0.06));
+        const cornerR = this._extendPanel ? 0 : Math.max(1.5, Math.round(2.5 * scale));
 
-        // Contact shadow beneath the shelf
+        // Grounding drop shadow beneath the sculpted front lip
         const shadowGrad = new Cairo.LinearGradient(0, bottomY, 0, h);
-        shadowGrad.addColorStopRGBA(0, 0, 0, 0, (this._isShelfDark ? 0.62 : 0.42) * alpha);
+        shadowGrad.addColorStopRGBA(0, 0, 0, 0, (this._isShelfDark ? 0.66 : 0.46) * alpha);
+        shadowGrad.addColorStopRGBA(0.55, 0, 0, 0, (this._isShelfDark ? 0.28 : 0.18) * alpha);
         shadowGrad.addColorStopRGBA(1, 0, 0, 0, 0);
         cr.setSource(shadowGrad);
         cr.rectangle(0, bottomY, w, shadowH);
         cr.fill();
 
-        // Main perspective glass plane (trapezoid)
+        // Main Mac OS X Leopard perspective glass deck (trapezoid)
+        cr.save();
         cr.newPath();
         cr.moveTo(inset, shelfTop);
         cr.lineTo(w - inset, shelfTop);
         cr.lineTo(w - 1, frontY);
         cr.lineTo(1, frontY);
         cr.closePath();
+        cr.clipPreserve();
 
         const glassGrad = new Cairo.LinearGradient(0, shelfTop, 0, frontY);
         if (this._isShelfDark) {
-            glassGrad.addColorStopRGBA(0.0, 0.16, 0.19, 0.25, 0.60 * alpha);
-            glassGrad.addColorStopRGBA(0.45, 0.08, 0.10, 0.14, 0.72 * alpha);
-            glassGrad.addColorStopRGBA(0.88, 0.18, 0.22, 0.29, 0.78 * alpha);
-            glassGrad.addColorStopRGBA(1.0, 0.30, 0.35, 0.44, 0.82 * alpha);
+            // Smoked Adwaita charcoal-slate glass deck
+            glassGrad.addColorStopRGBA(0.00, 0.24, 0.26, 0.31, 0.72 * alpha);
+            glassGrad.addColorStopRGBA(0.30, 0.15, 0.17, 0.21, 0.80 * alpha);
+            glassGrad.addColorStopRGBA(0.62, 0.10, 0.12, 0.16, 0.85 * alpha);
+            glassGrad.addColorStopRGBA(0.88, 0.20, 0.24, 0.30, 0.88 * alpha);
+            glassGrad.addColorStopRGBA(1.00, 0.32, 0.36, 0.44, 0.90 * alpha);
         } else {
-            glassGrad.addColorStopRGBA(0.0, 0.92, 0.95, 1.0, 0.28 * alpha);
-            glassGrad.addColorStopRGBA(0.45, 0.62, 0.68, 0.78, 0.22 * alpha);
-            glassGrad.addColorStopRGBA(0.88, 0.85, 0.89, 0.96, 0.34 * alpha);
-            glassGrad.addColorStopRGBA(1.0, 1.0, 1.0, 1.0, 0.44 * alpha);
+            // Brushed frosted silver-gray Leopard glass deck tuned for Adwaita
+            glassGrad.addColorStopRGBA(0.00, 0.95, 0.96, 0.99, 0.62 * alpha);
+            glassGrad.addColorStopRGBA(0.28, 0.78, 0.81, 0.86, 0.56 * alpha);
+            glassGrad.addColorStopRGBA(0.60, 0.67, 0.71, 0.77, 0.62 * alpha);
+            glassGrad.addColorStopRGBA(0.88, 0.86, 0.89, 0.93, 0.72 * alpha);
+            glassGrad.addColorStopRGBA(1.00, 0.97, 0.98, 1.00, 0.80 * alpha);
         }
         cr.setSource(glassGrad);
-        cr.fillPreserve();
+        cr.fill();
 
-        // Soft diagonal gloss reflection across the glass plane
-        const glossGrad = new Cairo.LinearGradient(0, shelfTop, w * 0.7, frontY);
-        const glossPeak = this._isShelfDark ? 0.10 : 0.15;
-        glossGrad.addColorStopRGBA(0.0, 0.88, 0.93, 1.0, 0.0);
-        glossGrad.addColorStopRGBA(0.32, 0.88, 0.93, 1.0, glossPeak * alpha);
-        glossGrad.addColorStopRGBA(0.55, 0.88, 0.93, 1.0, glossPeak * 0.2 * alpha);
-        glossGrad.addColorStopRGBA(1.0, 0.88, 0.93, 1.0, 0.0);
-        cr.setSource(glossGrad);
-        cr.fillPreserve();
-
-        // Crisp rim highlight on rear & angled sides
-        cr.setLineWidth(1);
-        if (this._isShelfDark)
-            cr.setSourceRGBA(0.75, 0.84, 0.98, 0.26 * alpha);
-        else
-            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.34 * alpha);
-        cr.stroke();
-
-        // Solid chamfered front glass lip / thickness edge
-        const lipGrad = new Cairo.LinearGradient(0, frontY, 0, bottomY);
+        // Soft upper horizon reflection band across the glass deck
+        const horizonGrad = new Cairo.LinearGradient(0, shelfTop, 0, shelfTop + (frontY - shelfTop) * 0.58);
         if (this._isShelfDark) {
-            lipGrad.addColorStopRGBA(0.0, 0.44, 0.50, 0.60, 0.74 * alpha);
-            lipGrad.addColorStopRGBA(0.28, 0.16, 0.19, 0.24, 0.88 * alpha);
-            lipGrad.addColorStopRGBA(0.82, 0.06, 0.07, 0.10, 0.94 * alpha);
-            lipGrad.addColorStopRGBA(1.0, 0.02, 0.03, 0.05, 0.98 * alpha);
+            horizonGrad.addColorStopRGBA(0.0, 0.72, 0.80, 0.94, 0.16 * alpha);
+            horizonGrad.addColorStopRGBA(0.5, 0.72, 0.80, 0.94, 0.05 * alpha);
+            horizonGrad.addColorStopRGBA(1.0, 0.72, 0.80, 0.94, 0.0);
         } else {
-            lipGrad.addColorStopRGBA(0.0, 0.98, 0.99, 1.0, 0.62 * alpha);
-            lipGrad.addColorStopRGBA(0.28, 0.68, 0.72, 0.78, 0.56 * alpha);
-            lipGrad.addColorStopRGBA(0.82, 0.26, 0.29, 0.34, 0.66 * alpha);
-            lipGrad.addColorStopRGBA(1.0, 0.12, 0.14, 0.18, 0.74 * alpha);
+            horizonGrad.addColorStopRGBA(0.0, 1.0, 1.0, 1.0, 0.34 * alpha);
+            horizonGrad.addColorStopRGBA(0.5, 1.0, 1.0, 1.0, 0.12 * alpha);
+            horizonGrad.addColorStopRGBA(1.0, 1.0, 1.0, 1.0, 0.0);
+        }
+        cr.setSource(horizonGrad);
+        cr.rectangle(0, shelfTop, w, (frontY - shelfTop) * 0.58);
+        cr.fill();
+
+        // Subtle diagonal specular gloss sweep across the plane
+        const glossGrad = new Cairo.LinearGradient(0, shelfTop, w * 0.72, frontY);
+        const glossPeak = this._isShelfDark ? 0.09 : 0.16;
+        glossGrad.addColorStopRGBA(0.00, 0.92, 0.95, 1.0, 0.0);
+        glossGrad.addColorStopRGBA(0.30, 0.92, 0.95, 1.0, glossPeak * alpha);
+        glossGrad.addColorStopRGBA(0.56, 0.92, 0.95, 1.0, glossPeak * 0.22 * alpha);
+        glossGrad.addColorStopRGBA(1.00, 0.92, 0.95, 1.0, 0.0);
+        cr.setSource(glossGrad);
+        cr.rectangle(0, shelfTop, w, frontY - shelfTop);
+        cr.fill();
+
+        // Grounded elliptical contact shadows beneath each icon on the glass plane
+        const shadowActors = [];
+        for (const item of this._appButtons.values())
+            shadowActors.push(item.button);
+        if (this._trashButton)
+            shadowActors.push(this._trashButton);
+        if (this._appsButton)
+            shadowActors.push(this._appsButton);
+
+        const deckH = frontY - shelfTop;
+        const contactY = shelfTop + deckH * 0.56;
+        const contactStrength = (this._isShelfDark ? 0.42 : 0.26) * alpha;
+        for (const actor of shadowActors) {
+            const info = this._getActorCenterRelativeToDock(actor);
+            if (!info)
+                continue;
+            const rx = Math.max(8 * scale, info.w * 0.42);
+            const ry = Math.max(3 * scale, deckH * 0.22);
+            cr.save();
+            cr.translate(info.cx, contactY);
+            cr.scale(rx, ry);
+            const rg = new Cairo.RadialGradient(0, 0, 0.05, 0, 0, 1.0);
+            rg.addColorStopRGBA(0, 0, 0, 0, contactStrength);
+            rg.addColorStopRGBA(0.6, 0, 0, 0, contactStrength * 0.42);
+            rg.addColorStopRGBA(1, 0, 0, 0, 0);
+            cr.setSource(rg);
+            cr.arc(0, 0, 1.0, 0, Math.PI * 2);
+            cr.fill();
+            cr.restore();
         }
 
+        // Signature Leopard perspective dashed separator on bottom 3D shelf
+        if (this._separator && this._separator.visible) {
+            const sepInfo = this._getActorCenterRelativeToDock(this._separator);
+            if (sepInfo) {
+                const rungs = 5;
+                for (let i = 0; i < rungs; i++) {
+                    const t = (i + 0.45) / rungs;
+                    const tp = Math.pow(t, 1.15);
+                    const ry = shelfTop + deckH * (0.10 + tp * 0.80);
+                    const rw = (4.5 + tp * 7.5) * scale;
+                    const rh = Math.max(1.2 * scale, (1.4 + tp * 1.4) * scale);
+                    const rungAlpha = (0.34 + tp * 0.36) * alpha;
+
+                    if (this._isShelfDark)
+                        cr.setSourceRGBA(0.84, 0.90, 0.98, rungAlpha);
+                    else
+                        cr.setSourceRGBA(1.0, 1.0, 1.0, Math.min(0.88, rungAlpha * 1.25));
+
+                    cr.rectangle(sepInfo.cx - rw / 2, ry - rh / 2, rw, rh);
+                    cr.fill();
+                }
+            }
+        }
+
+        cr.restore();
+
+        // Subtle outer cut-glass edge + bright inner bevel highlight on rear & angled sides
+        cr.setLineWidth(Math.max(1, scale));
         cr.newPath();
-        cr.moveTo(1, frontY);
+        cr.moveTo(inset, shelfTop + 0.5);
+        cr.lineTo(w - inset, shelfTop + 0.5);
         cr.lineTo(w - 1, frontY);
-        cr.lineTo(w - 1, bottomY);
-        cr.lineTo(1, bottomY);
+        cr.lineTo(1, frontY);
         cr.closePath();
+        if (this._isShelfDark)
+            cr.setSourceRGBA(0.76, 0.84, 0.96, 0.28 * alpha);
+        else
+            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.58 * alpha);
+        cr.stroke();
+
+        // Sculpted chamfered front glass lip / thickness edge
+        const lipGrad = new Cairo.LinearGradient(0, frontY, 0, bottomY);
+        if (this._isShelfDark) {
+            lipGrad.addColorStopRGBA(0.00, 0.40, 0.45, 0.54, 0.82 * alpha);
+            lipGrad.addColorStopRGBA(0.24, 0.18, 0.20, 0.25, 0.90 * alpha);
+            lipGrad.addColorStopRGBA(0.78, 0.08, 0.09, 0.12, 0.95 * alpha);
+            lipGrad.addColorStopRGBA(1.00, 0.03, 0.04, 0.06, 0.98 * alpha);
+        } else {
+            lipGrad.addColorStopRGBA(0.00, 0.99, 0.99, 1.00, 0.86 * alpha);
+            lipGrad.addColorStopRGBA(0.26, 0.72, 0.76, 0.81, 0.78 * alpha);
+            lipGrad.addColorStopRGBA(0.78, 0.40, 0.43, 0.49, 0.80 * alpha);
+            lipGrad.addColorStopRGBA(1.00, 0.24, 0.27, 0.32, 0.84 * alpha);
+        }
+
+        this._drawRoundedBottomRect(cr, 1, frontY, w - 2, bottomY - frontY, cornerR);
         cr.setSource(lipGrad);
         cr.fill();
 
         // Bright specular crease line along the top of the front lip
-        cr.setLineWidth(1);
+        cr.setLineWidth(Math.max(1, scale * 0.9));
         if (this._isShelfDark)
-            cr.setSourceRGBA(0.76, 0.85, 1.0, 0.38 * alpha);
+            cr.setSourceRGBA(0.80, 0.88, 1.0, 0.44 * alpha);
         else
-            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.62 * alpha);
+            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.78 * alpha);
         cr.moveTo(1, frontY + 0.5);
         cr.lineTo(w - 1, frontY + 0.5);
+        cr.stroke();
+
+        // Subtle lower refraction edge line
+        cr.setLineWidth(Math.max(1, scale * 0.7));
+        if (this._isShelfDark)
+            cr.setSourceRGBA(0.0, 0.0, 0.0, 0.48 * alpha);
+        else
+            cr.setSourceRGBA(0.18, 0.21, 0.26, 0.32 * alpha);
+        cr.moveTo(1 + cornerR, bottomY - 0.5);
+        cr.lineTo(w - 1 - cornerR, bottomY - 0.5);
         cr.stroke();
     }
 
     _drawSideShelf3D(cr, w, h, alpha, scale, isLeft) {
-        const shadowW = Math.max(2, Math.round(3 * scale));
-        const lipW = Math.max(Math.round(7 * scale), Math.min(Math.round(12 * scale), Math.round(w * 0.14)));
-        const inset = this._extendPanel ? 0 : Math.min(Math.round(26 * scale), Math.round(h * 0.05));
+        const shadowW = Math.max(3, Math.round(4 * scale));
+        const lipW = Math.max(Math.round(8 * scale), Math.min(Math.round(13 * scale), Math.round(w * 0.16)));
+        const inset = this._extendPanel ? 0 : Math.min(Math.round(30 * scale), Math.round(h * 0.06));
 
         const outerX = isLeft ? shadowW : w - shadowW;
         const innerFrontX = isLeft ? outerX + lipW : outerX - lipW;
-        const backX = isLeft ? Math.round(w * 0.56) : Math.round(w * 0.44);
+        const backX = isLeft ? Math.round(w * 0.60) : Math.round(w * 0.40);
 
         // Contact shadow along the screen edge
         const shadowGrad = isLeft
             ? new Cairo.LinearGradient(outerX, 0, 0, 0)
             : new Cairo.LinearGradient(outerX, 0, w, 0);
-        shadowGrad.addColorStopRGBA(0, 0, 0, 0, (this._isShelfDark ? 0.62 : 0.42) * alpha);
+        shadowGrad.addColorStopRGBA(0, 0, 0, 0, (this._isShelfDark ? 0.66 : 0.46) * alpha);
+        shadowGrad.addColorStopRGBA(0.55, 0, 0, 0, (this._isShelfDark ? 0.28 : 0.18) * alpha);
         shadowGrad.addColorStopRGBA(1, 0, 0, 0, 0);
         cr.setSource(shadowGrad);
         cr.rectangle(isLeft ? 0 : outerX, 0, shadowW, h);
@@ -574,54 +704,54 @@ export class GnomeDock {
 
         const glassGrad = new Cairo.LinearGradient(backX, 0, innerFrontX, 0);
         if (this._isShelfDark) {
-            glassGrad.addColorStopRGBA(0.0, 0.16, 0.19, 0.25, 0.60 * alpha);
-            glassGrad.addColorStopRGBA(0.5, 0.08, 0.10, 0.14, 0.72 * alpha);
-            glassGrad.addColorStopRGBA(1.0, 0.28, 0.33, 0.42, 0.80 * alpha);
+            glassGrad.addColorStopRGBA(0.00, 0.24, 0.26, 0.31, 0.72 * alpha);
+            glassGrad.addColorStopRGBA(0.45, 0.12, 0.14, 0.18, 0.84 * alpha);
+            glassGrad.addColorStopRGBA(1.00, 0.30, 0.35, 0.43, 0.90 * alpha);
         } else {
-            glassGrad.addColorStopRGBA(0.0, 0.90, 0.94, 1.0, 0.28 * alpha);
-            glassGrad.addColorStopRGBA(0.5, 0.62, 0.68, 0.78, 0.22 * alpha);
-            glassGrad.addColorStopRGBA(1.0, 0.98, 0.99, 1.0, 0.42 * alpha);
+            glassGrad.addColorStopRGBA(0.00, 0.95, 0.96, 0.99, 0.62 * alpha);
+            glassGrad.addColorStopRGBA(0.45, 0.70, 0.74, 0.80, 0.60 * alpha);
+            glassGrad.addColorStopRGBA(1.00, 0.97, 0.98, 1.00, 0.80 * alpha);
         }
         cr.setSource(glassGrad);
         cr.fillPreserve();
 
         // Diagonal gloss reflection across the side glass plane
-        const glossGrad = new Cairo.LinearGradient(backX, 0, innerFrontX, h * 0.7);
-        const glossPeak = this._isShelfDark ? 0.10 : 0.15;
-        glossGrad.addColorStopRGBA(0.0, 0.88, 0.93, 1.0, 0.0);
-        glossGrad.addColorStopRGBA(0.32, 0.88, 0.93, 1.0, glossPeak * alpha);
-        glossGrad.addColorStopRGBA(0.55, 0.88, 0.93, 1.0, glossPeak * 0.2 * alpha);
-        glossGrad.addColorStopRGBA(1.0, 0.88, 0.93, 1.0, 0.0);
+        const glossGrad = new Cairo.LinearGradient(backX, 0, innerFrontX, h * 0.72);
+        const glossPeak = this._isShelfDark ? 0.09 : 0.16;
+        glossGrad.addColorStopRGBA(0.00, 0.92, 0.95, 1.0, 0.0);
+        glossGrad.addColorStopRGBA(0.30, 0.92, 0.95, 1.0, glossPeak * alpha);
+        glossGrad.addColorStopRGBA(0.56, 0.92, 0.95, 1.0, glossPeak * 0.22 * alpha);
+        glossGrad.addColorStopRGBA(1.00, 0.92, 0.95, 1.0, 0.0);
         cr.setSource(glossGrad);
         cr.fillPreserve();
 
-        cr.setLineWidth(1);
+        cr.setLineWidth(Math.max(1, scale));
         if (this._isShelfDark)
-            cr.setSourceRGBA(0.75, 0.84, 0.98, 0.26 * alpha);
+            cr.setSourceRGBA(0.76, 0.84, 0.96, 0.28 * alpha);
         else
-            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.34 * alpha);
+            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.58 * alpha);
         cr.stroke();
 
         const lipX0 = isLeft ? outerX : innerFrontX;
         const lipGrad = new Cairo.LinearGradient(lipX0, 0, lipX0 + lipW, 0);
         if (this._isShelfDark) {
             if (isLeft) {
-                lipGrad.addColorStopRGBA(0.0, 0.04, 0.05, 0.08, 0.96 * alpha);
-                lipGrad.addColorStopRGBA(0.7, 0.18, 0.21, 0.26, 0.88 * alpha);
-                lipGrad.addColorStopRGBA(1.0, 0.44, 0.50, 0.60, 0.76 * alpha);
+                lipGrad.addColorStopRGBA(0.0, 0.03, 0.04, 0.06, 0.98 * alpha);
+                lipGrad.addColorStopRGBA(0.72, 0.18, 0.20, 0.25, 0.90 * alpha);
+                lipGrad.addColorStopRGBA(1.0, 0.40, 0.45, 0.54, 0.82 * alpha);
             } else {
-                lipGrad.addColorStopRGBA(0.0, 0.44, 0.50, 0.60, 0.76 * alpha);
-                lipGrad.addColorStopRGBA(0.3, 0.18, 0.21, 0.26, 0.88 * alpha);
-                lipGrad.addColorStopRGBA(1.0, 0.04, 0.05, 0.08, 0.96 * alpha);
+                lipGrad.addColorStopRGBA(0.0, 0.40, 0.45, 0.54, 0.82 * alpha);
+                lipGrad.addColorStopRGBA(0.28, 0.18, 0.20, 0.25, 0.90 * alpha);
+                lipGrad.addColorStopRGBA(1.0, 0.03, 0.04, 0.06, 0.98 * alpha);
             }
         } else if (isLeft) {
-            lipGrad.addColorStopRGBA(0.0, 0.16, 0.18, 0.22, 0.72 * alpha);
-            lipGrad.addColorStopRGBA(0.7, 0.66, 0.70, 0.76, 0.58 * alpha);
-            lipGrad.addColorStopRGBA(1.0, 0.98, 0.99, 1.0, 0.62 * alpha);
+            lipGrad.addColorStopRGBA(0.0, 0.24, 0.27, 0.32, 0.84 * alpha);
+            lipGrad.addColorStopRGBA(0.72, 0.72, 0.76, 0.81, 0.78 * alpha);
+            lipGrad.addColorStopRGBA(1.0, 0.99, 0.99, 1.00, 0.86 * alpha);
         } else {
-            lipGrad.addColorStopRGBA(0.0, 0.98, 0.99, 1.0, 0.62 * alpha);
-            lipGrad.addColorStopRGBA(0.3, 0.66, 0.70, 0.76, 0.58 * alpha);
-            lipGrad.addColorStopRGBA(1.0, 0.16, 0.18, 0.22, 0.72 * alpha);
+            lipGrad.addColorStopRGBA(0.0, 0.99, 0.99, 1.00, 0.86 * alpha);
+            lipGrad.addColorStopRGBA(0.28, 0.72, 0.76, 0.81, 0.78 * alpha);
+            lipGrad.addColorStopRGBA(1.0, 0.24, 0.27, 0.32, 0.84 * alpha);
         }
 
         cr.setSource(lipGrad);
@@ -629,11 +759,11 @@ export class GnomeDock {
         cr.fill();
 
         // Specular crease along the inner edge of the front lip
-        cr.setLineWidth(1);
+        cr.setLineWidth(Math.max(1, scale * 0.9));
         if (this._isShelfDark)
-            cr.setSourceRGBA(0.76, 0.85, 1.0, 0.38 * alpha);
+            cr.setSourceRGBA(0.80, 0.88, 1.0, 0.44 * alpha);
         else
-            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.62 * alpha);
+            cr.setSourceRGBA(1.0, 1.0, 1.0, 0.78 * alpha);
         const creaseX = isLeft ? innerFrontX - 0.5 : innerFrontX + 0.5;
         cr.moveTo(creaseX, 1);
         cr.lineTo(creaseX, h - 1);

@@ -4,6 +4,16 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.6.0] - 2026-12-31
+
+### Changed
+- Upgraded both **3D Glass Shelf (Light & Dark)** themes toward an authentic Mac OS X Leopard look blended with modern Adwaita palettes:
+  - Deeper perspective glass trapezoid plane (`shelfTop: 0.40 * h`, `lipH: 8–13 px`, `inset: ≤ 32 px`, matching floating `padMain: 34 / 24 px`).
+  - Refined brushed frosted silver-gray glass deck in Light mode and smoked Adwaita charcoal-slate glass in Dark mode, with horizon reflection bands, inner bevel rim, and subtle rounded bottom-lip corners.
+  - Per-icon grounded elliptical contact shadows painted on the glass shelf plane beneath each app icon, Trash, and Show Applications button.
+  - Signature Leopard receding dashed perspective separator painted in Cairo on bottom 3D shelves (replaces the flat vertical bar).
+  - Updated running indicator orb styling for cleaner specular reflections on the front bevel lip.
+
 ## [0.5.2] - 2026-12-31
 
 ### Fixed
