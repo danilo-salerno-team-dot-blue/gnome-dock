@@ -297,7 +297,7 @@ function addStops(grad, stops, alpha, reverse = false) {
 }
 
 function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
-    const {isDark, isWood, isMatte, extendPanel, rootActor, appItems, extraButtons, separator} = ctx;
+    const {isDark, isWood, isMatte, extendPanel, rootActor, appItems, extraButtons, separator, runningSeparator} = ctx;
     const pal = getShelfPalette(isDark, isWood, isMatte);
     const shadowH = Math.max(2, Math.round(3 * scale));
     const lipH = Math.max(Math.round(7 * scale), Math.min(Math.round(9 * scale), Math.round(h * 0.11)));
@@ -402,24 +402,28 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     for (const actor of extraButtons)
         drawContactShadow(actor);
 
-    if (separator && separator.visible) {
-        const sepInfo = getActorCenterRelativeTo(separator, rootActor);
-        if (sepInfo) {
-            const [rr, rg, rb, rScale] = pal.rung;
-            const rungs = 5;
-            for (let i = 0; i < rungs; i++) {
-                const t = (i + 0.45) / rungs;
-                const tp = Math.pow(t, 1.15);
-                const ry = shelfTop + deckH * (0.14 + tp * 0.74);
-                const rw = (4.5 + tp * 7.0) * scale;
-                const rh = Math.max(1.2 * scale, (1.4 + tp * 1.4) * scale);
-                const rungAlpha = Math.min(0.90, (0.34 + tp * 0.36) * rScale * alpha);
-                cr.setSourceRGBA(rr, rg, rb, rungAlpha);
-                cr.rectangle(sepInfo.cx - rw / 2, ry - rh / 2, rw, rh);
-                cr.fill();
-            }
+    const drawPerspectiveSeparator = sepActor => {
+        if (!sepActor || !sepActor.visible)
+            return;
+        const sepInfo = getActorCenterRelativeTo(sepActor, rootActor);
+        if (!sepInfo)
+            return;
+        const [rr, rg, rb, rScale] = pal.rung;
+        const rungs = 5;
+        for (let i = 0; i < rungs; i++) {
+            const t = (i + 0.45) / rungs;
+            const tp = Math.pow(t, 1.15);
+            const ry = shelfTop + deckH * (0.14 + tp * 0.74);
+            const rw = (4.5 + tp * 7.0) * scale;
+            const rh = Math.max(1.2 * scale, (1.4 + tp * 1.4) * scale);
+            const rungAlpha = Math.min(0.90, (0.34 + tp * 0.36) * rScale * alpha);
+            cr.setSourceRGBA(rr, rg, rb, rungAlpha);
+            cr.rectangle(sepInfo.cx - rw / 2, ry - rh / 2, rw, rh);
+            cr.fill();
         }
-    }
+    };
+    drawPerspectiveSeparator(runningSeparator);
+    drawPerspectiveSeparator(separator);
 
     cr.restore();
 

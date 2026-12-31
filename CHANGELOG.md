@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.11.1] - 2026-12-31
+
+### Changed
+- On bottom **3D shelf** themes (Glass, Wooden, Matte Adwaita), the separator between pinned favorites and unpinned running apps now renders in Cairo as the exact same receding Leopard dashed crosswalk separator as the Trash/Apps divider.
+- On flat 2D dock themes (`classic`, `adwaita-light`, `frosted`, `frosted-light`) and vertical left/right docks, both separators stay unified with the exact same hairline styling.
+
 ## [0.11.0] - 2026-12-31
 
 ### Added

@@ -511,6 +511,7 @@ export class GnomeDock {
             appItems: this._appButtons.values(),
             extraButtons,
             separator: this._separator,
+            runningSeparator: this._runningSep,
         });
 
         cr.$dispose();

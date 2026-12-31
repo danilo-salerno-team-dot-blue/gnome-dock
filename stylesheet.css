@@ -101,32 +101,24 @@
     spacing: 2px;
 }
 
-.gd-separator {
-    background-color: rgba(250, 250, 251, 0.14);
-}
-
+.gd-separator,
 .gd-running-separator {
-    background-color: rgba(250, 250, 251, 0.18);
+    background-color: rgba(250, 250, 251, 0.16);
 }
 
+.gd-style-shelf-3d .gd-separator,
 .gd-style-shelf-3d .gd-running-separator {
-    background-color: rgba(30, 38, 52, 0.34);
-}
-
-.gd-style-shelf-3d-dark .gd-running-separator {
-    background-color: rgba(220, 232, 252, 0.28);
-}
-
-.gd-style-shelf-3d .gd-separator {
     background-color: rgba(255, 255, 255, 0.42);
 }
 
-.gd-style-shelf-3d-dark .gd-separator {
+.gd-style-shelf-3d-dark .gd-separator,
+.gd-style-shelf-3d-dark .gd-running-separator {
     background-color: rgba(190, 210, 240, 0.28);
 }
 
 /* Bottom 3D shelves draw the Leopard perspective dashed separator in Cairo */
-.gd-style-shelf-3d.gd-pos-bottom .gd-separator {
+.gd-style-shelf-3d.gd-pos-bottom .gd-separator,
+.gd-style-shelf-3d.gd-pos-bottom .gd-running-separator {
     background-color: transparent;
 }
 
@@ -351,14 +343,6 @@
 }
 
 /* Warm espresso/cream styling for 3D Wooden Shelf (Light Oak & Dark Walnut) */
-.gd-style-shelf-wood .gd-running-separator {
-    background-color: rgba(64, 42, 22, 0.36);
-}
-
-.gd-style-shelf-wood-dark .gd-running-separator {
-    background-color: rgba(242, 224, 196, 0.28);
-}
-
 .gd-style-shelf-wood .gd-apps-tile {
     background-gradient-direction: vertical;
     background-gradient-start: rgba(110, 79, 49, 0.90);
@@ -451,10 +435,6 @@
 
 /* ---------- 3D MATTE ADWAITA (DARK & LIGHT) ---------- */
 
-.gd-style-shelf-adwaita-light .gd-running-separator {
-    background-color: rgba(40, 44, 52, 0.26);
-}
-
 .gd-style-shelf-adwaita-light .gd-dot {
     width: 4px;
     height: 4px;
@@ -468,10 +448,6 @@
     background-gradient-end: rgba(46, 49, 58, 0.94);
     border: 1px solid rgba(0, 0, 0, 0.18);
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.20);
-}
-
-.gd-style-shelf-adwaita-dark .gd-running-separator {
-    background-color: rgba(250, 250, 251, 0.20);
 }
 
 /* ---------- TOOLTIP (matches GNOME 51 .dash-label pill) ---------- */
