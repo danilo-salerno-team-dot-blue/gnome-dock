@@ -3,7 +3,7 @@ import GLib from 'gi://GLib';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {GnomeDock} from './dock.js';
+import {ShelfDock} from './dock.js';
 
 const REBUILD_DEBOUNCE_MS = 80;
 
@@ -11,14 +11,14 @@ const THEME_PAIRS = [
     ['shelf-3d-dark', 'shelf-3d'],
     ['shelf-wood-dark', 'shelf-wood'],
     ['shelf-metal-dark', 'shelf-metal-light'],
-    ['shelf-adwaita-dark', 'shelf-adwaita-light'],
-    ['classic', 'adwaita-light'],
+    ['shelf-matte-dark', 'shelf-matte-light'],
+    ['classic', 'classic-light'],
     ['frosted', 'frosted-light'],
-    ['macos-dark', 'macos-light'],
-    ['yaru-dark', 'yaru-light'],
-    ['elementary-dark', 'elementary-light'],
-    ['cosmic-dark', 'cosmic-light'],
-    ['fluent-dark', 'fluent-light'],
+    ['liquid-dark', 'liquid-light'],
+    ['neutral-dark', 'neutral-light'],
+    ['slate-dark', 'slate-light'],
+    ['sharp-dark', 'sharp-light'],
+    ['acrylic-dark', 'acrylic-light'],
     ['minimal-dark', 'minimal-light'],
 ];
 
@@ -46,7 +46,7 @@ const REBUILD_KEYS = [
     'monitor-mode',
 ];
 
-export default class GnomeDockExtension extends Extension {
+export default class ShelfDockExtension extends Extension {
     enable() {
         const isFirstEnable = !this._hasEnabledOnce;
         this._hasEnabledOnce = true;
@@ -240,7 +240,7 @@ export default class GnomeDockExtension extends Extension {
         this._destroyDocks();
 
         for (const monitor of this._getTargetMonitors()) {
-            const dock = new GnomeDock(
+            const dock = new ShelfDock(
                 monitor,
                 this._settings,
                 () => this.openPreferences()

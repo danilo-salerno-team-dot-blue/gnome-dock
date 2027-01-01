@@ -61,7 +61,7 @@ export function squirclePath(cr, x, y, w, h, r) {
 function getPalette(style, alpha, accentRgb) {
     const acc = accentRgb ?? [0.21, 0.52, 0.89];
     switch (style) {
-    case 'macos-dark':
+    case 'liquid-dark':
         return {
             top: [0.11, 0.11, 0.16, alpha * 0.56],
             bot: [0.06, 0.06, 0.10, alpha * 0.66],
@@ -71,7 +71,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.14],
             fresnelBot: [1.0, 1.0, 1.0, 0.18],
         };
-    case 'macos-light':
+    case 'liquid-light':
         return {
             top: [0.95, 0.96, 0.99, alpha * 0.42],
             bot: [0.85, 0.88, 0.93, alpha * 0.52],
@@ -81,7 +81,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.46],
             fresnelBot: [1.0, 1.0, 1.0, 0.56],
         };
-    case 'yaru-dark':
+    case 'neutral-dark':
         return {
             top: [0.14, 0.14, 0.14, alpha * 0.88],
             bot: [0.11, 0.11, 0.11, alpha * 0.92],
@@ -91,7 +91,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.06],
             fresnelBot: [1.0, 1.0, 1.0, 0.06],
         };
-    case 'yaru-light':
+    case 'neutral-light':
         return {
             top: [0.97, 0.97, 0.97, alpha * 0.94],
             bot: [0.92, 0.92, 0.92, alpha * 0.96],
@@ -101,7 +101,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.25],
             fresnelBot: [0.0, 0.0, 0.0, 0.06],
         };
-    case 'elementary-dark':
+    case 'slate-dark':
         return {
             top: [0.18, 0.19, 0.22, alpha * 0.76],
             bot: [0.11, 0.12, 0.14, alpha * 0.86],
@@ -111,7 +111,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.10],
             fresnelBot: [1.0, 1.0, 1.0, 0.18],
         };
-    case 'elementary-light':
+    case 'slate-light':
         return {
             top: [0.96, 0.97, 0.98, alpha * 0.74],
             bot: [0.88, 0.90, 0.92, alpha * 0.84],
@@ -121,7 +121,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.28],
             fresnelBot: [1.0, 1.0, 1.0, 0.52],
         };
-    case 'cosmic-dark':
+    case 'sharp-dark':
         return {
             top: [0.14, 0.14, 0.16, alpha * 0.94],
             bot: [0.12, 0.12, 0.14, alpha * 0.96],
@@ -131,7 +131,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.05],
             fresnelBot: [1.0, 1.0, 1.0, 0.06],
         };
-    case 'cosmic-light':
+    case 'sharp-light':
         return {
             top: [0.93, 0.93, 0.95, alpha * 0.94],
             bot: [0.90, 0.90, 0.92, alpha * 0.96],
@@ -141,7 +141,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.22],
             fresnelBot: [1.0, 1.0, 1.0, 0.25],
         };
-    case 'fluent-dark':
+    case 'acrylic-dark':
         return {
             top: [0.15, 0.16, 0.19, alpha * 0.78],
             bot: [0.10, 0.11, 0.14, alpha * 0.88],
@@ -151,7 +151,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.08],
             fresnelBot: [1.0, 1.0, 1.0, 0.10],
         };
-    case 'fluent-light':
+    case 'acrylic-light':
         return {
             top: [0.96, 0.97, 0.98, alpha * 0.80],
             bot: [0.90, 0.91, 0.94, alpha * 0.88],
@@ -181,7 +181,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.46],
             fresnelBot: [1.0, 1.0, 1.0, 0.56],
         };
-    case 'adwaita-light':
+    case 'classic-light':
         return {
             top: [0.96, 0.96, 0.95, alpha * 0.94],
             bot: [0.93, 0.93, 0.92, alpha * 0.96],
@@ -236,8 +236,8 @@ export function drawSurface2D(cr, w, h, alpha, scale, opts) {
     }
 
     // 2b. Ultra-subtle frosted micro-noise grain (eliminates 8-bit gradient banding on HiDPI)
-    const isGlassLike = style.startsWith('macos') || style.startsWith('frosted') ||
-        style.startsWith('elementary') || style.startsWith('fluent');
+    const isGlassLike = style.startsWith('liquid') || style.startsWith('frosted') ||
+        style.startsWith('slate') || style.startsWith('acrylic');
     if (isGlassLike && !highContrast) {
         try {
             cr.setSource(getNoisePattern());

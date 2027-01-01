@@ -2,7 +2,7 @@
 
 ## GSettings Keys
 
-Schema: `org.gnome.shell.extensions.gnome-dock` (open Preferences with `make prefs`).
+Schema: `org.gnome.shell.extensions.shelf-dock` (open Preferences with `make prefs`).
 
 | Key | Default | Description |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Also available as a [vector SVG](../assets/architecture.svg) and [interactive HT
 ```bash
 make sync-docs  # sync version & theme counts from metadata.json + schema into README/docs/diagrams
 make check      # metadata, strict schema, ESM syntax, geometry, and docs-sync checks
-make build      # dist/gnome-dock@danilo-salerno.github.io.shell-extension.zip
+make build      # dist/shelf-dock@danilo-salerno.github.io.shell-extension.zip
 make install  # install locally into ~/.local/share/gnome-shell/extensions/
 make enable   # enable extension
 make prefs    # open Libadwaita Preferences
@@ -83,7 +83,7 @@ journalctl -f -o cat /usr/bin/gnome-shell
 Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because EGO manages the integer submission version).
 
 1. Bump `version-name` in `metadata.json` and update `CHANGELOG.md`.
-2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.21.0`).
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v1.0.0`).
 3. GitHub Actions validates the tag, runs `make check && make build`, publishes a GitHub Release with the `.zip`, and uploads the bundle to extensions.gnome.org (when `EGO_USERNAME` and `EGO_PASSWORD` repository secrets are set).
 
 > **Note on EGO page content:** extensions.gnome.org reads only `name`, `description`, `shell-version`, `url`, and `version-name` from `metadata.json`. Long-form description text and screenshots (e.g. `assets/ego-hero-dark.png`) must be updated manually in the EGO web editor.

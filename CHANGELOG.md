@@ -4,6 +4,14 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.0.0] - 2027-01-01
+
+### Changed (Breaking rename)
+- **Complete rename to `Shelf Dock` (`shelf-dock@danilo-salerno.github.io`)**:
+  - Updated `uuid`, `settings-schema` (`org.gnome.shell.extensions.shelf-dock`), schema filename & path, JS classes (`ShelfDockExtension`, `ShelfDock`, `ShelfDockPrefs`), actor names (`shelf-dock`, `shelf-dock-trigger`), `Makefile`, CI workflows, issue template, scripts, and docs.
+  - Renamed all internal theme enum nicks & CSS classes to remove third-party brand names (`liquid-dark`/`liquid-light`, `neutral-dark`/`neutral-light`, `slate-dark`/`slate-light`, `sharp-dark`/`sharp-light`, `acrylic-dark`/`acrylic-light`, `shelf-matte-dark`/`shelf-matte-light`, `classic-light`).
+  - As a new UUID, this installs independently from the legacy `gnome-dock@danilo-salerno.github.io` extension and requires a fresh submission on extensions.gnome.org.
+
 ## [0.21.0] - 2027-01-01
 
 ### Changed

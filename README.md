@@ -4,8 +4,8 @@
 
 A lightweight, independent desktop dock extension for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2, `2880×1800 @ 120 Hz + VRR / 1.5×`). It replaces the built-in Overview dash with **native shell styling**, **live system accent & Light/Dark sync**, **VSync-locked wave magnification**, and **24 Dark & Light themes** rendered in HiDPI Cairo.
 
-[![Install on GNOME Extensions](https://img.shields.io/badge/GNOME%20Extensions-Install%20Shelf%20Dock-4A86CF?style=flat-square&logo=gnome&logoColor=white)](https://extensions.gnome.org/extension/12563/gnome-dock/)
-[![Latest Release](https://img.shields.io/github/v/tag/danilo-salerno-team-dot-blue/gnome-dock?style=flat-square&label=version)](https://github.com/danilo-salerno-team-dot-blue/gnome-dock/releases)
+[![Install on GNOME Extensions](https://img.shields.io/badge/GNOME%20Extensions-Install%20Shelf%20Dock-4A86CF?style=flat-square&logo=gnome&logoColor=white)](https://extensions.gnome.org/extension/12563/shelf-dock/)
+[![Latest Release](https://img.shields.io/github/v/tag/danilo-salerno-team-dot-blue/shelf-dock?style=flat-square&label=version)](https://github.com/danilo-salerno-team-dot-blue/shelf-dock/releases)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPLv3%2B-blue?style=flat-square)](LICENSE)
 
 ## At a Glance
@@ -20,12 +20,12 @@ A lightweight, independent desktop dock extension for **GNOME Shell 48–51** (t
 
 ## Quick Install
 
-- **From GNOME Extensions** *(recommended)*: [extensions.gnome.org/extension/12563/gnome-dock](https://extensions.gnome.org/extension/12563/gnome-dock/)
+- **From GNOME Extensions** *(recommended)*: [extensions.gnome.org/extension/12563/shelf-dock](https://extensions.gnome.org/extension/12563/shelf-dock/)
 - **From source:**
 
 ```bash
-git clone https://github.com/danilo-salerno-team-dot-blue/gnome-dock.git
-cd gnome-dock
+git clone https://github.com/danilo-salerno-team-dot-blue/shelf-dock.git
+cd shelf-dock
 make check && make install
 ```
 
@@ -46,7 +46,7 @@ See [docs/themes.md](docs/themes.md) for the full 24-theme catalog, individual p
 | **[docs/themes.md](docs/themes.md)** | Full catalog of all 12 families / 24 Dark & Light themes and screenshot gallery |
 | **[docs/configuration.md](docs/configuration.md)** | All 17 GSettings keys, shortcuts, accessibility & blur notes, module map, development & releasing |
 | **[docs/architecture.html](docs/architecture.html)** | Interactive runtime architecture diagram ([SVG](assets/architecture.svg) · [PNG](assets/architecture.png)) |
-| **[CHANGELOG.md](CHANGELOG.md)** | Release history (`v0.21.0`) |
+| **[CHANGELOG.md](CHANGELOG.md)** | Release history (`v1.0.0`) |
 
 ## Disclaimer
 

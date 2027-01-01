@@ -429,7 +429,7 @@
 }
 
 /* Light 2D pill & frosted themes (Adwaita Light / Frosted Glass Light) */
-.gd-style-adwaita-light {
+.gd-style-classic-light {
     border: 1px solid rgba(0, 0, 0, 0.14);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
@@ -439,37 +439,37 @@
     box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
 }
 
-.gd-style-adwaita-light .gd-app-button:hover,
+.gd-style-classic-light .gd-app-button:hover,
 .gd-style-frosted-light .gd-app-button:hover {
     background-color: rgba(0, 0, 0, 0.08);
 }
 
-.gd-style-adwaita-light .gd-app-button.gd-focused,
+.gd-style-classic-light .gd-app-button.gd-focused,
 .gd-style-frosted-light .gd-app-button.gd-focused {
     background-color: rgba(0, 0, 0, 0.11);
 }
 
-.gd-style-adwaita-light .gd-separator,
+.gd-style-classic-light .gd-separator,
 .gd-style-frosted-light .gd-separator,
-.gd-style-adwaita-light .gd-running-separator,
+.gd-style-classic-light .gd-running-separator,
 .gd-style-frosted-light .gd-running-separator {
     background-color: rgba(0, 0, 0, 0.16);
 }
 
-.gd-style-adwaita-light .gd-dot,
+.gd-style-classic-light .gd-dot,
 .gd-style-frosted-light .gd-dot {
     background-color: rgba(46, 52, 64, 0.72);
 }
 
-.gd-style-adwaita-light .gd-apps-tile,
+.gd-style-classic-light .gd-apps-tile,
 .gd-style-frosted-light .gd-apps-tile {
     background-color: rgba(46, 52, 64, 0.78);
     border: 1px solid rgba(0, 0, 0, 0.16);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
 }
 
-.gd-style-adwaita-light .gd-show-apps-button:hover .gd-apps-tile,
-.gd-style-adwaita-light .gd-show-apps-button.gd-show-apps-active .gd-apps-tile,
+.gd-style-classic-light .gd-show-apps-button:hover .gd-apps-tile,
+.gd-style-classic-light .gd-show-apps-button.gd-show-apps-active .gd-apps-tile,
 .gd-style-frosted-light .gd-show-apps-button:hover .gd-apps-tile,
 .gd-style-frosted-light .gd-show-apps-button.gd-show-apps-active .gd-apps-tile {
     background-color: rgba(34, 40, 50, 0.90);
@@ -478,14 +478,14 @@
 
 /* ---------- 3D MATTE ADWAITA (DARK & LIGHT) ---------- */
 
-.gd-style-shelf-adwaita-light .gd-dot {
+.gd-style-shelf-matte-light .gd-dot {
     width: 4px;
     height: 4px;
     background-color: rgba(42, 48, 58, 0.80);
     box-shadow: 0 0 2px rgba(255, 255, 255, 0.50);
 }
 
-.gd-style-shelf-adwaita-light .gd-apps-tile {
+.gd-style-shelf-matte-light .gd-apps-tile {
     background-gradient-direction: vertical;
     background-gradient-start: rgba(68, 72, 82, 0.88);
     background-gradient-end: rgba(46, 49, 58, 0.94);
@@ -520,46 +520,46 @@
 
 /* ---------- SHARP CORNERS (ARCHITECTURAL PILL) ---------- */
 
-.gd-style-cosmic-dark {
+.gd-style-sharp-dark {
     border: 1px solid st-transparentize(-st-accent-color, 0.45);
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
 }
 
-.gd-style-cosmic-light {
+.gd-style-sharp-light {
     border: 1px solid st-transparentize(-st-accent-color, 0.50);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
 }
 
-.gd-style-cosmic-light .gd-app-button:hover {
+.gd-style-sharp-light .gd-app-button:hover {
     background-color: rgba(0, 0, 0, 0.08);
 }
 
-.gd-style-cosmic-light .gd-app-button.gd-focused {
+.gd-style-sharp-light .gd-app-button.gd-focused {
     background-color: rgba(0, 0, 0, 0.11);
 }
 
-.gd-style-cosmic-light .gd-separator,
-.gd-style-cosmic-light .gd-running-separator {
+.gd-style-sharp-light .gd-separator,
+.gd-style-sharp-light .gd-running-separator {
     background-color: rgba(0, 0, 0, 0.16);
 }
 
-.gd-style-cosmic-light .gd-apps-tile {
+.gd-style-sharp-light .gd-apps-tile {
     background-color: rgba(44, 48, 56, 0.84);
     border: 1px solid rgba(0, 0, 0, 0.18);
 }
 
 /* Horizontal pill indicators for sharp-corner theme */
-.gd-style-cosmic .gd-dot {
+.gd-style-sharp .gd-dot {
     width: 6px;
     height: 3px;
     border-radius: 2px;
 }
 
-.gd-style-cosmic-light .gd-dot {
+.gd-style-sharp-light .gd-dot {
     background-color: rgba(42, 46, 56, 0.72);
 }
 
-.gd-style-cosmic .gd-dot.gd-dot-focused {
+.gd-style-sharp .gd-dot.gd-dot-focused {
     width: 14px;
     height: 3px;
     border-radius: 2px;
@@ -567,56 +567,56 @@
 
 /* ---------- ACRYLIC BAR (ROUNDED-SQUARE TILES) ---------- */
 
-.gd-style-fluent-dark {
+.gd-style-acrylic-dark {
     border: 1px solid rgba(255, 255, 255, 0.11);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.40);
 }
 
-.gd-style-fluent-light {
+.gd-style-acrylic-light {
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
 }
 
-.gd-style-fluent .gd-app-button:hover {
+.gd-style-acrylic .gd-app-button:hover {
     background-color: rgba(255, 255, 255, 0.09);
 }
 
-.gd-style-fluent .gd-app-button.gd-focused {
+.gd-style-acrylic .gd-app-button.gd-focused {
     background-color: rgba(255, 255, 255, 0.13);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-.gd-style-fluent-light .gd-app-button:hover {
+.gd-style-acrylic-light .gd-app-button:hover {
     background-color: rgba(0, 0, 0, 0.06);
 }
 
-.gd-style-fluent-light .gd-app-button.gd-focused {
+.gd-style-acrylic-light .gd-app-button.gd-focused {
     background-color: rgba(0, 0, 0, 0.09);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
-.gd-style-fluent-light .gd-separator,
-.gd-style-fluent-light .gd-running-separator {
+.gd-style-acrylic-light .gd-separator,
+.gd-style-acrylic-light .gd-running-separator {
     background-color: rgba(0, 0, 0, 0.14);
 }
 
-.gd-style-fluent-light .gd-apps-tile {
+.gd-style-acrylic-light .gd-apps-tile {
     background-color: rgba(48, 52, 60, 0.80);
     border: 1px solid rgba(0, 0, 0, 0.15);
 }
 
 /* Signature centered dash bar indicators */
-.gd-style-fluent .gd-dot {
+.gd-style-acrylic .gd-dot {
     width: 6px;
     height: 3px;
     border-radius: 999px;
 }
 
-.gd-style-fluent-light .gd-dot {
+.gd-style-acrylic-light .gd-dot {
     background-color: rgba(60, 64, 72, 0.65);
 }
 
-.gd-style-fluent .gd-dot.gd-dot-focused {
+.gd-style-acrylic .gd-dot.gd-dot-focused {
     width: 14px;
     height: 3px;
     border-radius: 999px;
@@ -624,50 +624,50 @@
 
 /* ---------- NEUTRAL DOCK (CLEAN MATTE SURFACE, SYSTEM ACCENT) ---------- */
 
-.gd-style-yaru-dark .gd-app-button:hover {
+.gd-style-neutral-dark .gd-app-button:hover {
     background-color: rgba(255, 255, 255, 0.10);
 }
 
-.gd-style-yaru-dark .gd-app-button.gd-focused {
+.gd-style-neutral-dark .gd-app-button.gd-focused {
     background-color: rgba(255, 255, 255, 0.16);
     box-shadow: none;
 }
 
-.gd-style-yaru-light .gd-app-button:hover {
+.gd-style-neutral-light .gd-app-button:hover {
     background-color: rgba(0, 0, 0, 0.07);
 }
 
-.gd-style-yaru-light .gd-app-button.gd-focused {
+.gd-style-neutral-light .gd-app-button.gd-focused {
     background-color: rgba(0, 0, 0, 0.12);
     box-shadow: none;
 }
 
-.gd-style-yaru .gd-dot {
+.gd-style-neutral .gd-dot {
     width: 5px;
     height: 5px;
     border-radius: 999px;
 }
 
-.gd-style-yaru-dark .gd-separator,
-.gd-style-yaru-dark .gd-running-separator {
+.gd-style-neutral-dark .gd-separator,
+.gd-style-neutral-dark .gd-running-separator {
     background-color: rgba(255, 255, 255, 0.18);
 }
 
-.gd-style-yaru-light .gd-separator,
-.gd-style-yaru-light .gd-running-separator {
+.gd-style-neutral-light .gd-separator,
+.gd-style-neutral-light .gd-running-separator {
     background-color: rgba(0, 0, 0, 0.16);
 }
 
 /* ---------- LIQUID GLASS (TRANSLUCENT CAPSULE) ---------- */
 
-.gd-style-macos-dark {
+.gd-style-liquid-dark {
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.14),
         0 10px 28px rgba(0, 0, 0, 0.44);
 }
 
-.gd-style-macos-light {
+.gd-style-liquid-light {
     border: 1px solid rgba(255, 255, 255, 0.46);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.65),
@@ -675,49 +675,49 @@
 }
 
 /* Frameless hover/focus — let wave magnification do the talking */
-.gd-style-macos .gd-app-button:hover,
-.gd-style-macos .gd-app-button.gd-focused {
+.gd-style-liquid .gd-app-button:hover,
+.gd-style-liquid .gd-app-button.gd-focused {
     background-color: transparent;
     box-shadow: none;
 }
 
-.gd-style-macos .gd-dot {
+.gd-style-liquid .gd-dot {
     width: 4px;
     height: 4px;
     border-radius: 999px;
 }
 
-.gd-style-macos-dark .gd-dot {
+.gd-style-liquid-dark .gd-dot {
     background-color: rgba(245, 246, 250, 0.85);
 }
 
-.gd-style-macos-light .gd-dot {
+.gd-style-liquid-light .gd-dot {
     background-color: rgba(26, 28, 34, 0.82);
 }
 
-.gd-style-macos-dark .gd-separator,
-.gd-style-macos-dark .gd-running-separator {
+.gd-style-liquid-dark .gd-separator,
+.gd-style-liquid-dark .gd-running-separator {
     background-color: rgba(255, 255, 255, 0.22);
 }
 
-.gd-style-macos-light .gd-separator,
-.gd-style-macos-light .gd-running-separator {
+.gd-style-liquid-light .gd-separator,
+.gd-style-liquid-light .gd-running-separator {
     background-color: rgba(0, 0, 0, 0.18);
 }
 
-.gd-style-macos-light .gd-apps-tile {
+.gd-style-liquid-light .gd-apps-tile {
     background-color: rgba(255, 255, 255, 0.42);
     border: 1px solid rgba(255, 255, 255, 0.65);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
-.gd-style-macos-light .gd-apps-tile StIcon {
+.gd-style-liquid-light .gd-apps-tile StIcon {
     color: rgba(34, 38, 46, 0.86);
 }
 
 /* ---------- SLATE TRAY (REFINED FROSTED TRAY) ---------- */
 
-.gd-style-elementary-light {
+.gd-style-slate-light {
     border: 1px solid rgba(0, 0, 0, 0.24);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.72),
@@ -725,7 +725,7 @@
         0 4px 10px rgba(0, 0, 0, 0.24);
 }
 
-.gd-style-elementary-dark {
+.gd-style-slate-dark {
     border: 1px solid rgba(0, 0, 0, 0.52);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.22),
@@ -733,52 +733,52 @@
         0 4px 12px rgba(0, 0, 0, 0.42);
 }
 
-.gd-style-elementary-light .gd-app-button:hover {
+.gd-style-slate-light .gd-app-button:hover {
     background-color: rgba(255, 255, 255, 0.40);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
-.gd-style-elementary-light .gd-app-button.gd-focused {
+.gd-style-slate-light .gd-app-button.gd-focused {
     background-color: rgba(255, 255, 255, 0.55);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.78),
         0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-.gd-style-elementary-dark .gd-app-button:hover {
+.gd-style-slate-dark .gd-app-button:hover {
     background-color: rgba(255, 255, 255, 0.10);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-.gd-style-elementary-dark .gd-app-button.gd-focused {
+.gd-style-slate-dark .gd-app-button.gd-focused {
     background-color: rgba(255, 255, 255, 0.15);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.20),
         0 1px 3px rgba(0, 0, 0, 0.28);
 }
 
-.gd-style-elementary .gd-dot {
+.gd-style-slate .gd-dot {
     width: 5px;
     height: 5px;
     border-radius: 999px;
 }
 
-.gd-style-elementary-light .gd-dot {
+.gd-style-slate-light .gd-dot {
     background-color: rgba(52, 56, 66, 0.78);
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
-.gd-style-elementary-dark .gd-dot {
+.gd-style-slate-dark .gd-dot {
     background-color: rgba(242, 244, 248, 0.85);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
-.gd-style-elementary-light .gd-separator,
-.gd-style-elementary-light .gd-running-separator {
+.gd-style-slate-light .gd-separator,
+.gd-style-slate-light .gd-running-separator {
     background-color: rgba(0, 0, 0, 0.18);
 }
 
-.gd-style-elementary-light .gd-apps-tile {
+.gd-style-slate-light .gd-apps-tile {
     background-color: rgba(255, 255, 255, 0.58);
     border: 1px solid rgba(0, 0, 0, 0.18);
     box-shadow:
@@ -786,7 +786,7 @@
         0 1px 3px rgba(0, 0, 0, 0.16);
 }
 
-.gd-style-elementary-light .gd-apps-tile StIcon {
+.gd-style-slate-light .gd-apps-tile StIcon {
     color: rgba(44, 48, 56, 0.86);
 }
 

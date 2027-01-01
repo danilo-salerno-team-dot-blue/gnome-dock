@@ -10,7 +10,7 @@ if (!version)
 if (!desc.trim() || /[`*_<>#&]/.test(desc))
     throw new Error('metadata.json description must be plain text without Markdown, HTML, or "&" (EGO double-escapes "&" to "&amp;amp;")');
 
-const schema = fs.readFileSync('schemas/org.gnome.shell.extensions.gnome-dock.gschema.xml', 'utf8');
+const schema = fs.readFileSync('schemas/org.gnome.shell.extensions.shelf-dock.gschema.xml', 'utf8');
 const enumBlock = schema.match(/<enum id="[^"]*dock-style">([\s\S]*?)<\/enum>/)?.[1] ?? '';
 const nicks = [...enumBlock.matchAll(/nick="([^"]+)"/g)].map(m => m[1]);
 const themeCount = nicks.length;

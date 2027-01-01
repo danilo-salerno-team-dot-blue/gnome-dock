@@ -54,57 +54,57 @@ const STYLE_CLASSES = {
     'shelf-wood-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark gd-style-shelf-wood gd-style-shelf-wood-dark',
     'shelf-metal-light': 'gd-style-shelf-3d gd-style-shelf-metal-light',
     'shelf-metal-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark gd-style-shelf-metal-dark',
-    'shelf-adwaita-light': 'gd-style-shelf-3d gd-style-shelf-adwaita-light',
-    'shelf-adwaita-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark gd-style-shelf-adwaita-dark',
-    'adwaita-light': 'gd-style-adwaita-light',
+    'shelf-matte-light': 'gd-style-shelf-3d gd-style-shelf-matte-light',
+    'shelf-matte-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark gd-style-shelf-matte-dark',
+    'classic-light': 'gd-style-classic-light',
     frosted: 'gd-style-frosted',
     'frosted-light': 'gd-style-frosted-light',
-    'cosmic-dark': 'gd-style-cosmic gd-style-cosmic-dark',
-    'cosmic-light': 'gd-style-cosmic gd-style-cosmic-light',
-    'fluent-dark': 'gd-style-fluent gd-style-fluent-dark',
-    'fluent-light': 'gd-style-fluent gd-style-fluent-light',
+    'sharp-dark': 'gd-style-sharp gd-style-sharp-dark',
+    'sharp-light': 'gd-style-sharp gd-style-sharp-light',
+    'acrylic-dark': 'gd-style-acrylic gd-style-acrylic-dark',
+    'acrylic-light': 'gd-style-acrylic gd-style-acrylic-light',
     'minimal-dark': 'gd-style-minimal gd-style-minimal-dark',
     'minimal-light': 'gd-style-minimal gd-style-minimal-light',
-    'elementary-dark': 'gd-style-elementary gd-style-elementary-dark',
-    'elementary-light': 'gd-style-elementary gd-style-elementary-light',
-    'macos-dark': 'gd-style-macos gd-style-macos-dark',
-    'macos-light': 'gd-style-macos gd-style-macos-light',
-    'yaru-dark': 'gd-style-yaru gd-style-yaru-dark',
-    'yaru-light': 'gd-style-yaru gd-style-yaru-light',
+    'slate-dark': 'gd-style-slate gd-style-slate-dark',
+    'slate-light': 'gd-style-slate gd-style-slate-light',
+    'liquid-dark': 'gd-style-liquid gd-style-liquid-dark',
+    'liquid-light': 'gd-style-liquid gd-style-liquid-light',
+    'neutral-dark': 'gd-style-neutral gd-style-neutral-dark',
+    'neutral-light': 'gd-style-neutral gd-style-neutral-light',
 };
 
 const HOVER_PROFILES = {
     classic: {scale: 1.16, lift: 5},
-    'adwaita-light': {scale: 1.16, lift: 5},
+    'classic-light': {scale: 1.16, lift: 5},
     'shelf-3d': {scale: 1.24, lift: 7},
     'shelf-3d-dark': {scale: 1.24, lift: 7},
     'shelf-wood': {scale: 1.24, lift: 7},
     'shelf-wood-dark': {scale: 1.24, lift: 7},
     'shelf-metal-light': {scale: 1.24, lift: 7},
     'shelf-metal-dark': {scale: 1.24, lift: 7},
-    'shelf-adwaita-light': {scale: 1.24, lift: 7},
-    'shelf-adwaita-dark': {scale: 1.24, lift: 7},
+    'shelf-matte-light': {scale: 1.24, lift: 7},
+    'shelf-matte-dark': {scale: 1.24, lift: 7},
     frosted: {scale: 1.16, lift: 5},
     'frosted-light': {scale: 1.16, lift: 5},
-    'cosmic-dark': {scale: 1.14, lift: 4},
-    'cosmic-light': {scale: 1.14, lift: 4},
-    'fluent-dark': {scale: 1.12, lift: 3},
-    'fluent-light': {scale: 1.12, lift: 3},
+    'sharp-dark': {scale: 1.14, lift: 4},
+    'sharp-light': {scale: 1.14, lift: 4},
+    'acrylic-dark': {scale: 1.12, lift: 3},
+    'acrylic-light': {scale: 1.12, lift: 3},
     'minimal-dark': {scale: 1.22, lift: 6},
     'minimal-light': {scale: 1.22, lift: 6},
-    'elementary-dark': {scale: 1.18, lift: 6},
-    'elementary-light': {scale: 1.18, lift: 6},
-    'macos-dark': {scale: 1.44, lift: 14},
-    'macos-light': {scale: 1.44, lift: 14},
-    'yaru-dark': {scale: 1.16, lift: 5},
-    'yaru-light': {scale: 1.16, lift: 5},
+    'slate-dark': {scale: 1.18, lift: 6},
+    'slate-light': {scale: 1.18, lift: 6},
+    'liquid-dark': {scale: 1.44, lift: 14},
+    'liquid-light': {scale: 1.44, lift: 14},
+    'neutral-dark': {scale: 1.16, lift: 5},
+    'neutral-light': {scale: 1.16, lift: 5},
 };
 
 /**
  * A single GNOME Dock instance bound to one monitor.
  * Replaces GNOME's built-in Overview dash seamlessly across desktop and Overview.
  */
-export class GnomeDock {
+export class ShelfDock {
     constructor(monitor, settings, openPrefsCallback) {
         this._monitor = monitor;
         this._settings = settings;
@@ -132,7 +132,7 @@ export class GnomeDock {
         this._isShelf3D = this._dockStyle.startsWith('shelf-');
         this._isShelfDark = this._dockStyle.endsWith('-dark');
         this._isShelfWood = this._dockStyle.startsWith('shelf-wood');
-        this._isShelfMatte = this._dockStyle.startsWith('shelf-adwaita');
+        this._isShelfMatte = this._dockStyle.startsWith('shelf-matte');
         this._isShelfMetal = this._dockStyle.startsWith('shelf-metal');
         this._blurLayer = null;
         this._blurEffect = null;
@@ -330,14 +330,14 @@ export class GnomeDock {
             padCrossEnd = compact ? 2 : 3;
             borderRadius = 0;
             padMain = this._extendPanel ? 10 : (compact ? 6 : 8);
-        } else if (this._dockStyle.startsWith('cosmic')) {
+        } else if (this._dockStyle.startsWith('sharp')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
             padCrossEnd = compact ? 2 : 3;
             borderRadius = this._extendPanel ? 0 : (compact ? 9 : 11);
             padMain = this._extendPanel ? 10 : (compact ? 7 : 9);
-        } else if (this._dockStyle.startsWith('macos')) {
+        } else if (this._dockStyle.startsWith('liquid')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
@@ -345,21 +345,21 @@ export class GnomeDock {
             const rawThickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
             borderRadius = this._extendPanel ? 0 : Math.max(14, Math.min(26, Math.round(rawThickness * 0.30)));
             padMain = this._extendPanel ? 10 : Math.max(compact ? 8 : 10, Math.round(borderRadius * 0.50));
-        } else if (this._dockStyle.startsWith('yaru')) {
+        } else if (this._dockStyle.startsWith('neutral')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
             padCrossEnd = compact ? 3 : 4;
             borderRadius = this._extendPanel ? 0 : 12;
             padMain = this._extendPanel ? 10 : (compact ? 8 : 10);
-        } else if (this._dockStyle.startsWith('elementary')) {
+        } else if (this._dockStyle.startsWith('slate')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
             padCrossEnd = compact ? 2 : 3;
             borderRadius = this._extendPanel ? 0 : 9;
             padMain = this._extendPanel ? 10 : (compact ? 6 : 7);
-        } else if (this._dockStyle.startsWith('fluent')) {
+        } else if (this._dockStyle.startsWith('acrylic')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 4 : 5;
@@ -420,7 +420,7 @@ export class GnomeDock {
             return this._edgeMargin;
         if (this._isShelf3D)
             return 0;
-        if (this._dockStyle.startsWith('elementary'))
+        if (this._dockStyle.startsWith('slate'))
             return 9;
         if (this._dockStyle === 'frosted')
             return 6;
@@ -471,7 +471,7 @@ export class GnomeDock {
         const modeClass = this._extendPanel ? 'gd-extended' : 'gd-floating';
 
         this._actor = new St.Widget({
-            name: 'gnome-dock',
+            name: 'shelf-dock',
             style_class: `gd-dock gd-pos-${this._position} ${modeClass} ${styleClass} ${accentClass}`,
             layout_manager: new Clutter.BinLayout(),
             reactive: false,
@@ -808,7 +808,7 @@ export class GnomeDock {
 
     _createEdgeTrigger() {
         this._edgeTrigger = new St.Widget({
-            name: 'gnome-dock-trigger',
+            name: 'shelf-dock-trigger',
             reactive: true,
             track_hover: true,
             visible: true,

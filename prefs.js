@@ -50,8 +50,8 @@ const THEME_GROUPS = [
                 id: 'matte',
                 title: 'Matte Shelf',
                 subtitle: 'Flat matte charcoal or light snow surface without glass glare or grain',
-                dark: 'shelf-adwaita-dark',
-                light: 'shelf-adwaita-light',
+                dark: 'shelf-matte-dark',
+                light: 'shelf-matte-light',
                 swatches: {
                     dark: [[0.23, 0.23, 0.25], [0.14, 0.14, 0.16]],
                     light: [[0.94, 0.94, 0.93], [0.78, 0.78, 0.77]],
@@ -65,11 +65,11 @@ const THEME_GROUPS = [
         description: 'Minimal rounded pill bars, translucent glass capsules, and frameless floating icons.',
         families: [
             {
-                id: 'adwaita',
+                id: 'classic',
                 title: 'Classic',
                 subtitle: 'Clean native shell pill with crisp hairline border',
                 dark: 'classic',
-                light: 'adwaita-light',
+                light: 'classic-light',
                 swatches: {
                     dark: [[0.22, 0.22, 0.23], [0.18, 0.18, 0.20]],
                     light: [[0.96, 0.96, 0.95], [0.88, 0.88, 0.87]],
@@ -89,11 +89,11 @@ const THEME_GROUPS = [
                 is3D: false,
             },
             {
-                id: 'cosmic',
+                id: 'sharp',
                 title: 'Sharp Corners',
                 subtitle: 'Architectural 11 px corners, accent-tinted rim, and pill indicators',
-                dark: 'cosmic-dark',
-                light: 'cosmic-light',
+                dark: 'sharp-dark',
+                light: 'sharp-light',
                 swatches: {
                     dark: [[0.16, 0.16, 0.18], [0.21, 0.52, 0.89]],
                     light: [[0.92, 0.92, 0.94], [0.21, 0.52, 0.89]],
@@ -101,11 +101,11 @@ const THEME_GROUPS = [
                 is3D: false,
             },
             {
-                id: 'fluent',
+                id: 'acrylic',
                 title: 'Acrylic Bar',
                 subtitle: 'Translucent acrylic bar with rounded-square tiles and dash indicators',
-                dark: 'fluent-dark',
-                light: 'fluent-light',
+                dark: 'acrylic-dark',
+                light: 'acrylic-light',
                 swatches: {
                     dark: [[0.14, 0.15, 0.18], [0.46, 0.72, 1.00]],
                     light: [[0.94, 0.95, 0.97], [0.21, 0.52, 0.89]],
@@ -113,11 +113,11 @@ const THEME_GROUPS = [
                 is3D: false,
             },
             {
-                id: 'macos',
+                id: 'liquid',
                 title: 'Liquid Glass',
                 subtitle: 'Translucent capsule with squircle corners, frameless wave zoom, and 4 px dots',
-                dark: 'macos-dark',
-                light: 'macos-light',
+                dark: 'liquid-dark',
+                light: 'liquid-light',
                 swatches: {
                     dark: [[0.14, 0.14, 0.18], [0.85, 0.88, 0.94]],
                     light: [[0.86, 0.89, 0.94], [0.98, 0.99, 1.00]],
@@ -125,11 +125,11 @@ const THEME_GROUPS = [
                 is3D: false,
             },
             {
-                id: 'yaru',
+                id: 'neutral',
                 title: 'Neutral Dock',
                 subtitle: 'Clean matte charcoal & light grey surface, 12 px corners — follows your accent color',
-                dark: 'yaru-dark',
-                light: 'yaru-light',
+                dark: 'neutral-dark',
+                light: 'neutral-light',
                 swatches: {
                     dark: [[0.14, 0.14, 0.14], [0.85, 0.85, 0.87]],
                     light: [[0.96, 0.96, 0.96], [0.22, 0.22, 0.24]],
@@ -137,11 +137,11 @@ const THEME_GROUPS = [
                 is3D: false,
             },
             {
-                id: 'elementary',
+                id: 'slate',
                 title: 'Slate Tray',
                 subtitle: 'Refined 9 px frosted tray with bevel highlight and crisp rounded tile',
-                dark: 'elementary-dark',
-                light: 'elementary-light',
+                dark: 'slate-dark',
+                light: 'slate-light',
                 swatches: {
                     dark: [[0.20, 0.21, 0.24], [0.58, 0.62, 0.70]],
                     light: [[0.92, 0.93, 0.95], [0.64, 0.66, 0.70]],
@@ -249,12 +249,12 @@ function createSwatch(getColors, is3D, isMinimal = false, getStyleNick = null) {
         } else if (getStyleNick) {
             // Render genuine mini-dock preview using surface2d.js (squircle, sheen, grain, Fresnel rim)
             const nick = getStyleNick();
-            const isYaru = nick.startsWith('yaru');
+            const isNeutral = nick.startsWith('neutral');
             cr.save();
             cr.translate(0, 4);
             drawSurface2D(cr, w, h - 8, 0.92, 1, {
                 style: nick,
-                borderRadius: isYaru || nick.startsWith('elementary') || nick.startsWith('fluent') ? 5 : 8,
+                borderRadius: isNeutral || nick.startsWith('slate') || nick.startsWith('acrylic') ? 5 : 8,
                 extendPanel: false,
                 accentRgb: [0.21, 0.52, 0.89],
             });
@@ -414,7 +414,7 @@ function createSwitchRow(title, subtitle, settings, key) {
     return row;
 }
 
-export default class GnomeDockPrefs extends ExtensionPreferences {
+export default class ShelfDockPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         window.set_default_size(600, 700);
@@ -666,7 +666,7 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
             } else {
                 const {family} = resolveStyle(settings.get_string('dock-style'));
                 const style = settings.get_string('dock-style');
-                const def = family.is3D ? 0 : style.startsWith('elementary') ? 9 : style === 'frosted' ? 6 : 8;
+                const def = family.is3D ? 0 : style.startsWith('slate') ? 9 : style === 'frosted' ? 6 : 8;
                 settings.set_int('edge-margin', def);
             }
         });
@@ -788,18 +788,18 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
                 application_icon: 'view-app-grid-symbolic',
                 developer_name: 'Danilo Salerno',
                 version: this.metadata['version-name'] ?? 'dev',
-                website: this.metadata.url ?? 'https://github.com/danilo-salerno-team-dot-blue/gnome-dock',
-                issue_url: 'https://github.com/danilo-salerno-team-dot-blue/gnome-dock/issues',
+                website: this.metadata.url ?? 'https://github.com/danilo-salerno-team-dot-blue/shelf-dock',
+                issue_url: 'https://github.com/danilo-salerno-team-dot-blue/shelf-dock/issues',
                 license_type: Gtk.License.GPL_3_0,
                 comments: 'A lightweight independent 3D shelf and classic dock extension for GNOME Shell 48–51.',
             });
             about.add_link(
                 'Extensions Page',
-                'https://extensions.gnome.org/extension/12563/gnome-dock/'
+                'https://extensions.gnome.org/extension/12563/shelf-dock/'
             );
             about.add_link(
                 'Changelog',
-                'https://github.com/danilo-salerno-team-dot-blue/gnome-dock/blob/main/CHANGELOG.md'
+                'https://github.com/danilo-salerno-team-dot-blue/shelf-dock/blob/main/CHANGELOG.md'
             );
             about.present(window);
         });

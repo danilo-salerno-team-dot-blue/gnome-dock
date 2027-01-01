@@ -1,65 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <enum id="org.gnome.shell.extensions.gnome-dock.position">
+  <enum id="org.gnome.shell.extensions.shelf-dock.position">
     <value value="0" nick="left"/>
     <value value="1" nick="bottom"/>
     <value value="2" nick="right"/>
   </enum>
 
-  <enum id="org.gnome.shell.extensions.gnome-dock.dock-style">
+  <enum id="org.gnome.shell.extensions.shelf-dock.dock-style">
     <value value="0" nick="classic"/>
     <value value="1" nick="shelf-3d"/>
     <value value="2" nick="shelf-3d-dark"/>
     <value value="3" nick="frosted"/>
     <value value="4" nick="shelf-wood"/>
     <value value="5" nick="shelf-wood-dark"/>
-    <value value="6" nick="shelf-adwaita-light"/>
-    <value value="7" nick="shelf-adwaita-dark"/>
-    <value value="8" nick="adwaita-light"/>
+    <value value="6" nick="shelf-matte-light"/>
+    <value value="7" nick="shelf-matte-dark"/>
+    <value value="8" nick="classic-light"/>
     <value value="9" nick="frosted-light"/>
     <value value="10" nick="shelf-metal-dark"/>
     <value value="11" nick="shelf-metal-light"/>
-    <value value="12" nick="cosmic-dark"/>
-    <value value="13" nick="cosmic-light"/>
-    <value value="14" nick="fluent-dark"/>
-    <value value="15" nick="fluent-light"/>
+    <value value="12" nick="sharp-dark"/>
+    <value value="13" nick="sharp-light"/>
+    <value value="14" nick="acrylic-dark"/>
+    <value value="15" nick="acrylic-light"/>
     <value value="16" nick="minimal-dark"/>
     <value value="17" nick="minimal-light"/>
-    <value value="18" nick="elementary-dark"/>
-    <value value="19" nick="elementary-light"/>
-    <value value="20" nick="macos-dark"/>
-    <value value="21" nick="macos-light"/>
-    <value value="22" nick="yaru-dark"/>
-    <value value="23" nick="yaru-light"/>
+    <value value="18" nick="slate-dark"/>
+    <value value="19" nick="slate-light"/>
+    <value value="20" nick="liquid-dark"/>
+    <value value="21" nick="liquid-light"/>
+    <value value="22" nick="neutral-dark"/>
+    <value value="23" nick="neutral-light"/>
   </enum>
 
-  <enum id="org.gnome.shell.extensions.gnome-dock.click-action">
+  <enum id="org.gnome.shell.extensions.shelf-dock.click-action">
     <value value="0" nick="focus-or-cycle"/>
     <value value="1" nick="focus-or-minimize"/>
   </enum>
 
-  <enum id="org.gnome.shell.extensions.gnome-dock.accent-style">
+  <enum id="org.gnome.shell.extensions.shelf-dock.accent-style">
     <value value="0" nick="orange"/>
     <value value="1" nick="blue"/>
     <value value="2" nick="neutral"/>
     <value value="3" nick="system"/>
   </enum>
 
-  <enum id="org.gnome.shell.extensions.gnome-dock.monitor-mode">
+  <enum id="org.gnome.shell.extensions.shelf-dock.monitor-mode">
     <value value="0" nick="primary"/>
     <value value="1" nick="all"/>
   </enum>
 
-  <schema id="org.gnome.shell.extensions.gnome-dock"
-          path="/org/gnome/shell/extensions/gnome-dock/">
+  <schema id="org.gnome.shell.extensions.shelf-dock"
+          path="/org/gnome/shell/extensions/shelf-dock/">
 
-    <key name="dock-position" enum="org.gnome.shell.extensions.gnome-dock.position">
+    <key name="dock-position" enum="org.gnome.shell.extensions.shelf-dock.position">
       <default>'bottom'</default>
       <summary>Dock position on screen</summary>
       <description>Edge of the monitor where the dock is anchored (left, bottom, or right).</description>
     </key>
 
-    <key name="dock-style" enum="org.gnome.shell.extensions.gnome-dock.dock-style">
+    <key name="dock-style" enum="org.gnome.shell.extensions.shelf-dock.dock-style">
       <default>'shelf-3d-dark'</default>
       <summary>Dock visual theme</summary>
       <description>Visual style of the dock surface: shelf-3d-dark (smoked dark glass, default), shelf-3d (light glass), classic, or frosted (minimal).</description>
@@ -123,7 +123,7 @@
       <description>Background opacity percentage for the dock surface.</description>
     </key>
 
-    <key name="click-action" enum="org.gnome.shell.extensions.gnome-dock.click-action">
+    <key name="click-action" enum="org.gnome.shell.extensions.shelf-dock.click-action">
       <default>'focus-or-cycle'</default>
       <summary>Click behavior for running apps</summary>
       <description>Choose whether clicking a focused single-window app cycles windows or minimizes it.</description>
@@ -141,13 +141,13 @@
       <description>Display the 9-dot Show Applications grid button at the end of the dock.</description>
     </key>
 
-    <key name="accent-style" enum="org.gnome.shell.extensions.gnome-dock.accent-style">
+    <key name="accent-style" enum="org.gnome.shell.extensions.shelf-dock.accent-style">
       <default>'system'</default>
       <summary>Indicator accent color</summary>
       <description>Color used for running indicator dots and focused app highlights (system, neutral, blue, or orange).</description>
     </key>
 
-    <key name="monitor-mode" enum="org.gnome.shell.extensions.gnome-dock.monitor-mode">
+    <key name="monitor-mode" enum="org.gnome.shell.extensions.shelf-dock.monitor-mode">
       <default>'primary'</default>
       <summary>Multi-monitor mode</summary>
       <description>Show the dock on the primary monitor only or across all connected monitors.</description>

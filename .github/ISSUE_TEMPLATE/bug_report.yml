@@ -48,7 +48,7 @@ body:
     id: settings
     attributes:
       label: Extension settings (optional)
-      description: Output of `dconf dump /org/gnome/shell/extensions/gnome-dock/`
+      description: Output of `dconf dump /org/gnome/shell/extensions/shelf-dock/`
       render: ini
 
   - type: textarea
