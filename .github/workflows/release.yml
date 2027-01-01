@@ -94,8 +94,9 @@ jobs:
             fi
             echo "No token in login response; using session cookie auth."
           else
+            TOKEN_ERR=$(echo "$LOGIN_BODY" | jq -r '.token.error // empty' 2>/dev/null || true)
             SHAPE=$(echo "$LOGIN_BODY" | jq -c 'if type == "object" then with_entries(.value |= (if type == "object" then keys else type end)) else type end' 2>/dev/null || echo "non-json")
-            echo "::error::extensions.gnome.org login succeeded (HTTP $LOGIN_CODE) without token or session cookie. Response shape: $SHAPE"
+            echo "::error::extensions.gnome.org login succeeded (HTTP $LOGIN_CODE) without token or session cookie. Response shape: $SHAPE${TOKEN_ERR:+ | token.error: $TOKEN_ERR}"
             exit 1
           fi
 
