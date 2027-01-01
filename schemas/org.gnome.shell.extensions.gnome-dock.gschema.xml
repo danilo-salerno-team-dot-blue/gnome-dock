@@ -96,6 +96,12 @@
       <description>Radius in logical pixels for live GPU background blur (4–40).</description>
     </key>
 
+    <key name="follow-color-scheme" type="b">
+      <default>true</default>
+      <summary>Follow system Light/Dark style</summary>
+      <description>Automatically switch the active dock theme between its Dark and Light variants when GNOME color-scheme changes in Quick Settings.</description>
+    </key>
+
     <key name="icon-size" type="i">
       <range min="24" max="64"/>
       <default>48</default>

@@ -156,6 +156,12 @@ export class GnomeDock {
         this._draggedItem = null;
         this._interfaceSettings = null;
         this._interfaceAccentId = 0;
+        this._interfaceAnimId = 0;
+        this._enableAnimations = true;
+        this._a11ySettings = null;
+        this._a11yHcId = 0;
+        this._highContrast = false;
+        this._inOverview = Boolean(Main.overview?.visible);
         try {
             this._interfaceSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
             if (this._interfaceSettings.settings_schema?.has_key('accent-color')) {
@@ -166,8 +172,32 @@ export class GnomeDock {
                     this._appsIcon?.queue_repaint();
                 });
             }
+            if (this._interfaceSettings.settings_schema?.has_key('enable-animations')) {
+                this._enableAnimations = this._interfaceSettings.get_boolean('enable-animations');
+                this._interfaceAnimId = this._interfaceSettings.connect('changed::enable-animations', () => {
+                    if (this._destroyed)
+                        return;
+                    this._enableAnimations = this._interfaceSettings.get_boolean('enable-animations');
+                    if (!this._enableAnimations)
+                        this._resetHoverTransforms();
+                });
+            }
         } catch {
             this._interfaceSettings = null;
+        }
+        try {
+            this._a11ySettings = new Gio.Settings({schema_id: 'org.gnome.desktop.a11y.interface'});
+            if (this._a11ySettings.settings_schema?.has_key('high-contrast')) {
+                this._highContrast = this._a11ySettings.get_boolean('high-contrast');
+                this._a11yHcId = this._a11ySettings.connect('changed::high-contrast', () => {
+                    if (this._destroyed)
+                        return;
+                    this._highContrast = this._a11ySettings.get_boolean('high-contrast');
+                    this._surfaceCanvas?.queue_repaint();
+                });
+            }
+        } catch {
+            this._a11ySettings = null;
         }
 
         this._dockHidden = false;
@@ -636,7 +666,7 @@ export class GnomeDock {
         const radiusRule = this._extendPanel ? '' : `border-radius: ${blurRadiusCss}px;`;
         this._blurLayer.set_style(radiusRule);
 
-        if (this._backgroundBlur && !this._isMinimal && !this._isShelf3D) {
+        if (this._backgroundBlur && !this._isMinimal && !this._isShelf3D && !this._inOverview) {
             const pxRadius = Math.max(4, Math.min(80, Math.round(this._blurRadius * this._getRenderScale())));
             if (!this._blurEffect) {
                 this._blurEffect = new Shell.BlurEffect({
@@ -697,6 +727,7 @@ export class GnomeDock {
             borderRadius: m.borderRadius,
             extendPanel: this._extendPanel,
             accentRgb: this._getAccentRgb(),
+            highContrast: this._highContrast,
         });
         cr.$dispose();
     }
@@ -1017,6 +1048,9 @@ export class GnomeDock {
         if (this._destroyed)
             return;
 
+        // Avoid redundant GPU double-blur over GNOME's already-blurred Overview backdrop
+        this._inOverview = true;
+        this._syncBlurEffect();
         // Always reveal our dock during Overview since we replace the native dash
         this._hideTooltip();
         this._showDock();
@@ -1027,6 +1061,8 @@ export class GnomeDock {
         if (this._destroyed)
             return;
 
+        this._inOverview = false;
+        this._syncBlurEffect();
         this._syncShowAppsState();
         if (!this._dockFixed && this._intellihide) {
             this._intellihide.forceCheck();
@@ -1519,7 +1555,7 @@ export class GnomeDock {
     }
 
     _applyFisheyeAt(stageX, stageY) {
-        if (!this._hoverAnimation || this._destroyed)
+        if (!this._hoverAnimation || !this._enableAnimations || this._destroyed)
             return;
         const next = this._isVertical ? stageY : stageX;
         if (this._waveActive && this._waveCursor !== null && Math.abs(next - this._waveCursor) < 0.25)
@@ -1532,7 +1568,7 @@ export class GnomeDock {
     }
 
     _animateHover(actor, hovered) {
-        if (!this._hoverAnimation || !actor || this._destroyed)
+        if (!this._hoverAnimation || !this._enableAnimations || !actor || this._destroyed)
             return;
         if (!hovered && !this._pointerInside)
             this._settleFisheyeWave();
@@ -2459,11 +2495,25 @@ export class GnomeDock {
         }
         this._draggedItem = null;
 
-        if (this._interfaceSettings && this._interfaceAccentId) {
-            this._interfaceSettings.disconnect(this._interfaceAccentId);
-            this._interfaceAccentId = 0;
+        if (this._interfaceSettings) {
+            if (this._interfaceAccentId) {
+                this._interfaceSettings.disconnect(this._interfaceAccentId);
+                this._interfaceAccentId = 0;
+            }
+            if (this._interfaceAnimId) {
+                this._interfaceSettings.disconnect(this._interfaceAnimId);
+                this._interfaceAnimId = 0;
+            }
+            this._interfaceSettings = null;
         }
-        this._interfaceSettings = null;
+
+        if (this._a11ySettings) {
+            if (this._a11yHcId) {
+                this._a11ySettings.disconnect(this._a11yHcId);
+                this._a11yHcId = 0;
+            }
+            this._a11ySettings = null;
+        }
 
         if (this._edgeTrigger) {
             Main.layoutManager.removeChrome(this._edgeTrigger);

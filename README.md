@@ -137,7 +137,8 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 | `extend-panel` | `false` | Centered floating dock (`false`) vs. full-edge panel mode (`true`) |
 | `dock-fixed` | `true` | Reserve screen space (`true`) or enable intellihide (`false`) |
 | `hover-animation` | `true` | VSync-locked continuous macOS fisheye wave magnification |
-| `background-blur` | `true` | Live GPU `Shell.BlurEffect` behind translucent themes |
+| `follow-color-scheme` | `true` | Auto-switch active theme between Dark and Light with GNOME Quick Settings |
+| `background-blur` | `true` | Live GPU `Shell.BlurEffect` behind translucent themes (paused inside Overview) |
 | `blur-radius` | `20` | Background blur radius in logical pixels (`4`–`40`) |
 | `icon-size` | `48` | Preferred icon size in logical pixels (`24`–`64`), auto-scaled to fit |
 | `background-opacity` | `84` | Dock surface / 3D glass opacity percentage (`10`–`100`) |

@@ -4,6 +4,13 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.17.0] - 2027-01-01
+
+### Added
+- **Auto-follow GNOME Light / Dark (`follow-color-scheme`, default `true`)**: watches `org.gnome.desktop.interface` `color-scheme` and automatically flips all 12 theme pairs between Dark and Light variants when toggling **Quick Settings → Dark Style** in Fedora / GNOME.
+- **GNOME Reduced Motion & High Contrast support (`dock.js`, `surface2d.js`)**: respects `org.gnome.desktop.interface` `enable-animations` (disables wave magnification & slide/hop animations when disabled) and `org.gnome.desktop.a11y.interface` `high-contrast` (renders crisp `1.5×` high-contrast outer borders on Cairo surfaces).
+- **Seamless Overview blur harmony (`dock.js`)**: automatically suspends redundant `Shell.BlurEffect` while inside GNOME's already-blurred Overview backdrop to eliminate box seams and save GPU bandwidth on `120 Hz + 1.5×` displays, restoring live blur immediately on return to desktop.
+
 ## [0.16.2] - 2027-01-01
 
 ### Added

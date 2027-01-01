@@ -175,7 +175,7 @@ function getPalette(style, alpha, accentRgb) {
 }
 
 export function drawSurface2D(cr, w, h, alpha, scale, opts) {
-    const {style, borderRadius, extendPanel, accentRgb} = opts;
+    const {style, borderRadius, extendPanel, accentRgb, highContrast} = opts;
     if (w < 4 || h < 4 || style.startsWith('minimal') || style.startsWith('shelf-'))
         return;
 
@@ -206,11 +206,17 @@ export function drawSurface2D(cr, w, h, alpha, scale, opts) {
     }
     cr.restore();
 
-    // 3. Outer crisp hairline border
-    const lineW = Math.max(0.8, scale * 0.8);
+    // 3. Outer crisp hairline border (strengthened cleanly in GNOME High Contrast mode)
+    const isLight = style.endsWith('-light');
+    const lineW = highContrast ? Math.max(1.5, scale * 1.5) : Math.max(0.8, scale * 0.8);
     cr.setLineWidth(lineW);
     squirclePath(cr, pad, pad, w - pad * 2, h - pad * 2, r);
-    cr.setSourceRGBA(pal.outer[0], pal.outer[1], pal.outer[2], pal.outer[3]);
+    if (highContrast) {
+        const c = isLight ? 0.0 : 1.0;
+        cr.setSourceRGBA(c, c, c, 0.88);
+    } else {
+        cr.setSourceRGBA(pal.outer[0], pal.outer[1], pal.outer[2], pal.outer[3]);
+    }
     cr.stroke();
 
     // 4. Inner multi-stop Fresnel specular rim

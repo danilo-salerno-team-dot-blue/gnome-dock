@@ -507,6 +507,11 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
             settings, 'background-opacity', 10, 100, 5, '%'
         ));
         tuningGroup.add(createSwitchRow(
+            'Follow system Light / Dark',
+            'Auto-switch theme variant with GNOME Quick Settings style',
+            settings, 'follow-color-scheme'
+        ));
+        tuningGroup.add(createSwitchRow(
             'Live background blur',
             'GPU blur behind translucent themes (macOS, elementary, Frosted, Fluent)',
             settings, 'background-blur'

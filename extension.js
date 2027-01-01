@@ -1,3 +1,4 @@
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -5,6 +6,24 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {GnomeDock} from './dock.js';
 
 const REBUILD_DEBOUNCE_MS = 80;
+
+const THEME_PAIRS = [
+    ['shelf-3d-dark', 'shelf-3d'],
+    ['shelf-wood-dark', 'shelf-wood'],
+    ['shelf-metal-dark', 'shelf-metal-light'],
+    ['shelf-adwaita-dark', 'shelf-adwaita-light'],
+    ['classic', 'adwaita-light'],
+    ['frosted', 'frosted-light'],
+    ['macos-dark', 'macos-light'],
+    ['yaru-dark', 'yaru-light'],
+    ['elementary-dark', 'elementary-light'],
+    ['cosmic-dark', 'cosmic-light'],
+    ['fluent-dark', 'fluent-light'],
+    ['minimal-dark', 'minimal-light'],
+];
+
+const DARK_TO_LIGHT = new Map(THEME_PAIRS.map(([d, l]) => [d, l]));
+const LIGHT_TO_DARK = new Map(THEME_PAIRS.map(([d, l]) => [l, d]));
 
 const LIVE_KEYS = [
     'background-opacity',
@@ -43,6 +62,23 @@ export default class GnomeDockExtension extends Extension {
         this._savedHasOverview = null;
 
         this._suppressStartupOverview(isFirstEnable);
+        this._interfaceSettings = null;
+        this._colorSchemeId = 0;
+        try {
+            this._interfaceSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+            if (this._interfaceSettings.settings_schema?.has_key('color-scheme')) {
+                this._colorSchemeId = this._interfaceSettings.connect(
+                    'changed::color-scheme',
+                    () => this._syncColorScheme()
+                );
+            }
+        } catch {
+            this._interfaceSettings = null;
+        }
+        this._settingsSignalIds.push(
+            this._settings.connect('changed::follow-color-scheme', () => this._syncColorScheme())
+        );
+        this._syncColorScheme();
 
         this._monitorsChangedId = Main.layoutManager.connect(
             'monitors-changed',
@@ -261,7 +297,27 @@ export default class GnomeDockExtension extends Extension {
         }
     }
 
+    _syncColorScheme() {
+        if (!this._settings || !this._interfaceSettings)
+            return;
+        if (!this._settings.get_boolean('follow-color-scheme'))
+            return;
+        if (!this._interfaceSettings.settings_schema?.has_key('color-scheme'))
+            return;
+        const scheme = this._interfaceSettings.get_string('color-scheme');
+        const preferDark = scheme === 'prefer-dark';
+        const cur = this._settings.get_string('dock-style');
+        const target = preferDark ? LIGHT_TO_DARK.get(cur) : DARK_TO_LIGHT.get(cur);
+        if (target && target !== cur)
+            this._settings.set_string('dock-style', target);
+    }
+
     disable() {
+        if (this._interfaceSettings && this._colorSchemeId) {
+            this._interfaceSettings.disconnect(this._colorSchemeId);
+            this._colorSchemeId = 0;
+        }
+        this._interfaceSettings = null;
         this._restoreStartupOverview();
 
         if (this._rebuildTimeoutId) {
