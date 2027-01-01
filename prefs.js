@@ -557,22 +557,32 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             'Contact shadows, mirrored reflections, both, or clean surface',
             settings, 'shelf-icon-effect', SHELF_EFFECT_OPTIONS
         );
+        const reflectionOpacityRow = createSliderRow(
+            'Reflection intensity',
+            'Peak opacity of mirrored icon reflections on glossy 3D shelves',
+            settings, 'shelf-reflection-opacity', 10, 80, 5, '%'
+        );
         const syncBlurSensitivity = () => {
             const {family} = resolveStyle(settings.get_string('dock-style'));
             const supported = settings.get_boolean('extend-panel') && !family.is3D && !family.isMinimal;
             blurRow.sensitive = supported;
             blurRadiusRow.sensitive = supported && settings.get_boolean('background-blur');
+            const effect = settings.get_string('shelf-icon-effect');
+            const isMatte = settings.get_string('dock-style').startsWith('shelf-matte');
             shelfEffectRow.sensitive = family.is3D;
+            reflectionOpacityRow.sensitive = family.is3D && !isMatte && (effect === 'both' || effect === 'reflection');
         };
         syncBlurSensitivity();
         const blurSigIds = [
             settings.connect('changed::extend-panel', syncBlurSensitivity),
             settings.connect('changed::dock-style', syncBlurSensitivity),
             settings.connect('changed::background-blur', syncBlurSensitivity),
+            settings.connect('changed::shelf-icon-effect', syncBlurSensitivity),
         ];
         tuningGroup.add(blurRow);
         tuningGroup.add(blurRadiusRow);
         tuningGroup.add(shelfEffectRow);
+        tuningGroup.add(reflectionOpacityRow);
         window.connect('close-request', () => {
             for (const id of blurSigIds)
                 settings.disconnect(id);

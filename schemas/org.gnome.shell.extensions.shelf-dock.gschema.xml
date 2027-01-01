@@ -173,5 +173,12 @@
       <description>Choose contact shadows, mirrored icon reflections, both, or neither on 3D perspective shelves.</description>
     </key>
 
+    <key name="shelf-reflection-opacity" type="i">
+      <range min="10" max="80"/>
+      <default>35</default>
+      <summary>3D shelf reflection intensity</summary>
+      <description>Peak opacity percentage of mirrored icon reflections on glossy 3D perspective shelves (10–80).</description>
+    </key>
+
   </schema>
 </schemalist>

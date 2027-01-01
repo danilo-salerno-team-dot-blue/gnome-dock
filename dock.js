@@ -129,6 +129,7 @@ export class ShelfDock {
         this._showAppsButton = settings.get_boolean('show-apps-button');
         this._accentStyle = settings.get_string('accent-style');
         this._shelfIconEffect = settings.get_string('shelf-icon-effect');
+        this._shelfReflectionOpacity = settings.get_int('shelf-reflection-opacity');
 
         this._isVertical = this._position === 'left' || this._position === 'right';
         this._isMinimal = this._dockStyle.startsWith('minimal');
@@ -654,17 +655,26 @@ export class ShelfDock {
         this._clickAction = this._settings.get_string('click-action');
 
         const nextShelfEffect = this._settings.get_string('shelf-icon-effect');
-        if (nextShelfEffect !== this._shelfIconEffect) {
+        const nextReflOpacity = this._settings.get_int('shelf-reflection-opacity');
+        if (nextShelfEffect !== this._shelfIconEffect || nextReflOpacity !== this._shelfReflectionOpacity) {
             this._shelfIconEffect = nextShelfEffect;
+            this._shelfReflectionOpacity = nextReflOpacity;
             const showRefl = this._shouldShowShelfReflection();
+            const reflAlpha = Math.round(Math.max(10, Math.min(80, this._shelfReflectionOpacity)) * 2.55);
             for (const item of this._appButtons.values()) {
-                if (item.reflection)
+                if (item.reflection) {
                     item.reflection.visible = showRefl;
+                    item.reflection.opacity = reflAlpha;
+                }
             }
-            if (this._trashReflection)
+            if (this._trashReflection) {
                 this._trashReflection.visible = showRefl;
-            if (this._appsReflection)
+                this._trashReflection.opacity = reflAlpha;
+            }
+            if (this._appsReflection) {
                 this._appsReflection.visible = showRefl;
+                this._appsReflection.opacity = reflAlpha;
+            }
         }
 
         const newAccent = this._settings.get_string('accent-style');
@@ -1270,7 +1280,7 @@ export class ShelfDock {
             const size = Math.min(m.slotSize, Math.max(18, Math.round(this._effectiveIconSize)));
             this._trashIcon.set_size(size, size);
             this._trashIcon.queue_repaint();
-            this._trashReflection?.set_size(size, size);
+            this._updateShelfReflectionGeometry(this._trashReflection, size);
             this._trashButton.set_style(btnStyle);
             this._trashSpacer?.set_style(laneStyle);
         }
@@ -1279,7 +1289,7 @@ export class ShelfDock {
             const tileSize = Math.min(m.slotSize, Math.max(20, Math.round(this._effectiveIconSize)));
             this._appsIcon.set_size(tileSize, tileSize);
             this._appsIcon.queue_repaint();
-            this._appsReflection?.set_size(tileSize, tileSize);
+            this._updateShelfReflectionGeometry(this._appsReflection, tileSize);
             this._appsButton.set_style(btnStyle);
             this._appsSpacer?.set_style(laneStyle);
         }
@@ -1626,6 +1636,37 @@ export class ShelfDock {
             (this._shelfIconEffect === 'both' || this._shelfIconEffect === 'reflection');
     }
 
+    _updateShelfReflectionGeometry(reflGroup, iconSize) {
+        if (!reflGroup || iconSize <= 0)
+            return;
+
+        const m = this._getLayoutMetrics();
+        const shadowH = 2;
+        const lipH = Math.max(8, Math.min(10, Math.round(m.thickness * 0.11)));
+        const gapFront = m.btnPad + m.dotLane + m.padCrossEnd - shadowH - lipH;
+        const maxRefl = Math.max(0, gapFront - 2);
+        const scaleY = maxRefl >= 4 ? Math.min(0.32, maxRefl / iconSize) : 0;
+
+        reflGroup.set_size(iconSize, iconSize);
+        reflGroup.scale_y = -scaleY;
+
+        // Non-overlapping horizontal slices in un-flipped source coordinates (bottom edge y = iconSize)
+        const cuts = [
+            iconSize,
+            Math.round(iconSize * 0.68),
+            Math.round(iconSize * 0.42),
+            Math.round(iconSize * 0.18),
+            0,
+        ];
+        const children = reflGroup.get_children();
+        for (let i = 0; i < children.length && i < 4; i++) {
+            const yTop = cuts[i + 1];
+            const yBot = cuts[i];
+            children[i].set_size(iconSize, iconSize);
+            children[i].set_clip(0, yTop, iconSize, Math.max(0, yBot - yTop));
+        }
+    }
+
     _createShelfReflection(iconActor, iconSize) {
         if (!this._isShelf3D || this._isVertical || this._isShelfMatte)
             return null;
@@ -1636,25 +1677,37 @@ export class ShelfDock {
         const shadowH = 2;
         const lipH = Math.max(8, Math.min(10, Math.round(m.thickness * 0.11)));
         const gapFront = m.btnPad + m.dotLane + m.padCrossEnd - shadowH - lipH;
-        const maxRefl = Math.max(0, gapFront - 2);
-        if (maxRefl < 4)
+        if (gapFront - 2 < 4)
             return null;
 
-        const scaleY = Math.min(0.32, maxRefl / iconSize);
-        const clone = new Clutter.Clone({
-            source: iconActor,
+        const reflAlpha = Math.round(Math.max(10, Math.min(80, this._shelfReflectionOpacity)) * 2.55);
+        const reflGroup = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
             reactive: false,
             visible: this._shouldShowShelfReflection(),
-            opacity: this._isLightStyle() ? 78 : 72,
+            opacity: reflAlpha,
             width: iconSize,
             height: iconSize,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.END,
         });
-        clone.set_pivot_point(0.5, 1.0);
-        clone.scale_y = -scaleY;
-        clone.translation_y = 1;
-        return clone;
+        reflGroup.set_pivot_point(0.5, 1.0);
+        reflGroup.translation_y = 1;
+
+        // Four stacked GPU-cloned strips fade smoothly toward the front crease
+        const weights = [255, 140, 64, 24];
+        for (const wAlpha of weights) {
+            const strip = new Clutter.Clone({
+                source: iconActor,
+                reactive: false,
+                opacity: wAlpha,
+                width: iconSize,
+                height: iconSize,
+            });
+            reflGroup.add_child(strip);
+        }
+        this._updateShelfReflectionGeometry(reflGroup, iconSize);
+        return reflGroup;
     }
 
     _createDotLaneBox() {
@@ -1670,8 +1723,8 @@ export class ShelfDock {
             y_expand: this._isVertical,
         });
         if (this._isShelf3D) {
-            // Center glowing orbs cleanly inside the 8-10px front lip face
-            const lipPad = m.compact ? 1 : 2;
+            // Center glowing orbs dead-center on the 8-10px front lip face
+            const lipPad = 1;
             if (this._position === 'left')
                 box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-left: ${lipPad}px;`);
             else if (this._position === 'right')

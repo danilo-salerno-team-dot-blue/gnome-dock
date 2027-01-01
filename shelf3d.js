@@ -536,7 +536,7 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
             const y1 = shelfTop + deckH * f1;
             const hw0 = (1.6 + f0 * 2.2) * scale;
             const hw1 = (1.6 + f1 * 2.2) * scale;
-            const rungAlpha = Math.min(0.86, (0.28 + f0 * 0.44) * rScale * alpha);
+            const rungAlpha = Math.min(0.90, (0.35 + f0 * 0.48) * rScale * alpha);
             cr.newPath();
             cr.moveTo(x0 - hw0, y0);
             cr.lineTo(x0 + hw0, y0);
