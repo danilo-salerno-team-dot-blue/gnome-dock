@@ -1,6 +1,5 @@
 /* ============================================================
  * Shelf Dock — 3D Shelf & Flat Dock Themes
- * Copyright (C) 2026-2027 Danilo Salerno
  * SPDX-License-Identifier: GPL-3.0-or-later
  * Geometry (padding, thickness, border-radius, dot lane) is driven from
  * dock.js _getLayoutMetrics() so JS bounds and CSS boxes never drift.

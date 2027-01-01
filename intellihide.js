@@ -1,6 +1,4 @@
-// Copyright (C) 2026-2027 Danilo Salerno
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';

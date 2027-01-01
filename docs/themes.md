@@ -41,7 +41,7 @@ Shelf Dock ships **24 themes across 12 paired Dark & Light families**. When **Fo
 | **3D Wooden Shelf (Light Oak)** | ![3D Wooden Shelf Light Oak](../assets/shelf-wood-light.png) |
 | **3D Matte Shelf (Dark)** | ![3D Matte Shelf Dark](../assets/shelf-matte-dark.png) |
 | **3D Matte Shelf (Light)** | ![3D Matte Shelf Light](../assets/shelf-matte-light.png) |
-| **Classic (Dark)** (`classic`) | ![Classic Dark](../assets/adwaita-dark.png) |
+| **Classic (Dark)** (`classic`) | ![Classic Dark](../assets/classic-dark.png) |
 | **Classic (Light)** (`classic-light`) | ![Classic Light](../assets/classic-light.png) |
 | **Frosted Glass (Dark)** (`frosted`) | ![Frosted Glass Dark](../assets/frosted-glass.png) |
 | **Frosted Glass (Light)** (`frosted-light`) | ![Frosted Glass Light](../assets/frosted-light.png) |
