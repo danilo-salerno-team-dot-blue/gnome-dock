@@ -494,6 +494,16 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
             'Surface or 3D shelf transparency',
             settings, 'background-opacity', 10, 100, 5, '%'
         ));
+        tuningGroup.add(createSwitchRow(
+            'Live background blur',
+            'GPU blur behind translucent themes (macOS, elementary, Frosted, Fluent)',
+            settings, 'background-blur'
+        ));
+        tuningGroup.add(createSliderRow(
+            'Blur intensity',
+            'Radius of the live background blur effect',
+            settings, 'blur-radius', 4, 40, 2, ' px'
+        ));
         tuningGroup.add(createLinkedRow(
             'Indicator accent',
             'Color for active focus highlights and running dots',

@@ -8,6 +8,8 @@ const REBUILD_DEBOUNCE_MS = 80;
 
 const LIVE_KEYS = [
     'background-opacity',
+    'background-blur',
+    'blur-radius',
     'accent-style',
     'hover-animation',
     'click-action',

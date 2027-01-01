@@ -4,6 +4,13 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.14.0] - 2027-01-01
+
+### Added
+- **Dedicated Cairo flat & glass surface renderer (`surface2d.js`)**: renders all non-3D dock surfaces (`macOS Liquid Glass`, `elementary OS`, `Frosted Glass`, `COSMIC`, `Fluent / Mica`, `Adwaita`) with **continuous Apple squircle corners**, multi-stop optical gradients, curved top-lip glass specular sheen, crisp outer hairline border, and multi-stop **Fresnel inner specular rim**.
+- **Live GPU background blur (`Shell.BlurEffect`, `BACKGROUND` mode)** behind translucent dock themes, with new GSettings keys & Preferences controls: **Live background blur** (`background-blur`, default `true`) and **Blur intensity** (`blur-radius`, `4–40`, default `20`).
+- **Continuous macOS fisheye wave magnification**: cursor-tracking cosine bell curve with **symmetric neighbor push (`spread`)** so magnified icons glide cleanly past neighbors without clipping or overlapping on Bottom, Left, and Right edges.
+
 ## [0.13.2] - 2027-01-01
 
 ### Added

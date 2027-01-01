@@ -81,6 +81,19 @@
       <description>Gently lift and magnify app icons on hover.</description>
     </key>
 
+    <key name="background-blur" type="b">
+      <default>true</default>
+      <summary>Enable live background blur</summary>
+      <description>Apply GPU background blur behind translucent dock themes.</description>
+    </key>
+
+    <key name="blur-radius" type="i">
+      <default>20</default>
+      <range min="4" max="40"/>
+      <summary>Background blur radius</summary>
+      <description>Radius in logical pixels for live GPU background blur (4–40).</description>
+    </key>
+
     <key name="icon-size" type="i">
       <range min="24" max="64"/>
       <default>48</default>

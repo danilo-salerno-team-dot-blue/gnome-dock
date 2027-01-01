@@ -13,6 +13,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {BadgeMonitor, normalizeDesktopId} from './badges.js';
 import {Intellihide} from './intellihide.js';
 import {drawShelf3D} from './shelf3d.js';
+import {drawSurface2D} from './surface2d.js';
 import {TrashMonitor} from './trash.js';
 
 const ANIMATION_TIME_MS = 180;
@@ -99,17 +100,25 @@ export class GnomeDock {
         this._preferredIconSize = settings.get_int('icon-size');
         this._effectiveIconSize = this._preferredIconSize;
         this._opacity = settings.get_int('background-opacity');
+        this._backgroundBlur = settings.get_boolean('background-blur');
+        this._blurRadius = settings.get_int('blur-radius');
         this._clickAction = settings.get_string('click-action');
         this._showTrash = settings.get_boolean('show-trash');
         this._showAppsButton = settings.get_boolean('show-apps-button');
         this._accentStyle = settings.get_string('accent-style');
 
         this._isVertical = this._position === 'left' || this._position === 'right';
+        this._isMinimal = this._dockStyle.startsWith('minimal');
         this._isShelf3D = this._dockStyle.startsWith('shelf-');
         this._isShelfDark = this._dockStyle.endsWith('-dark');
         this._isShelfWood = this._dockStyle.startsWith('shelf-wood');
         this._isShelfMatte = this._dockStyle.startsWith('shelf-adwaita');
         this._isShelfMetal = this._dockStyle.startsWith('shelf-metal');
+        this._blurLayer = null;
+        this._blurEffect = null;
+        this._surfaceCanvas = null;
+        this._surfaceRepaintId = 0;
+        this._waveActive = false;
 
         this._dockHidden = false;
         this._placed = false;
@@ -359,7 +368,20 @@ export class GnomeDock {
             y_expand: false,
         });
 
-        // Behind-the-icons Cairo canvas for true 3D perspective glass shelf mode
+        // Live GPU background blur layer (clipped to matching rounded corners)
+        if (!this._isMinimal && !this._isShelf3D) {
+            this._blurLayer = new St.Widget({
+                style_class: 'gd-blur-layer',
+                reactive: false,
+                clip_to_allocation: true,
+                x_expand: true,
+                y_expand: true,
+            });
+            this._actor.add_child(this._blurLayer);
+            this._syncBlurEffect();
+        }
+
+        // Behind-the-icons Cairo canvas for true 3D perspective shelves
         if (this._isShelf3D) {
             this._shelfCanvas = new St.DrawingArea({
                 style_class: 'gd-shelf-canvas',
@@ -368,6 +390,15 @@ export class GnomeDock {
             });
             this._shelfRepaintId = this._shelfCanvas.connect('repaint', area => this._drawShelf3D(area));
             this._actor.add_child(this._shelfCanvas);
+        } else if (!this._isMinimal) {
+            // Dedicated Cairo squircle & Fresnel Liquid Glass surface renderer
+            this._surfaceCanvas = new St.DrawingArea({
+                style_class: 'gd-surface-canvas',
+                x_expand: true,
+                y_expand: true,
+            });
+            this._surfaceRepaintId = this._surfaceCanvas.connect('repaint', area => this._drawSurface2D(area));
+            this._actor.add_child(this._surfaceCanvas);
         }
 
         this._contentBox = new St.BoxLayout({
@@ -444,8 +475,19 @@ export class GnomeDock {
         this._actorSignals.push(
             [this._actor, this._actor.connect('notify::hover', () => {
                 this._pointerInside = this._actor.hover;
+                if (!this._actor.hover && this._hoverAnimation)
+                    this._settleFisheyeWave();
                 if (!this._dockFixed)
                     this._updateVisibility();
+            })],
+            // Continuous cursor-tracking macOS fisheye magnification (propagates all events)
+            [this._actor, this._actor.connect('captured-event', (_a, event) => {
+                if (this._hoverAnimation && !this._isDragging && this._menuOpenCount === 0 &&
+                    event.type() === Clutter.EventType.MOTION) {
+                    const [stageX, stageY] = event.get_coords();
+                    this._applyFisheyeAt(stageX, stageY);
+                }
+                return Clutter.EVENT_PROPAGATE;
             })],
             // Never mutate allocation synchronously inside notify::allocation;
             // defer geometry/repaint to idle to avoid stage-view warnings.
@@ -460,6 +502,8 @@ export class GnomeDock {
             return;
 
         this._opacity = this._settings.get_int('background-opacity');
+        this._backgroundBlur = this._settings.get_boolean('background-blur');
+        this._blurRadius = this._settings.get_int('blur-radius');
         const nextHover = this._settings.get_boolean('hover-animation');
         if (this._hoverAnimation && !nextHover)
             this._resetHoverTransforms();
@@ -476,15 +520,77 @@ export class GnomeDock {
             this._actor.add_style_class_name(newClass);
         }
 
+        this._syncBlurEffect();
         this._applySurfaceStyle();
         this._shelfCanvas?.queue_repaint();
+        this._surfaceCanvas?.queue_repaint();
+    }
+
+    _syncBlurEffect() {
+        if (!this._blurLayer)
+            return;
+        const m = this._getLayoutMetrics();
+        const radiusRule = this._extendPanel ? '' : `border-radius: ${m.borderRadius}px;`;
+        this._blurLayer.set_style(radiusRule);
+
+        if (this._backgroundBlur && !this._isMinimal && !this._isShelf3D) {
+            const pxRadius = Math.max(4, Math.min(80, Math.round(this._blurRadius * this._getScaleFactor())));
+            if (!this._blurEffect) {
+                this._blurEffect = new Shell.BlurEffect({
+                    mode: Shell.BlurMode.BACKGROUND,
+                    radius: pxRadius,
+                    brightness: 1.0,
+                });
+                this._blurLayer.add_effect(this._blurEffect);
+            } else {
+                this._blurEffect.radius = pxRadius;
+            }
+            this._blurLayer.show();
+        } else {
+            if (this._blurEffect) {
+                this._blurLayer.remove_effect(this._blurEffect);
+                this._blurEffect = null;
+            }
+            this._blurLayer.hide();
+        }
+    }
+
+    _getAccentRgb() {
+        if (this._accentStyle === 'blue')
+            return [0.21, 0.52, 0.89];
+        if (this._accentStyle === 'orange')
+            return [0.93, 0.36, 0.0];
+        if (this._accentStyle === 'neutral')
+            return [0.94, 0.94, 0.96];
+        // System accent fallback (Fedora/GNOME Adwaita blue)
+        return [0.21, 0.52, 0.89];
+    }
+
+    _drawSurface2D(area) {
+        const cr = area.get_context();
+        if (this._destroyed || !this._actor || !this._actor.get_stage()) {
+            cr.$dispose();
+            return;
+        }
+        const [w, h] = area.get_surface_size();
+        if (w <= 2 || h <= 2) {
+            cr.$dispose();
+            return;
+        }
+        const m = this._getLayoutMetrics();
+        drawSurface2D(cr, w, h, Math.max(0.15, Math.min(1, this._opacity / 100)), this._getScaleFactor(), {
+            style: this._dockStyle,
+            borderRadius: m.borderRadius,
+            extendPanel: this._extendPanel,
+            accentRgb: this._getAccentRgb(),
+        });
+        cr.$dispose();
     }
 
     _applySurfaceStyle() {
         if (!this._actor || !this._contentBox)
             return;
 
-        const alpha = Math.max(0.1, Math.min(1, this._opacity / 100));
         const m = this._getLayoutMetrics();
         const sizeRule = this._isVertical
             ? `width: ${m.thickness}px;`
@@ -505,136 +611,11 @@ export class GnomeDock {
             );
         }
 
-        if (this._isShelf3D || this._dockStyle.startsWith('minimal')) {
-            this._actor.set_style(`background-color: transparent; ${sizeRule}`);
-            return;
-        }
-
-        if (this._dockStyle === 'cosmic-dark') {
-            const bgAlpha = alpha.toFixed(2);
-            this._actor.set_style(
-                `background-color: rgba(34, 34, 40, ${bgAlpha}); ${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        if (this._dockStyle === 'cosmic-light') {
-            const bgAlpha = alpha.toFixed(2);
-            this._actor.set_style(
-                `background-color: rgba(236, 236, 240, ${bgAlpha}); ${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        if (this._dockStyle === 'fluent-dark') {
-            const topAlpha = (alpha * 0.78).toFixed(2);
-            const botAlpha = (alpha * 0.86).toFixed(2);
-            this._actor.set_style(
-                `background-gradient-direction: vertical; ` +
-                `background-gradient-start: rgba(38, 40, 48, ${topAlpha}); ` +
-                `background-gradient-end: rgba(26, 28, 34, ${botAlpha}); ` +
-                `${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        if (this._dockStyle === 'fluent-light') {
-            const topAlpha = (alpha * 0.82).toFixed(2);
-            const botAlpha = (alpha * 0.90).toFixed(2);
-            this._actor.set_style(
-                `background-gradient-direction: vertical; ` +
-                `background-gradient-start: rgba(246, 247, 250, ${topAlpha}); ` +
-                `background-gradient-end: rgba(232, 234, 240, ${botAlpha}); ` +
-                `${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        if (this._dockStyle === 'macos-dark') {
-            const topAlpha = (alpha * 0.72).toFixed(2);
-            const botAlpha = (alpha * 0.80).toFixed(2);
-            this._actor.set_style(
-                `background-gradient-direction: vertical; ` +
-                `background-gradient-start: rgba(30, 30, 36, ${topAlpha}); ` +
-                `background-gradient-end: rgba(18, 18, 22, ${botAlpha}); ` +
-                `${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        if (this._dockStyle === 'macos-light') {
-            const topAlpha = (alpha * 0.46).toFixed(2);
-            const botAlpha = (alpha * 0.56).toFixed(2);
-            this._actor.set_style(
-                `background-gradient-direction: vertical; ` +
-                `background-gradient-start: rgba(242, 245, 250, ${topAlpha}); ` +
-                `background-gradient-end: rgba(218, 224, 235, ${botAlpha}); ` +
-                `${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        if (this._dockStyle === 'elementary-dark') {
-            const topAlpha = (alpha * 0.72).toFixed(2);
-            const botAlpha = (alpha * 0.84).toFixed(2);
-            this._actor.set_style(
-                `background-gradient-direction: vertical; ` +
-                `background-gradient-start: rgba(46, 48, 55, ${topAlpha}); ` +
-                `background-gradient-end: rgba(28, 30, 35, ${botAlpha}); ` +
-                `${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        if (this._dockStyle === 'elementary-light') {
-            const topAlpha = (alpha * 0.72).toFixed(2);
-            const botAlpha = (alpha * 0.82).toFixed(2);
-            this._actor.set_style(
-                `background-gradient-direction: vertical; ` +
-                `background-gradient-start: rgba(246, 247, 249, ${topAlpha}); ` +
-                `background-gradient-end: rgba(226, 229, 235, ${botAlpha}); ` +
-                `${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        if (this._dockStyle === 'frosted') {
-            const topAlpha = (alpha * 0.62).toFixed(2);
-            const botAlpha = (alpha * 0.76).toFixed(2);
-            this._actor.set_style(
-                `background-gradient-direction: vertical; ` +
-                `background-gradient-start: rgba(58, 58, 64, ${topAlpha}); ` +
-                `background-gradient-end: rgba(36, 36, 42, ${botAlpha}); ` +
-                `${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        if (this._dockStyle === 'frosted-light') {
-            const topAlpha = (alpha * 0.72).toFixed(2);
-            const botAlpha = (alpha * 0.84).toFixed(2);
-            this._actor.set_style(
-                `background-gradient-direction: vertical; ` +
-                `background-gradient-start: rgba(252, 252, 254, ${topAlpha}); ` +
-                `background-gradient-end: rgba(228, 232, 238, ${botAlpha}); ` +
-                `${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        if (this._dockStyle === 'adwaita-light') {
-            const bgAlpha = alpha.toFixed(2);
-            this._actor.set_style(
-                `background-color: rgba(246, 245, 244, ${bgAlpha}); ${radiusRule} ${sizeRule}`
-            );
-            return;
-        }
-
-        // Adwaita Dark ('classic') — matches GNOME 51 #dash neutral charcoal (#38383b)
-        const bgAlpha = alpha.toFixed(2);
-        this._actor.set_style(
-            `background-color: rgba(56, 56, 59, ${bgAlpha}); ${radiusRule} ${sizeRule}`
-        );
+        // All surfaces are rendered crisply in Cairo (shelf3d.js / surface2d.js);
+        // keep actor fill/border transparent so CSS never double-draws over squircles.
+        this._actor.set_style(`background-color: transparent; border: none; ${radiusRule} ${sizeRule}`);
+        this._syncBlurEffect();
+        this._surfaceCanvas?.queue_repaint();
     }
 
     _drawShelf3D(area) {
@@ -801,6 +782,7 @@ export class GnomeDock {
 
         this._positionEdgeTrigger();
         this._shelfCanvas?.queue_repaint();
+        this._surfaceCanvas?.queue_repaint();
 
         if (!this._placed) {
             this._placed = true;
@@ -1204,19 +1186,20 @@ export class GnomeDock {
         return buttons;
     }
 
-    _easeButton(btn, scale, tx, ty) {
+    _easeButton(btn, scale, tx, ty, duration = HOVER_ANIMATION_MS) {
         btn.remove_all_transitions();
         btn.ease({
             scale_x: scale,
             scale_y: scale,
             translation_x: tx,
             translation_y: ty,
-            duration: HOVER_ANIMATION_MS,
+            duration,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
     }
 
     _resetHoverTransforms() {
+        this._waveActive = false;
         for (const btn of this._getOrderedHoverButtons()) {
             btn.remove_all_transitions();
             btn.set_scale(1.0, 1.0);
@@ -1224,43 +1207,108 @@ export class GnomeDock {
         }
     }
 
+    _settleFisheyeWave() {
+        if (this._destroyed)
+            return;
+        this._waveActive = false;
+        for (const btn of this._getOrderedHoverButtons())
+            this._easeButton(btn, 1.0, 0, 0, 150);
+    }
+
+    _applyFisheyeAt(stageX, stageY) {
+        if (!this._hoverAnimation || this._destroyed)
+            return;
+
+        const buttons = this._getOrderedHoverButtons();
+        if (buttons.length === 0)
+            return;
+
+        const profile = HOVER_PROFILES[this._dockStyle] ?? HOVER_PROFILES.classic;
+        const maxDelta = profile.scale - 1.0;
+        const slot = this._getLayoutMetrics().slotSize;
+        const waveRadius = Math.max(88, slot * 2.65);
+        const cursor = this._isVertical ? stageY : stageX;
+
+        const centers = [];
+        const factors = [];
+        const growths = [];
+
+        for (let i = 0; i < buttons.length; i++) {
+            const btn = buttons[i];
+            const [bx, by] = btn.get_transformed_position();
+            const [bw, bh] = btn.get_transformed_size();
+            const center = this._isVertical ? by + bh / 2 : bx + bw / 2;
+            const dist = Math.abs(cursor - center);
+            // Smooth continuous macOS cosine bell curve
+            const t = Math.min(1, dist / waveRadius);
+            const factor = t >= 1 ? 0 : Math.pow(Math.cos(t * Math.PI * 0.5), 1.65);
+            centers.push(center);
+            factors.push(factor);
+            growths.push(slot * maxDelta * factor * 0.55);
+        }
+
+        this._waveActive = true;
+        for (let i = 0; i < buttons.length; i++) {
+            const btn = buttons[i];
+            const factor = factors[i];
+            const scale = 1.0 + maxDelta * factor;
+            const lift = profile.lift * factor;
+
+            // Symmetric outward neighbor spread so magnified icons never collide
+            let spread = 0;
+            const signedDist = centers[i] - cursor;
+            if (Math.abs(signedDist) > 1) {
+                const dir = signedDist > 0 ? 1 : -1;
+                for (let j = 0; j < buttons.length; j++) {
+                    if (j === i)
+                        continue;
+                    if ((dir > 0 && centers[j] < centers[i] && centers[j] >= cursor) ||
+                        (dir < 0 && centers[j] > centers[i] && centers[j] <= cursor)) {
+                        spread += growths[j];
+                    }
+                }
+                spread += growths[i] * 0.35;
+                spread *= dir;
+            }
+
+            let tx = 0;
+            let ty = 0;
+            if (this._position === 'bottom') {
+                tx = spread;
+                ty = -lift;
+            } else if (this._position === 'left') {
+                tx = lift;
+                ty = spread;
+            } else {
+                tx = -lift;
+                ty = spread;
+            }
+
+            this._easeButton(btn, scale, tx, ty, 55);
+        }
+    }
+
     _animateHover(actor, hovered) {
         if (!this._hoverAnimation || !actor || this._destroyed)
             return;
 
-        const buttons = this._getOrderedHoverButtons();
-        const profile = HOVER_PROFILES[this._dockStyle] ?? HOVER_PROFILES.classic;
-        const maxDelta = profile.scale - 1.0;
-        const falloff = [1.0, 0.50, 0.18];
-
-        let centerIdx = -1;
         if (hovered) {
-            centerIdx = buttons.indexOf(actor);
-        } else {
-            // Keep wave active if pointer already moved onto another dock button
-            centerIdx = buttons.findIndex(b => b !== actor && b.hover);
+            const [bx, by] = actor.get_transformed_position();
+            const [bw, bh] = actor.get_transformed_size();
+            this._applyFisheyeAt(bx + bw / 2, by + bh / 2);
+            return;
         }
 
-        for (let i = 0; i < buttons.length; i++) {
-            const btn = buttons[i];
-            const dist = centerIdx >= 0 ? Math.abs(i - centerIdx) : -1;
-            const factor = dist >= 0 && dist < falloff.length ? falloff[dist] : 0;
-
-            const scale = 1.0 + maxDelta * factor;
-            const lift = profile.lift * factor;
-            let tx = 0;
-            let ty = 0;
-            if (lift > 0) {
-                if (this._position === 'bottom')
-                    ty = -lift;
-                else if (this._position === 'left')
-                    tx = lift;
-                else
-                    tx = -lift;
-            }
-
-            this._easeButton(btn, scale, tx, ty);
+        const other = this._getOrderedHoverButtons().find(b => b !== actor && b.hover);
+        if (other) {
+            const [bx, by] = other.get_transformed_position();
+            const [bw, bh] = other.get_transformed_size();
+            this._applyFisheyeAt(bx + bw / 2, by + bh / 2);
+            return;
         }
+
+        if (!this._pointerInside)
+            this._settleFisheyeWave();
     }
 
     _createItemContainer() {
@@ -1714,6 +1762,7 @@ export class GnomeDock {
 
         // Refresh 3D glass deck LED reflection flares whenever running/focus states change
         this._shelfCanvas?.queue_repaint();
+        this._surfaceCanvas?.queue_repaint();
     }
 
     _addTrashButton() {
@@ -2019,6 +2068,19 @@ export class GnomeDock {
             this._shelfCanvas.disconnect(this._shelfRepaintId);
             this._shelfRepaintId = 0;
         }
+        this._shelfCanvas = null;
+
+        if (this._surfaceCanvas && this._surfaceRepaintId) {
+            this._surfaceCanvas.disconnect(this._surfaceRepaintId);
+            this._surfaceRepaintId = 0;
+        }
+        this._surfaceCanvas = null;
+
+        if (this._blurLayer && this._blurEffect) {
+            this._blurLayer.remove_effect(this._blurEffect);
+            this._blurEffect = null;
+        }
+        this._blurLayer = null;
 
         if (this._actor) {
             this._disconnectPairs(this._actorSignals);
