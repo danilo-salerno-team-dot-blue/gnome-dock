@@ -65,7 +65,18 @@ jobs:
           fi
 
           COOKIES=$(mktemp)
-          trap 'rm -f "$COOKIES"' EXIT
+          TOKEN=""
+          cleanup() {
+            if [ -n "$TOKEN" ]; then
+              curl -sS -X POST \
+                -H "Authorization: Token $TOKEN" \
+                -H "Content-Type: application/json" \
+                -d '{"revoke_token":true}' \
+                "https://extensions.gnome.org/api/v1/accounts/logout/" >/dev/null || true
+            fi
+            rm -f "$COOKIES"
+          }
+          trap cleanup EXIT
 
           LOGIN_RESP=$(curl -sS -c "$COOKIES" -w "\n%{http_code}" -X POST \
             -H "Accept: application/json" \
@@ -95,9 +106,29 @@ jobs:
             echo "No token in login response; using session cookie auth."
           else
             TOKEN_ERR=$(echo "$LOGIN_BODY" | jq -r '.token.error // empty' 2>/dev/null || true)
-            SHAPE=$(echo "$LOGIN_BODY" | jq -c 'if type == "object" then with_entries(.value |= (if type == "object" then keys else type end)) else type end' 2>/dev/null || echo "non-json")
-            echo "::error::extensions.gnome.org login succeeded (HTTP $LOGIN_CODE) without token or session cookie. Response shape: $SHAPE${TOKEN_ERR:+ | token.error: $TOKEN_ERR}"
-            exit 1
+            echo "::warning::API token login did not return a token (${TOKEN_ERR:-unknown}); falling back to session cookie login."
+            LOGIN_PAGE=$(curl -sS -c "$COOKIES" "https://extensions.gnome.org/accounts/login/")
+            FORM_CSRF=$(printf '%s' "$LOGIN_PAGE" | grep -oE 'name="csrfmiddlewaretoken" value="[^"]+"' | head -n1 | cut -d'"' -f4)
+            if [ -z "$FORM_CSRF" ]; then
+              echo "::error::Could not extract CSRF token from extensions.gnome.org login page."
+              exit 1
+            fi
+            WEB_LOGIN_CODE=$(curl -sS -o /dev/null -w "%{http_code}" -b "$COOKIES" -c "$COOKIES" -X POST \
+              -H "Origin: https://extensions.gnome.org" \
+              -H "Referer: https://extensions.gnome.org/accounts/login/" \
+              --data-urlencode "csrfmiddlewaretoken=$FORM_CSRF" \
+              --data-urlencode "username=$EGO_USERNAME" \
+              --data-urlencode "password=$EGO_PASSWORD" \
+              "https://extensions.gnome.org/accounts/login/")
+            if ! grep -q 'sessionid' "$COOKIES"; then
+              echo "::error::extensions.gnome.org web session login failed (HTTP $WEB_LOGIN_CODE): no sessionid cookie returned."
+              exit 1
+            fi
+            CSRF=$(awk '$6 == "csrftoken" {print $7}' "$COOKIES" | tail -n1)
+            AUTH_ARGS=(-b "$COOKIES" -H "Origin: https://extensions.gnome.org" -H "Referer: https://extensions.gnome.org/upload/")
+            if [ -n "$CSRF" ]; then
+              AUTH_ARGS+=(-H "X-CSRFToken: $CSRF")
+            fi
           fi
 
           UPLOAD_RESP=$(curl -sS -w "\n%{http_code}" -X POST \
