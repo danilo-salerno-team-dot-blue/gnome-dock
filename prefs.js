@@ -124,6 +124,18 @@ const THEME_GROUPS = [
                 is3D: false,
             },
             {
+                id: 'yaru',
+                title: 'Ubuntu Yaru',
+                subtitle: 'Aubergine-charcoal & warm stone with Canonical #E95420 orange dots',
+                dark: 'yaru-dark',
+                light: 'yaru-light',
+                swatches: {
+                    dark: [[0.17, 0.03, 0.12], [0.91, 0.33, 0.13]],
+                    light: [[0.97, 0.96, 0.95], [0.91, 0.33, 0.13]],
+                },
+                is3D: false,
+            },
+            {
                 id: 'elementary',
                 title: 'elementary OS',
                 subtitle: 'Pantheon-inspired 9 px frosted tray with Granite highlight bevel',

@@ -29,6 +29,8 @@
     <value value="19" nick="elementary-light"/>
     <value value="20" nick="macos-dark"/>
     <value value="21" nick="macos-light"/>
+    <value value="22" nick="yaru-dark"/>
+    <value value="23" nick="yaru-light"/>
   </enum>
 
   <enum id="org.gnome.shell.extensions.gnome-dock.click-action">

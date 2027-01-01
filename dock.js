@@ -1,7 +1,21 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
+
+// Official GNOME 47–51 org.gnome.desktop.interface accent-color RGB palette
+const GNOME_ACCENT_RGB = {
+    blue: [0.21, 0.52, 0.89],
+    teal: [0.13, 0.56, 0.64],
+    green: [0.23, 0.58, 0.51],
+    yellow: [0.78, 0.53, 0.02],
+    orange: [0.93, 0.36, 0.00],
+    red: [0.90, 0.24, 0.28],
+    pink: [0.84, 0.38, 0.60],
+    purple: [0.57, 0.25, 0.67],
+    slate: [0.44, 0.48, 0.56],
+};
 
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
@@ -55,6 +69,8 @@ const STYLE_CLASSES = {
     'elementary-light': 'gd-style-elementary gd-style-elementary-light',
     'macos-dark': 'gd-style-macos gd-style-macos-dark',
     'macos-light': 'gd-style-macos gd-style-macos-light',
+    'yaru-dark': 'gd-style-yaru gd-style-yaru-dark',
+    'yaru-light': 'gd-style-yaru gd-style-yaru-light',
 };
 
 const HOVER_PROFILES = {
@@ -80,6 +96,8 @@ const HOVER_PROFILES = {
     'elementary-light': {scale: 1.18, lift: 6},
     'macos-dark': {scale: 1.44, lift: 14},
     'macos-light': {scale: 1.44, lift: 14},
+    'yaru-dark': {scale: 1.16, lift: 5},
+    'yaru-light': {scale: 1.16, lift: 5},
 };
 
 /**
@@ -136,6 +154,21 @@ export class GnomeDock {
         this._dropIndicator = null;
         this._dropInsertIdx = -1;
         this._draggedItem = null;
+        this._interfaceSettings = null;
+        this._interfaceAccentId = 0;
+        try {
+            this._interfaceSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+            if (this._interfaceSettings.settings_schema?.has_key('accent-color')) {
+                this._interfaceAccentId = this._interfaceSettings.connect('changed::accent-color', () => {
+                    if (this._destroyed || this._accentStyle !== 'system')
+                        return;
+                    this._surfaceCanvas?.queue_repaint();
+                    this._appsIcon?.queue_repaint();
+                });
+            }
+        } catch {
+            this._interfaceSettings = null;
+        }
 
         this._dockHidden = false;
         this._placed = false;
@@ -281,6 +314,13 @@ export class GnomeDock {
             const rawThickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
             borderRadius = this._extendPanel ? 0 : Math.max(14, Math.min(26, Math.round(rawThickness * 0.30)));
             padMain = this._extendPanel ? 10 : Math.max(compact ? 8 : 10, Math.round(borderRadius * 0.50));
+        } else if (this._dockStyle.startsWith('yaru')) {
+            borderStart = 1;
+            borderEnd = this._extendPanel ? 0 : 1;
+            padCrossStart = compact ? 5 : 6;
+            padCrossEnd = compact ? 3 : 4;
+            borderRadius = this._extendPanel ? 0 : 10;
+            padMain = this._extendPanel ? 10 : (compact ? 6 : 8);
         } else if (this._dockStyle.startsWith('elementary')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
@@ -619,14 +659,25 @@ export class GnomeDock {
     }
 
     _getAccentRgb() {
+        if (this._dockStyle.startsWith('yaru'))
+            return [0.91, 0.33, 0.13]; // Canonical Ubuntu Orange #E95420
         if (this._accentStyle === 'blue')
-            return [0.21, 0.52, 0.89];
+            return GNOME_ACCENT_RGB.blue;
         if (this._accentStyle === 'orange')
-            return [0.93, 0.36, 0.0];
+            return GNOME_ACCENT_RGB.orange;
         if (this._accentStyle === 'neutral')
             return [0.94, 0.94, 0.96];
-        // System accent fallback (Fedora/GNOME Adwaita blue)
-        return [0.21, 0.52, 0.89];
+        // Live GNOME 47–51 system accent color (blue/teal/green/yellow/orange/red/pink/purple/slate)
+        try {
+            if (this._interfaceSettings?.settings_schema?.has_key('accent-color')) {
+                const name = this._interfaceSettings.get_string('accent-color');
+                if (GNOME_ACCENT_RGB[name])
+                    return GNOME_ACCENT_RGB[name];
+            }
+        } catch {
+            // Fall back cleanly to Adwaita blue
+        }
+        return GNOME_ACCENT_RGB.blue;
     }
 
     _drawSurface2D(area) {
@@ -2407,6 +2458,12 @@ export class GnomeDock {
             this._dropIndicator = null;
         }
         this._draggedItem = null;
+
+        if (this._interfaceSettings && this._interfaceAccentId) {
+            this._interfaceSettings.disconnect(this._interfaceAccentId);
+            this._interfaceAccentId = 0;
+        }
+        this._interfaceSettings = null;
 
         if (this._edgeTrigger) {
             Main.layoutManager.removeChrome(this._edgeTrigger);

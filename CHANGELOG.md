@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.16.2] - 2027-01-01
+
+### Added
+- **Ubuntu Yaru theme family (`yaru-dark`, `yaru-light`, enum IDs `22–23`)**: warm aubergine-charcoal (`#2C001E → #1E1C20`) and warm stone-cream (`#F7F4F2 → #E8E2DE`) with tight `10 px` corners and built-in Canonical Ubuntu Orange (`#E95420`) running dots and focused tile highlights (**24 Dark & Light themes / 12 families total**).
+- **Live GNOME / Fedora system accent sync (`dock.js`)**: reads `org.gnome.desktop.interface` `accent-color` (all 9 official GNOME 47–51 accents: blue, teal, green, yellow, orange, red, pink, purple, slate) and updates `surface2d.js` (`cosmic-*`) and `icons.js` (`Show Applications` active tile & glow) live when changed in GNOME Settings → Appearance.
+
 ## [0.16.1] - 2027-01-01
 
 ### Improved

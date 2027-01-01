@@ -53,6 +53,8 @@ const ALL_STYLES = [
     'elementary-light',
     'macos-dark',
     'macos-light',
+    'yaru-dark',
+    'yaru-light',
     'shelf-3d',
     'shelf-3d-dark',
     'shelf-wood',
