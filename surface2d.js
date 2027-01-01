@@ -1,3 +1,7 @@
+// Copyright (C) 2026-2027 Danilo Salerno
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+
 import Cairo from 'cairo';
 
 let cachedNoisePattern = null;
@@ -191,7 +195,7 @@ function getPalette(style, alpha, accentRgb) {
             fresnelMid: [1.0, 1.0, 1.0, 0.28],
             fresnelBot: [1.0, 1.0, 1.0, 0.32],
         };
-    default: // classic (Adwaita Dark)
+    default: // classic (Classic Dark)
         return {
             top: [0.22, 0.22, 0.23, alpha * 0.94],
             bot: [0.19, 0.19, 0.20, alpha * 0.96],

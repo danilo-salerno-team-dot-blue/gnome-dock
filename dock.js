@@ -1,3 +1,7 @@
+// Copyright (C) 2026-2027 Danilo Salerno
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -101,7 +105,7 @@ const HOVER_PROFILES = {
 };
 
 /**
- * A single GNOME Dock instance bound to one monitor.
+ * A single Shelf Dock instance bound to one monitor.
  * Replaces GNOME's built-in Overview dash seamlessly across desktop and Overview.
  */
 export class ShelfDock {
@@ -375,7 +379,7 @@ export class ShelfDock {
             borderRadius = this._extendPanel ? 0 : Math.max(10, Math.min(22, Math.round(rawThickness * 0.28)));
             padMain = this._extendPanel ? 10 : Math.max(compact ? 8 : 10, Math.round(borderRadius * 0.55));
         } else {
-            // Adwaita Dark / Light — clean balanced modern GNOME 51 pill dock
+            // Classic Dark / Light — clean balanced modern GNOME 51 pill dock
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
@@ -712,7 +716,7 @@ export class ShelfDock {
                     return GNOME_ACCENT_RGB[name];
             }
         } catch {
-            // Fall back cleanly to Adwaita blue
+            // Fall back cleanly to system blue
         }
         return GNOME_ACCENT_RGB.blue;
     }

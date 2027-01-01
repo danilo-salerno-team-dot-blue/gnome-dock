@@ -50,7 +50,7 @@ See [docs/themes.md](docs/themes.md) for the full 24-theme catalog, individual p
 
 ## Disclaimer
 
-**Shelf Dock** is an independent community project and is **not affiliated with, endorsed by, or sponsored by the GNOME Foundation** or any operating system vendor. All source code, Cairo surfaces, icons, and theme artwork in this repository are original.
+**Shelf Dock** is an independent community project and is **not affiliated with, endorsed by, or sponsored by the GNOME Foundation** or any operating system vendor. All extension source code, Cairo surfaces, icons, and theme artwork in this repository are original; `assets/architecture.svg` embeds **JetBrains Mono** under the SIL Open Font License 1.1 (full copyright notice and license text are included in that file).
 
 ## License
 

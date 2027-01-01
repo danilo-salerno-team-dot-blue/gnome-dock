@@ -1,6 +1,6 @@
 # Themes & Previews
 
-GNOME Dock ships **24 themes across 12 paired Dark & Light families**. When **Follow system Light / Dark** (`follow-color-scheme`) is enabled (default), toggling **GNOME Quick Settings → Dark Style** flips the active family automatically.
+Shelf Dock ships **24 themes across 12 paired Dark & Light families**. When **Follow system Light / Dark** (`follow-color-scheme`) is enabled (default), toggling **GNOME Quick Settings → Dark Style** flips the active family automatically.
 
 ## Theme Catalog
 
@@ -23,7 +23,7 @@ GNOME Dock ships **24 themes across 12 paired Dark & Light families**. When **Fo
 
 ### EGO Primary Hero (`assets/ego-hero-dark.png`)
 
-![GNOME Dock — 3D Glass Shelf Dark](../assets/ego-hero-dark.png)
+![Shelf Dock — 3D Glass Shelf Dark](../assets/ego-hero-dark.png)
 
 ### Modern Cairo Surfaces & Vector Icons (`surface2d.js`, `icons.js`)
 
@@ -31,7 +31,7 @@ GNOME Dock ships **24 themes across 12 paired Dark & Light families**. When **Fo
 
 ### Multi-Theme Showcase
 
-![GNOME Dock theme showcase](../assets/showcase.png)
+![Shelf Dock theme showcase](../assets/showcase.png)
 
 | Theme | Preview |
 | --- | --- |

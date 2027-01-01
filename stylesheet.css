@@ -1,5 +1,7 @@
 /* ============================================================
  * Shelf Dock — 3D Shelf & Flat Dock Themes
+ * Copyright (C) 2026-2027 Danilo Salerno
+ * SPDX-License-Identifier: GPL-3.0-or-later
  * Geometry (padding, thickness, border-radius, dot lane) is driven from
  * dock.js _getLayoutMetrics() so JS bounds and CSS boxes never drift.
  * ============================================================ */
@@ -15,7 +17,7 @@
     spacing: 0;
 }
 
-/* ---------- ADWAITA DARK STYLE ('classic', GNOME 51 #dash look) ---------- */
+/* ---------- CLASSIC DARK STYLE ('classic', GNOME 51 #dash look) ---------- */
 
 .gd-dock.gd-style-classic.gd-floating {
     border-width: 1px;
@@ -428,7 +430,7 @@
     box-shadow: 0 0 4px rgba(245, 196, 128, 0.70);
 }
 
-/* Light 2D pill & frosted themes (Adwaita Light / Frosted Glass Light) */
+/* Light 2D pill & frosted themes (Classic Light / Frosted Glass Light) */
 .gd-style-classic-light {
     border: 1px solid rgba(0, 0, 0, 0.14);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -476,7 +478,7 @@
     border-color: rgba(0, 0, 0, 0.24);
 }
 
-/* ---------- 3D MATTE ADWAITA (DARK & LIGHT) ---------- */
+/* ---------- 3D MATTE SHELF (DARK & LIGHT) ---------- */
 
 .gd-style-shelf-matte-light .gd-dot {
     width: 4px;
@@ -493,7 +495,7 @@
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.20);
 }
 
-/* ---------- 3D BRUSHED METAL (SPACE BLACK & SILVER ALUMINUM) ---------- */
+/* ---------- 3D BRUSHED METAL (DARK SLATE & SILVER ALUMINUM) ---------- */
 
 .gd-style-shelf-metal-light .gd-dot {
     width: 4px;

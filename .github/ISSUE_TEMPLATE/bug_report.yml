@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a layout, theme, or runtime bug in GNOME Dock
+description: Report a layout, theme, or runtime bug in Shelf Dock
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -26,14 +26,15 @@ body:
       options:
         - 3D Glass Shelf (Dark / Light)
         - 3D Wooden Shelf (Dark Walnut / Light Oak)
-        - 3D Brushed Metal (Space Black / Silver Aluminum)
-        - 3D Matte Adwaita (Dark / Light)
-        - Adwaita (Dark / Light)
+        - 3D Brushed Metal (Dark Slate / Silver Aluminum)
+        - 3D Matte Shelf (Dark / Light)
+        - Classic (Dark / Light)
         - Frosted Glass (Dark / Light)
-        - macOS Liquid Glass (Dark / Light)
-        - elementary OS (Dark / Light)
-        - COSMIC (Dark / Light)
-        - Fluent / Mica (Dark / Light)
+        - Liquid Glass (Dark / Light)
+        - Neutral Dock (Dark / Light)
+        - Slate Tray (Dark / Light)
+        - Sharp Corners (Dark / Light)
+        - Acrylic Bar (Dark / Light)
         - Floating Minimal (Dark / Light)
     validations:
       required: true

@@ -38,7 +38,7 @@
     </radialGradient>
   </defs>
 
-  <!-- Adwaita squircle backdrop -->
+  <!-- Rounded squircle backdrop -->
   <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#bgGrad)"/>
   <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#topGlow)"/>
   <rect x="13" y="13" width="230" height="230" rx="53" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
@@ -46,7 +46,7 @@
   <!-- Soft shadow beneath 3D shelf (no SVG filter for 100% renderer compatibility) -->
   <ellipse cx="128" cy="206" rx="100" ry="9" fill="#050912" fill-opacity="0.55"/>
 
-  <!-- 3D Leopard glass perspective shelf -->
+  <!-- 3D angled glass perspective shelf -->
   <polygon points="46,148 210,148 230,186 26,186" fill="url(#shelfDeck)"/>
   <polygon points="46,148 210,148 230,186 26,186" fill="none" stroke="#ffffff" stroke-opacity="0.52" stroke-width="1.5"/>
   <path d="M26,186 L230,186 L230,196 Q230,203 223,203 L33,203 Q26,203 26,196 Z" fill="url(#shelfLip)"/>

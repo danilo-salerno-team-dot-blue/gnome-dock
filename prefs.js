@@ -1,3 +1,7 @@
+// Copyright (C) 2026-2027 Danilo Salerno
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
@@ -753,7 +757,7 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
         });
         resetButton.connect('clicked', () => {
             const dialog = new Adw.AlertDialog({
-                heading: 'Reset GNOME Dock settings?',
+                heading: 'Reset Shelf Dock settings?',
                 body: 'All layout, theme, and behavior options will return to their defaults.',
             });
             dialog.add_response('cancel', 'Cancel');

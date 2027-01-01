@@ -1,3 +1,7 @@
+// Copyright (C) 2026-2027 Danilo Salerno
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+
 import Gio from 'gi://Gio';
 
 const UNITY_BUS_NAME = 'com.canonical.Unity';

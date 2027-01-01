@@ -1,3 +1,7 @@
+// Copyright (C) 2026-2027 Danilo Salerno
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+
 import Cairo from 'cairo';
 
 function drawRoundedBottomRect(cr, x, y, w, h, r) {

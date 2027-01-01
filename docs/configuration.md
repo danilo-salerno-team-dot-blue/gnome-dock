@@ -19,7 +19,7 @@ Schema: `org.gnome.shell.extensions.shelf-dock` (open Preferences with `make pre
 | `background-opacity` | `84` | Dock surface / 3D shelf opacity percentage (`10`–`100`) |
 | `click-action` | `'focus-or-cycle'` | `'focus-or-cycle'` or `'focus-or-minimize'` |
 | `show-trash` | `true` | Show live 3D vector Trash icon |
-| `show-apps-button` | `true` | Show native Adwaita 3×3 Show Applications squircle |
+| `show-apps-button` | `true` | Show native 3×3 Show Applications squircle |
 | `accent-style` | `'system'` | `'system'` (live `org.gnome.desktop.interface` `accent-color` / `-st-accent-color`), `'neutral'`, `'blue'`, or `'orange'` |
 | `monitor-mode` | `'primary'` | `'primary'` or `'all'` |
 | `skip-startup-overview` | `true` | Open directly to the desktop instead of Overview on login |
