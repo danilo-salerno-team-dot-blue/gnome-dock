@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import fs from 'node:fs';
 
 const checkOnly = process.argv.includes('--check');
