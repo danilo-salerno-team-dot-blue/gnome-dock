@@ -121,6 +121,7 @@ export class GnomeDock {
         this._opacity = settings.get_int('background-opacity');
         this._backgroundBlur = settings.get_boolean('background-blur');
         this._blurRadius = settings.get_int('blur-radius');
+        this._edgeMargin = settings.get_int('edge-margin');
         this._clickAction = settings.get_string('click-action');
         this._showTrash = settings.get_boolean('show-trash');
         this._showAppsButton = settings.get_boolean('show-apps-button');
@@ -413,7 +414,11 @@ export class GnomeDock {
     }
 
     _getBottomMargin() {
-        if (this._extendPanel || this._isShelf3D)
+        if (this._extendPanel)
+            return 0;
+        if (this._edgeMargin >= 0)
+            return this._edgeMargin;
+        if (this._isShelf3D)
             return 0;
         if (this._dockStyle.startsWith('elementary'))
             return 9;
@@ -634,6 +639,9 @@ export class GnomeDock {
         this._opacity = this._settings.get_int('background-opacity');
         this._backgroundBlur = this._settings.get_boolean('background-blur');
         this._blurRadius = this._settings.get_int('blur-radius');
+        const nextEdgeMargin = this._settings.get_int('edge-margin');
+        const edgeMarginChanged = nextEdgeMargin !== this._edgeMargin;
+        this._edgeMargin = nextEdgeMargin;
         const nextHover = this._settings.get_boolean('hover-animation');
         if (this._hoverAnimation && !nextHover)
             this._resetHoverTransforms();
@@ -655,6 +663,10 @@ export class GnomeDock {
 
         this._syncBlurEffect();
         this._applySurfaceStyle();
+        if (edgeMarginChanged) {
+            this._updateGeometry();
+            this._syncOverviewReserve?.();
+        }
         this._shelfCanvas?.queue_repaint();
         this._surfaceCanvas?.queue_repaint();
         this._appsIcon?.queue_repaint();

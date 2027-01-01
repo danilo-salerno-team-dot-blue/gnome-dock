@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.20.0] - 2027-01-01
+
+### Added
+- **Configurable screen-edge distance (`edge-margin`)**: live setting (`-1` theme default, or `0`–`48 px`) in *Preferences → Layout → Display Mode* to adjust the exact gap between the floating dock and Bottom / Left / Right screen edges. Keeps every theme's exact current default spacing when left untouched.
+
 ## [0.19.1] - 2027-01-01
 
 ### Fixed

@@ -609,6 +609,86 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
             'When disabled, intellihide tucks the dock behind overlapping windows',
             settings, 'dock-fixed'
         ));
+
+        const customEdgeRow = new Adw.SwitchRow({
+            title: 'Custom screen edge distance',
+            subtitle: 'Override the current theme spacing (floating mode only)',
+            active: settings.get_int('edge-margin') >= 0,
+        });
+        const edgeMarginRow = new Adw.ActionRow({
+            title: 'Distance from screen edge',
+            subtitle: 'Logical pixels between the dock and the screen edge',
+        });
+        const edgeValLabel = new Gtk.Label({
+            valign: Gtk.Align.CENTER,
+            width_chars: 6,
+            xalign: 1,
+            css_classes: ['dim-label', 'numeric'],
+        });
+        const edgeAdj = new Gtk.Adjustment({
+            lower: 0,
+            upper: 48,
+            step_increment: 1,
+            page_increment: 4,
+            value: Math.max(0, settings.get_int('edge-margin')),
+        });
+        const edgeScale = new Gtk.Scale({
+            orientation: Gtk.Orientation.HORIZONTAL,
+            adjustment: edgeAdj,
+            digits: 0,
+            draw_value: false,
+            hexpand: true,
+            width_request: 180,
+            valign: Gtk.Align.CENTER,
+        });
+        let syncingEdge = false;
+        const syncEdgeUi = () => {
+            syncingEdge = true;
+            const val = settings.get_int('edge-margin');
+            const isFloating = !settings.get_boolean('extend-panel');
+            customEdgeRow.sensitive = isFloating;
+            customEdgeRow.active = val >= 0;
+            edgeMarginRow.sensitive = isFloating && val >= 0;
+            if (val >= 0) {
+                edgeAdj.value = val;
+                edgeValLabel.label = `${val} px`;
+            } else {
+                edgeValLabel.label = 'Auto';
+            }
+            syncingEdge = false;
+        };
+        syncEdgeUi();
+        customEdgeRow.connect('notify::active', () => {
+            if (syncingEdge)
+                return;
+            if (!customEdgeRow.active) {
+                settings.set_int('edge-margin', -1);
+            } else {
+                const {family} = resolveStyle(settings.get_string('dock-style'));
+                const style = settings.get_string('dock-style');
+                const def = family.is3D ? 0 : style.startsWith('elementary') ? 9 : style === 'frosted' ? 6 : 8;
+                settings.set_int('edge-margin', def);
+            }
+        });
+        edgeAdj.connect('value-changed', () => {
+            if (syncingEdge || settings.get_int('edge-margin') < 0)
+                return;
+            const v = Math.round(edgeAdj.value);
+            edgeValLabel.label = `${v} px`;
+            settings.set_int('edge-margin', v);
+        });
+        const edgeSigIds = [
+            settings.connect('changed::edge-margin', syncEdgeUi),
+            settings.connect('changed::extend-panel', syncEdgeUi),
+        ];
+        window.connect('close-request', () => {
+            for (const id of edgeSigIds)
+                settings.disconnect(id);
+        });
+        edgeMarginRow.add_suffix(edgeScale);
+        edgeMarginRow.add_suffix(edgeValLabel);
+        modeGroup.add(customEdgeRow);
+        modeGroup.add(edgeMarginRow);
         layoutPage.add(modeGroup);
 
         // ---------- TAB 3: BEHAVIOR ----------

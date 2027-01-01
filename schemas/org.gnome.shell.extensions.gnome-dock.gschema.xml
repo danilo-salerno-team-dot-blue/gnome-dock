@@ -96,6 +96,13 @@
       <description>Radius in logical pixels for live GPU background blur (4–40).</description>
     </key>
 
+    <key name="edge-margin" type="i">
+      <default>-1</default>
+      <range min="-1" max="48"/>
+      <summary>Distance from screen edge</summary>
+      <description>Gap in logical pixels between the floating dock and the screen edge (-1 keeps each theme's default).</description>
+    </key>
+
     <key name="follow-color-scheme" type="b">
       <default>true</default>
       <summary>Follow system Light/Dark style</summary>

@@ -29,6 +29,7 @@ const LIVE_KEYS = [
     'background-opacity',
     'background-blur',
     'blur-radius',
+    'edge-margin',
     'accent-style',
     'hover-animation',
     'click-action',

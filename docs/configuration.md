@@ -14,6 +14,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock` (open Preferences with `make pre
 | `follow-color-scheme` | `true` | Auto-switch Dark/Light theme pair with GNOME Quick Settings |
 | `background-blur` | `true` | Live GPU `Shell.BlurEffect` in straight-edged `extend-panel` mode on flat/glass themes (paused in Overview) |
 | `blur-radius` | `20` | Background blur radius in logical pixels (`4`–`40`) |
+| `edge-margin` | `-1` | Distance in logical pixels from the screen edge in floating mode (`-1` keeps each theme's default; `0`–`48` overrides it) |
 | `icon-size` | `48` | Preferred icon size in logical pixels (`24`–`64`), auto-scaled to fit |
 | `background-opacity` | `84` | Dock surface / 3D shelf opacity percentage (`10`–`100`) |
 | `click-action` | `'focus-or-cycle'` | `'focus-or-cycle'` or `'focus-or-minimize'` |
@@ -82,7 +83,7 @@ journalctl -f -o cat /usr/bin/gnome-shell
 Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because EGO manages the integer submission version).
 
 1. Bump `version-name` in `metadata.json` and update `CHANGELOG.md`.
-2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.19.1`).
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.20.0`).
 3. GitHub Actions validates the tag, runs `make check && make build`, publishes a GitHub Release with the `.zip`, and uploads the bundle to extensions.gnome.org (when `EGO_USERNAME` and `EGO_PASSWORD` repository secrets are set).
 
 > **Note on EGO page content:** extensions.gnome.org reads only `name`, `description`, `shell-version`, `url`, and `version-name` from `metadata.json`. Long-form description text and screenshots (e.g. `assets/ego-hero-dark.png`) must be updated manually in the EGO web editor.
