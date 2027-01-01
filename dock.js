@@ -51,6 +51,8 @@ const STYLE_CLASSES = {
     'minimal-light': 'gd-style-minimal gd-style-minimal-light',
     'elementary-dark': 'gd-style-elementary gd-style-elementary-dark',
     'elementary-light': 'gd-style-elementary gd-style-elementary-light',
+    'macos-dark': 'gd-style-macos gd-style-macos-dark',
+    'macos-light': 'gd-style-macos gd-style-macos-light',
 };
 
 const HOVER_PROFILES = {
@@ -74,6 +76,8 @@ const HOVER_PROFILES = {
     'minimal-light': {scale: 1.22, lift: 6},
     'elementary-dark': {scale: 1.18, lift: 6},
     'elementary-light': {scale: 1.18, lift: 6},
+    'macos-dark': {scale: 1.26, lift: 8},
+    'macos-light': {scale: 1.26, lift: 8},
 };
 
 /**
@@ -222,6 +226,14 @@ export class GnomeDock {
             padCrossEnd = compact ? 2 : 3;
             borderRadius = this._extendPanel ? 0 : (compact ? 9 : 11);
             padMain = this._extendPanel ? 10 : (compact ? 7 : 9);
+        } else if (this._dockStyle.startsWith('macos')) {
+            borderStart = 1;
+            borderEnd = this._extendPanel ? 0 : 1;
+            padCrossStart = compact ? 5 : 6;
+            padCrossEnd = compact ? 2 : 3;
+            const rawThickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
+            borderRadius = this._extendPanel ? 0 : Math.max(14, Math.min(26, Math.round(rawThickness * 0.30)));
+            padMain = this._extendPanel ? 10 : Math.max(compact ? 8 : 10, Math.round(borderRadius * 0.50));
         } else if (this._dockStyle.startsWith('elementary')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
@@ -533,6 +545,30 @@ export class GnomeDock {
                 `background-gradient-direction: vertical; ` +
                 `background-gradient-start: rgba(246, 247, 250, ${topAlpha}); ` +
                 `background-gradient-end: rgba(232, 234, 240, ${botAlpha}); ` +
+                `${radiusRule} ${sizeRule}`
+            );
+            return;
+        }
+
+        if (this._dockStyle === 'macos-dark') {
+            const topAlpha = (alpha * 0.72).toFixed(2);
+            const botAlpha = (alpha * 0.80).toFixed(2);
+            this._actor.set_style(
+                `background-gradient-direction: vertical; ` +
+                `background-gradient-start: rgba(30, 30, 36, ${topAlpha}); ` +
+                `background-gradient-end: rgba(18, 18, 22, ${botAlpha}); ` +
+                `${radiusRule} ${sizeRule}`
+            );
+            return;
+        }
+
+        if (this._dockStyle === 'macos-light') {
+            const topAlpha = (alpha * 0.46).toFixed(2);
+            const botAlpha = (alpha * 0.56).toFixed(2);
+            this._actor.set_style(
+                `background-gradient-direction: vertical; ` +
+                `background-gradient-start: rgba(242, 245, 250, ${topAlpha}); ` +
+                `background-gradient-end: rgba(218, 224, 235, ${botAlpha}); ` +
                 `${radiusRule} ${sizeRule}`
             );
             return;

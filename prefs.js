@@ -112,6 +112,18 @@ const THEME_GROUPS = [
                 is3D: false,
             },
             {
+                id: 'macos',
+                title: 'macOS Liquid Glass',
+                subtitle: 'Modern macOS translucent capsule with frameless wave zoom and 4 px dots',
+                dark: 'macos-dark',
+                light: 'macos-light',
+                swatches: {
+                    dark: [[0.14, 0.14, 0.18], [0.85, 0.88, 0.94]],
+                    light: [[0.86, 0.89, 0.94], [0.98, 0.99, 1.00]],
+                },
+                is3D: false,
+            },
+            {
                 id: 'elementary',
                 title: 'elementary OS',
                 subtitle: 'Pantheon-inspired 9 px frosted tray with Granite highlight bevel',

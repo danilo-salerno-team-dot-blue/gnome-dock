@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.13.2] - 2027-01-01
+
+### Added
+- Added **macOS Liquid Glass** theme family (`macos-dark`, `macos-light`, enum IDs `20–21`) — deep smoked charcoal capsule on Dark and airy translucent frosted glass on Light with generous squircle corners, whisper-thin hairline rim & separator, **frameless hover magnification** (no grey box behind icons), and `4×4 px` running dots (**22 Dark & Light themes / 11 families total**).
+
 ## [0.13.1] - 2027-01-01
 
 ### Added
