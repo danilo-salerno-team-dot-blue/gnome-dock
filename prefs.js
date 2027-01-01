@@ -534,6 +534,38 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
         });
         resetRow.add_suffix(resetButton);
         resetGroup.add(resetRow);
+
+        const aboutRow = new Adw.ActionRow({
+            title: 'About GNOME Dock',
+            subtitle: `Version ${this.metadata['version-name'] ?? 'dev'} · By Danilo Salerno`,
+            activatable: true,
+        });
+        aboutRow.add_suffix(new Gtk.Image({
+            icon_name: 'go-next-symbolic',
+            valign: Gtk.Align.CENTER,
+        }));
+        aboutRow.connect('activated', () => {
+            const about = new Adw.AboutDialog({
+                application_name: this.metadata.name ?? 'GNOME Dock',
+                application_icon: 'view-app-grid-symbolic',
+                developer_name: 'Danilo Salerno',
+                version: this.metadata['version-name'] ?? 'dev',
+                website: this.metadata.url ?? 'https://github.com/danilo-salerno-team-dot-blue/gnome-dock',
+                issue_url: 'https://github.com/danilo-salerno-team-dot-blue/gnome-dock/issues',
+                license_type: Gtk.License.GPL_3_0,
+                comments: 'A lightweight macOS-inspired 3D shelf and Adwaita dock for GNOME Shell 48–51.',
+            });
+            about.add_link(
+                'GNOME Extensions Page',
+                'https://extensions.gnome.org/extension/12563/gnome-dock/'
+            );
+            about.add_link(
+                'Changelog',
+                'https://github.com/danilo-salerno-team-dot-blue/gnome-dock/blob/main/CHANGELOG.md'
+            );
+            about.present(window);
+        });
+        resetGroup.add(aboutRow);
         behaviorPage.add(resetGroup);
     }
 }

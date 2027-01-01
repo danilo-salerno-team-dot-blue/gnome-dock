@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.12.1] - 2027-01-01
+
+### Added
+- Added a native Libadwaita **About GNOME Dock** row (`Adw.AboutDialog`) in Preferences showing author (**Danilo Salerno**), live `version-name`, GPL-3.0 license, GitHub repository, issue tracker, Changelog, and GNOME Extensions page link.
+
 ## [0.12.0] - 2027-01-01
 
 ### Changed
