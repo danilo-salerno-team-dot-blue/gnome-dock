@@ -4,6 +4,14 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.15.0] - 2027-01-01
+
+### Fixed
+- **Fluid, zero-jitter macOS wave magnification (`dock.js`)**: eliminated the two root causes of hover stutter — (1) `get_transformed_position()` feedback loop (now samples immutable rest centers once via `get_allocation_box()` + parent stage origin) and (2) `remove_all_transitions()` thrashing on every mouse pixel (replaced with a single auto-stopping `60 Hz` damped-spring frame lerp using direct `set_scale()` / `set_translation()`).
+
+### Added
+- **Modern vector Cairo `Show Applications` & `Trash` icons (`icons.js`)**: crisp HiDPI **Launchpad 3×3 jewel-tinted squircle grid** and **3D frosted brushed-silver wastebasket** with elliptical rim, subtle vertical fluting ribs, and live crumpled paper balls when non-empty.
+
 ## [0.14.1] - 2027-01-01
 
 ### Improved

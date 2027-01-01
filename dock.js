@@ -11,6 +11,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {BadgeMonitor, normalizeDesktopId} from './badges.js';
+import {drawLaunchpadIcon, drawTrashIcon} from './icons.js';
 import {Intellihide} from './intellihide.js';
 import {drawShelf3D} from './shelf3d.js';
 import {drawSurface2D} from './surface2d.js';
@@ -119,6 +120,12 @@ export class GnomeDock {
         this._surfaceCanvas = null;
         this._surfaceRepaintId = 0;
         this._waveActive = false;
+        this._waveTickId = 0;
+        this._waveCursor = null;
+        this._waveState = new Map();
+        this._restCenters = null;
+        this._trashIconRepaintId = 0;
+        this._appsIconRepaintId = 0;
 
         this._dockHidden = false;
         this._placed = false;
@@ -862,6 +869,12 @@ export class GnomeDock {
         }
     }
 
+    _isLightStyle() {
+        return this._dockStyle.endsWith('-light') ||
+            this._dockStyle === 'shelf-3d' ||
+            this._dockStyle === 'shelf-wood';
+    }
+
     _syncShowAppsState() {
         if (!this._appsButton || this._destroyed)
             return;
@@ -870,6 +883,7 @@ export class GnomeDock {
             this._appsButton.add_style_class_name('gd-show-apps-active');
         else
             this._appsButton.remove_style_class_name('gd-show-apps-active');
+        this._appsIcon?.queue_repaint();
     }
 
     _onScaleFactorChanged() {
@@ -1082,23 +1096,21 @@ export class GnomeDock {
 
         if (this._trashIcon && this._trashButton) {
             const size = Math.min(m.slotSize - 2, Math.max(18, Math.round(this._effectiveIconSize * 0.96)));
-            this._trashIcon.set_icon_size(size);
+            this._trashIcon.set_size(size, size);
+            this._trashIcon.queue_repaint();
             this._trashButton.set_style(btnStyle);
             this._trashSpacer?.set_style(laneStyle);
         }
 
         if (this._appsIcon && this._appsButton) {
-            const tileSize = Math.min(m.slotSize - 2, Math.max(20, Math.round(this._effectiveIconSize * 0.88)));
-            const tileRadius = Math.max(6, Math.round(tileSize * 0.25));
-            const iconSize = Math.max(12, Math.round(this._effectiveIconSize * 0.54));
-            this._appsIcon.set_icon_size(iconSize);
-            this._appsTile?.set_style(
-                `width: ${tileSize}px; height: ${tileSize}px; border-radius: ${tileRadius}px;`
-            );
+            const tileSize = Math.min(m.slotSize - 2, Math.max(20, Math.round(this._effectiveIconSize * 0.92)));
+            this._appsIcon.set_size(tileSize, tileSize);
+            this._appsIcon.queue_repaint();
             this._appsButton.set_style(btnStyle);
             this._appsSpacer?.set_style(laneStyle);
         }
 
+        this._restCenters = null;
         this._styleSeparator(this._separator, m);
         this._styleSeparator(this._runningSep, m);
     }
@@ -1198,8 +1210,19 @@ export class GnomeDock {
         });
     }
 
+    _stopWaveTicker() {
+        if (this._waveTickId) {
+            GLib.source_remove(this._waveTickId);
+            this._waveTickId = 0;
+        }
+    }
+
     _resetHoverTransforms() {
+        this._stopWaveTicker();
         this._waveActive = false;
+        this._waveCursor = null;
+        this._restCenters = null;
+        this._waveState.clear();
         for (const btn of this._getOrderedHoverButtons()) {
             btn.remove_all_transitions();
             btn.set_scale(1.0, 1.0);
@@ -1207,107 +1230,150 @@ export class GnomeDock {
         }
     }
 
-    _settleFisheyeWave() {
-        if (this._destroyed)
-            return;
-        this._waveActive = false;
-        for (const btn of this._getOrderedHoverButtons())
-            this._easeButton(btn, 1.0, 0, 0, 150);
+    _captureRestCenters(buttons) {
+        // Sample immutable layout rest centers from allocation boxes (never transformed
+        // position/size, which includes active scale/translation and caused oscillation).
+        const entries = [];
+        for (const btn of buttons) {
+            const parent = btn.get_parent();
+            if (!parent)
+                continue;
+            const [px, py] = parent.get_transformed_position();
+            const box = btn.get_allocation_box();
+            const cx = px + (box.x1 + box.x2) * 0.5;
+            const cy = py + (box.y1 + box.y2) * 0.5;
+            entries.push({btn, center: this._isVertical ? cy : cx});
+        }
+        this._restCenters = entries;
+        return entries;
     }
 
-    _applyFisheyeAt(stageX, stageY) {
-        if (!this._hoverAnimation || this._destroyed)
+    _ensureWaveTicker() {
+        if (this._waveTickId || this._destroyed)
             return;
+        this._waveTickId = GLib.timeout_add(GLib.PRIORITY_HIGH_IDLE, 16, () => {
+            if (this._destroyed || !this._hoverAnimation) {
+                this._waveTickId = 0;
+                return GLib.SOURCE_REMOVE;
+            }
+            return this._stepFisheyeWave();
+        });
+    }
 
+    _stepFisheyeWave() {
         const buttons = this._getOrderedHoverButtons();
-        if (buttons.length === 0)
-            return;
+        if (buttons.length === 0) {
+            this._waveTickId = 0;
+            return GLib.SOURCE_REMOVE;
+        }
 
         const profile = HOVER_PROFILES[this._dockStyle] ?? HOVER_PROFILES.classic;
         const maxDelta = profile.scale - 1.0;
         const slot = this._getLayoutMetrics().slotSize;
         const waveRadius = Math.max(96, slot * 3.05);
-        const cursor = this._isVertical ? stageY : stageX;
+        const lerp = this._waveActive ? 0.30 : 0.22;
 
-        const centers = [];
-        const factors = [];
-        const growths = [];
+        const targets = new Map();
+        if (this._waveActive && this._waveCursor !== null) {
+            const entries = this._restCenters && this._restCenters.length === buttons.length
+                ? this._restCenters
+                : this._captureRestCenters(buttons);
+            const cursor = this._waveCursor;
+            const factors = [];
+            const growths = [];
 
-        for (let i = 0; i < buttons.length; i++) {
-            const btn = buttons[i];
-            const [bx, by] = btn.get_transformed_position();
-            const [bw, bh] = btn.get_transformed_size();
-            const center = this._isVertical ? by + bh / 2 : bx + bw / 2;
-            const dist = Math.abs(cursor - center);
-            // Smooth continuous macOS cosine bell curve
-            const t = Math.min(1, dist / waveRadius);
-            const factor = t >= 1 ? 0 : Math.pow(Math.cos(t * Math.PI * 0.5), 1.55);
-            centers.push(center);
-            factors.push(factor);
-            growths.push(slot * maxDelta * factor * 0.58);
-        }
+            for (let i = 0; i < entries.length; i++) {
+                const dist = Math.abs(cursor - entries[i].center);
+                const t = Math.min(1, dist / waveRadius);
+                const factor = t >= 1 ? 0 : Math.pow(Math.cos(t * Math.PI * 0.5), 1.55);
+                factors.push(factor);
+                growths.push(slot * maxDelta * factor * 0.54);
+            }
 
-        this._waveActive = true;
-        for (let i = 0; i < buttons.length; i++) {
-            const btn = buttons[i];
-            const factor = factors[i];
-            const scale = 1.0 + maxDelta * factor;
-            const lift = profile.lift * factor;
-
-            // Symmetric outward neighbor spread so magnified icons never collide
-            let spread = 0;
-            const signedDist = centers[i] - cursor;
-            if (Math.abs(signedDist) > 1) {
-                const dir = signedDist > 0 ? 1 : -1;
-                for (let j = 0; j < buttons.length; j++) {
-                    if (j === i)
-                        continue;
-                    if ((dir > 0 && centers[j] < centers[i] && centers[j] >= cursor) ||
-                        (dir < 0 && centers[j] > centers[i] && centers[j] <= cursor)) {
-                        spread += growths[j];
+            for (let i = 0; i < entries.length; i++) {
+                const factor = factors[i];
+                const scale = 1.0 + maxDelta * factor;
+                const lift = profile.lift * factor;
+                let spread = 0;
+                const signedDist = entries[i].center - cursor;
+                if (Math.abs(signedDist) > 1) {
+                    const dir = signedDist > 0 ? 1 : -1;
+                    for (let j = 0; j < entries.length; j++) {
+                        if (j === i)
+                            continue;
+                        if ((dir > 0 && entries[j].center < entries[i].center && entries[j].center >= cursor) ||
+                            (dir < 0 && entries[j].center > entries[i].center && entries[j].center <= cursor)) {
+                            spread += growths[j];
+                        }
                     }
+                    spread += growths[i] * 0.32;
+                    spread *= dir;
                 }
-                spread += growths[i] * 0.35;
-                spread *= dir;
-            }
 
-            let tx = 0;
-            let ty = 0;
-            if (this._position === 'bottom') {
-                tx = spread;
-                ty = -lift;
-            } else if (this._position === 'left') {
-                tx = lift;
-                ty = spread;
-            } else {
-                tx = -lift;
-                ty = spread;
+                const tx = this._position === 'bottom' ? spread : (this._position === 'left' ? lift : -lift);
+                const ty = this._position === 'bottom' ? -lift : spread;
+                targets.set(entries[i].btn, {scale, tx, ty});
             }
-
-            this._easeButton(btn, scale, tx, ty, 55);
         }
+
+        let maxErr = 0;
+        for (const btn of buttons) {
+            const tgt = targets.get(btn) ?? {scale: 1.0, tx: 0, ty: 0};
+            let st = this._waveState.get(btn);
+            if (!st) {
+                st = {scale: 1.0, tx: 0, ty: 0};
+                this._waveState.set(btn, st);
+            }
+            const ds = tgt.scale - st.scale;
+            const dx = tgt.tx - st.tx;
+            const dy = tgt.ty - st.ty;
+            st.scale += ds * lerp;
+            st.tx += dx * lerp;
+            st.ty += dy * lerp;
+
+            const err = Math.max(Math.abs(ds), Math.abs(dx) * 0.05, Math.abs(dy) * 0.05);
+            if (err > maxErr)
+                maxErr = err;
+
+            btn.set_scale(st.scale, st.scale);
+            btn.set_translation(st.tx, st.ty, 0);
+        }
+
+        if (!this._waveActive && maxErr < 0.002) {
+            for (const btn of buttons) {
+                btn.set_scale(1.0, 1.0);
+                btn.set_translation(0, 0, 0);
+            }
+            this._waveState.clear();
+            this._restCenters = null;
+            this._waveTickId = 0;
+            return GLib.SOURCE_REMOVE;
+        }
+        return GLib.SOURCE_CONTINUE;
+    }
+
+    _settleFisheyeWave() {
+        if (this._destroyed)
+            return;
+        this._waveActive = false;
+        this._waveCursor = null;
+        this._ensureWaveTicker();
+    }
+
+    _applyFisheyeAt(stageX, stageY) {
+        if (!this._hoverAnimation || this._destroyed)
+            return;
+        this._waveActive = true;
+        this._waveCursor = this._isVertical ? stageY : stageX;
+        if (!this._restCenters)
+            this._captureRestCenters(this._getOrderedHoverButtons());
+        this._ensureWaveTicker();
     }
 
     _animateHover(actor, hovered) {
         if (!this._hoverAnimation || !actor || this._destroyed)
             return;
-
-        if (hovered) {
-            const [bx, by] = actor.get_transformed_position();
-            const [bw, bh] = actor.get_transformed_size();
-            this._applyFisheyeAt(bx + bw / 2, by + bh / 2);
-            return;
-        }
-
-        const other = this._getOrderedHoverButtons().find(b => b !== actor && b.hover);
-        if (other) {
-            const [bx, by] = other.get_transformed_position();
-            const [bw, bh] = other.get_transformed_size();
-            this._applyFisheyeAt(bx + bw / 2, by + bh / 2);
-            return;
-        }
-
-        if (!this._pointerInside)
+        if (!hovered && !this._pointerInside)
             this._settleFisheyeWave();
     }
 
@@ -1782,9 +1848,20 @@ export class GnomeDock {
         });
         this._configureHoverPivot(this._trashButton);
 
-        this._trashIcon = new St.Icon({
-            icon_name: 'user-trash',
-            icon_size: iconSize,
+        this._trashIcon = new St.DrawingArea({
+            width: iconSize,
+            height: iconSize,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._trashIconRepaintId = this._trashIcon.connect('repaint', area => {
+            const cr = area.get_context();
+            const [w, h] = area.get_surface_size();
+            drawTrashIcon(cr, w, h, {
+                isEmpty: this._trashMonitor ? this._trashMonitor.isEmpty : true,
+                isLight: this._isLightStyle(),
+            });
+            cr.$dispose();
         });
         this._trashButton.set_child(this._trashIcon);
         this._trashSpacer = this._createDotLaneBox();
@@ -1793,7 +1870,7 @@ export class GnomeDock {
 
         this._trashMonitor = new TrashMonitor(() => {
             if (this._trashIcon && !this._destroyed)
-                this._trashIcon.icon_name = this._trashMonitor.iconName;
+                this._trashIcon.queue_repaint();
         });
 
         const menu = new PopupMenu.PopupMenu(this._trashButton, 0.5, this._getMenuSide());
@@ -1848,9 +1925,7 @@ export class GnomeDock {
 
     _addShowAppsButton() {
         const m = this._getLayoutMetrics();
-        const tileSize = Math.min(m.slotSize - 2, Math.max(20, Math.round(this._effectiveIconSize * 0.88)));
-        const tileRadius = Math.max(6, Math.round(tileSize * 0.25));
-        const iconSize = Math.max(12, Math.round(this._effectiveIconSize * 0.54));
+        const tileSize = Math.min(m.slotSize - 2, Math.max(20, Math.round(this._effectiveIconSize * 0.92)));
 
         this._appsWrapper = this._createItemContainer();
 
@@ -1865,22 +1940,24 @@ export class GnomeDock {
         });
         this._configureHoverPivot(this._appsButton);
 
-        this._appsIcon = new St.Icon({
-            icon_name: 'view-app-grid-symbolic',
-            icon_size: iconSize,
+        this._appsIcon = new St.DrawingArea({
+            width: tileSize,
+            height: tileSize,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
-        this._appsTile = new St.Bin({
-            style_class: 'gd-apps-tile',
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
-            child: this._appsIcon,
+        this._appsIconRepaintId = this._appsIcon.connect('repaint', area => {
+            const cr = area.get_context();
+            const [w, h] = area.get_surface_size();
+            const active = Main.overview.visible && Boolean(Main.overview.dash?.showAppsButton?.checked);
+            drawLaunchpadIcon(cr, w, h, {
+                isLight: this._isLightStyle(),
+                active,
+            });
+            cr.$dispose();
         });
-        this._appsTile.set_style(
-            `width: ${tileSize}px; height: ${tileSize}px; border-radius: ${tileRadius}px;`
-        );
-        this._appsButton.set_child(this._appsTile);
+        this._appsTile = null;
+        this._appsButton.set_child(this._appsIcon);
         this._appsButton._delegate = {
             handleDragOver: source => {
                 const app = this._getAppFromDragSource(source);
@@ -2069,6 +2146,22 @@ export class GnomeDock {
             this._shelfRepaintId = 0;
         }
         this._shelfCanvas = null;
+
+        if (this._trashIcon && this._trashIconRepaintId) {
+            this._trashIcon.disconnect(this._trashIconRepaintId);
+            this._trashIconRepaintId = 0;
+        }
+        this._trashIcon = null;
+
+        if (this._appsIcon && this._appsIconRepaintId) {
+            this._appsIcon.disconnect(this._appsIconRepaintId);
+            this._appsIconRepaintId = 0;
+        }
+        this._appsIcon = null;
+
+        this._stopWaveTicker();
+        this._waveState.clear();
+        this._restCenters = null;
 
         if (this._surfaceCanvas && this._surfaceRepaintId) {
             this._surfaceCanvas.disconnect(this._surfaceRepaintId);
