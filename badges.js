@@ -172,7 +172,7 @@ export class BadgeMonitor {
                 total += Math.max(0, src.count);
         }
         if (total > 0)
-            this._trayStates.set(appId, {count: total, visible: true, urgent: false});
+            this._trayStates.set(appId, {count: total, visible: true, urgent: false, progress: 0, progressVisible: false});
         else
             this._trayStates.delete(appId);
         this._onChanged(appId, this.getState(appId));
@@ -216,21 +216,37 @@ export class BadgeMonitor {
         if (!appId)
             return;
 
-        const prev = this._unityStates.get(appId) ?? {count: 0, visible: false, urgent: false};
+        const prev = this._unityStates.get(appId) ?? {
+            count: 0,
+            visible: false,
+            urgent: false,
+            progress: 0,
+            progressVisible: false,
+        };
         const rawCount = props.count;
         const parsedCount = (typeof rawCount === 'number' || typeof rawCount === 'bigint')
             ? Math.max(0, Math.floor(Number(rawCount)))
             : prev.count;
+        const rawProgress = props.progress;
+        const parsedProgress = typeof rawProgress === 'number' && Number.isFinite(rawProgress)
+            ? Math.max(0, Math.min(1, rawProgress))
+            : prev.progress;
         const next = {
             count: Number.isFinite(parsedCount) ? parsedCount : prev.count,
             visible: typeof props['count-visible'] === 'boolean' ? props['count-visible'] : prev.visible,
             urgent: typeof props.urgent === 'boolean' ? props.urgent : prev.urgent,
+            progress: parsedProgress,
+            progressVisible: typeof props['progress-visible'] === 'boolean'
+                ? props['progress-visible']
+                : prev.progressVisible,
         };
 
-        if (next.count === prev.count && next.visible === prev.visible && next.urgent === prev.urgent)
+        if (next.count === prev.count && next.visible === prev.visible &&
+            next.urgent === prev.urgent && next.progress === prev.progress &&
+            next.progressVisible === prev.progressVisible)
             return;
 
-        if (!next.visible && !next.urgent && next.count === 0)
+        if (!next.visible && !next.urgent && next.count === 0 && !next.progressVisible)
             this._unityStates.delete(appId);
         else
             this._unityStates.set(appId, next);

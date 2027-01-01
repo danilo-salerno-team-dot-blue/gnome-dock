@@ -1645,6 +1645,42 @@ export class GnomeDock {
         badgeLabel.show();
     }
 
+    _applyProgressState(progressTrack, progressFill, state) {
+        if (!progressTrack || !progressFill)
+            return;
+        if (!state || !state.progressVisible) {
+            progressTrack.hide();
+            return;
+        }
+        const pct = Math.max(0.06, Math.min(1, state.progress || 0));
+        const innerW = Math.max(8, this._effectiveIconSize - 10);
+        progressFill.set_width(Math.round(innerW * pct));
+        progressTrack.show();
+    }
+
+    _animateUrgentHop(button) {
+        if (!button || this._destroyed || !this._enableAnimations || this._isDragging || this._waveActive)
+            return;
+        const hop = -7;
+        const prop = this._position === 'bottom' ? 'translation_y' : 'translation_x';
+        const delta = this._position === 'left' ? -hop : hop;
+        button.remove_all_transitions();
+        button.ease({
+            [prop]: delta,
+            duration: 140,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onComplete: () => {
+                if (this._destroyed || !button.get_stage())
+                    return;
+                button.ease({
+                    [prop]: 0,
+                    duration: 210,
+                    mode: Clutter.AnimationMode.EASE_OUT_BOUNCE,
+                });
+            },
+        });
+    }
+
     _updateBadgeForApp(appId, state) {
         if (this._destroyed)
             return;
@@ -1660,8 +1696,17 @@ export class GnomeDock {
                 }
             }
         }
-        if (item?.badgeLabel)
+        if (!item)
+            return;
+        const wasUrgent = Boolean(item.wasUrgent);
+        const nowUrgent = Boolean(state?.urgent);
+        item.wasUrgent = nowUrgent;
+        if (item.badgeLabel)
             this._applyBadgeState(item.badgeLabel, state);
+        if (item.progressTrack && item.progressFill)
+            this._applyProgressState(item.progressTrack, item.progressFill, state);
+        if (!wasUrgent && nowUrgent)
+            this._animateUrgentHop(item.button);
     }
 
     _setDropHighlight(button) {
@@ -1910,6 +1955,7 @@ export class GnomeDock {
 
         // Let GNOME Shell handle scale_factor natively instead of forcing unscaled set_size()
         const iconActor = app.create_icon_texture(this._effectiveIconSize);
+        const initialState = this._badgeMonitor?.getState(appId);
         const badgeLabel = new St.Label({
             style_class: 'gd-badge',
             visible: false,
@@ -1918,7 +1964,23 @@ export class GnomeDock {
             x_expand: true,
             y_expand: true,
         });
-        this._applyBadgeState(badgeLabel, this._badgeMonitor?.getState(appId));
+        this._applyBadgeState(badgeLabel, initialState);
+
+        const progressFill = new St.Widget({
+            style_class: 'gd-progress-fill',
+            x_align: Clutter.ActorAlign.START,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        const progressTrack = new St.Bin({
+            style_class: 'gd-progress-track',
+            visible: false,
+            x_align: Clutter.ActorAlign.FILL,
+            y_align: Clutter.ActorAlign.END,
+            x_expand: true,
+            y_expand: true,
+            child: progressFill,
+        });
+        this._applyProgressState(progressTrack, progressFill, initialState);
 
         const iconWrap = new St.Widget({
             layout_manager: new Clutter.BinLayout(),
@@ -1926,6 +1988,7 @@ export class GnomeDock {
             y_expand: true,
         });
         iconWrap.add_child(iconActor);
+        iconWrap.add_child(progressTrack);
         iconWrap.add_child(badgeLabel);
         button.set_child(iconWrap);
 
@@ -2009,7 +2072,17 @@ export class GnomeDock {
             })]
         );
 
-        return {app, container, button, badgeLabel, dotsBox, menu};
+        return {
+            app,
+            container,
+            button,
+            badgeLabel,
+            progressTrack,
+            progressFill,
+            wasUrgent: Boolean(initialState?.urgent),
+            dotsBox,
+            menu,
+        };
     }
 
     _getAppWindowsAll(app) {

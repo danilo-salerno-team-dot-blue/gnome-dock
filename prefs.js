@@ -533,16 +533,34 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
             'Auto-switch theme variant with GNOME Quick Settings style',
             settings, 'follow-color-scheme'
         ));
-        tuningGroup.add(createSwitchRow(
+        const blurRow = createSwitchRow(
             'Live background blur',
-            'GPU blur behind translucent themes (macOS, elementary, Frosted, Fluent)',
+            'Active in full-edge panel mode on flat/glass themes',
             settings, 'background-blur'
-        ));
-        tuningGroup.add(createSliderRow(
+        );
+        const blurRadiusRow = createSliderRow(
             'Blur intensity',
             'Radius of the live background blur effect',
             settings, 'blur-radius', 4, 40, 2, ' px'
-        ));
+        );
+        const syncBlurSensitivity = () => {
+            const {family} = resolveStyle(settings.get_string('dock-style'));
+            const supported = settings.get_boolean('extend-panel') && !family.is3D && !family.isMinimal;
+            blurRow.sensitive = supported;
+            blurRadiusRow.sensitive = supported && settings.get_boolean('background-blur');
+        };
+        syncBlurSensitivity();
+        const blurSigIds = [
+            settings.connect('changed::extend-panel', syncBlurSensitivity),
+            settings.connect('changed::dock-style', syncBlurSensitivity),
+            settings.connect('changed::background-blur', syncBlurSensitivity),
+        ];
+        tuningGroup.add(blurRow);
+        tuningGroup.add(blurRadiusRow);
+        window.connect('close-request', () => {
+            for (const id of blurSigIds)
+                settings.disconnect(id);
+        });
         tuningGroup.add(createLinkedRow(
             'Indicator accent',
             'Color for active focus highlights and running dots',

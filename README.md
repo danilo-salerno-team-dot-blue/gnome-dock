@@ -46,9 +46,9 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 - **Tight Leopard-style layout & dedicated dot lane**: icons stay evenly spaced (`6 px` visual gap at normal sizes, `4 px` compact) with running dots always in their own lane outside the button so they never overlap icons.
 - **VSync-locked continuous macOS fisheye wave magnification**: no `St.ScrollView` clipping around app icons; a compositor frame-clock `Clutter.Timeline` with **dt-normalized exponential damping** (`60–240 Hz`) smoothly elevates, magnifies, and symmetrically pushes neighbors apart using immutable rest bounds — **zero layout passes, zero allocations** in the hot loop.
 - **Dedicated Cairo surface & icon renderers (`shelf3d.js`, `surface2d.js`, `icons.js`)**: continuous Apple squircles, multi-stop optical fills, curved top-lip glass sheen, dual-layer Fresnel rims, procedural wood/metal/glass 3D shelves, a custom **Launchpad 3×3 jewel-tinted squircle** (with active blue glow ring), and a **3D frosted brushed-silver Trash** with live crumpled paper balls.
-- **Live GPU background blur (`Shell.BlurEffect`, `BACKGROUND` mode)**: real compositor blur clipped behind translucent themes, with live Preferences controls (`background-blur` and `blur-radius`).
-- **Exact fractional HiDPI scaling (`1×–2×`)**: renders Cairo surfaces and blur radius from actual physical pixel ratios (`get_surface_size() / height`, `resource_scale`, `geometry_scale`) — verified on `2880×1800 @ 120 Hz + VRR / 1.5×`.
-- **Frosted macOS tooltip pill with pointer tail**: tracks the magnified icon live every frame from cached rest bounds and preferred size.
+- **Live GPU background blur (`Shell.BlurEffect`, `BACKGROUND` mode)**: active in straight-edged `extend-panel` mode on flat/glass themes (Mutter's `Shell.BlurEffect` ignores CSS `border-radius`, so floating rounded squircles and 3D shelves stay razor-clean without rectangular corner bleed); automatically suspended inside GNOME's already-blurred Overview.
+- **Exact fractional HiDPI scaling (`1×–2×`)**: renders Cairo surfaces from actual physical pixel ratios (`get_surface_size() / height`, `resource_scale`, `geometry_scale`) — verified on `2880×1800 @ 120 Hz + VRR / 1.5×`.
+- **Native GNOME 51 / Libadwaita chrome**: `.dash-label` floating tooltip pill (`rgba(0, 0, 0, 0.90)`, `999 px` radius, live-tracked during magnification), Adwaita `#e01b24` unread badges, live `org.gnome.desktop.interface` `accent-color` sync (all 9 GNOME accents), `follow-color-scheme` auto Dark/Light toggle, Reduced Motion (`enable-animations`), and High Contrast borders across all 24 themes.
 - **Bottom-centered by default**, with left/right placement and optional full-edge panel mode.
 - **Fixed mode & Intellihide**: reserve screen space (`affectsStruts`) or automatically tuck behind overlapping windows (ignoring `skip_taskbar` helper windows) with an edge-hover trigger.
 - **Running indicators**: up to 4 indicator dots per app with **System accent** (`-st-accent-color`, default), **Neutral White**, **Blue**, or **Orange** (`#ED5B00`).
@@ -59,7 +59,7 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
   - Scroll over a running app icon to cycle its windows
   - Native GNOME Shell `AppMenu` on right-click (*Open Windows*, *New Window*, `.desktop` actions, Discrete/Integrated GPU launch, *Pin/Unpin*, *App Details*, *Quit*, and *Dock Settings*)
 - **Keyboard shortcuts**: native `Super + 1–9` (switch/launch), `Ctrl + Super + 1–9` (new window), and `Super + A` (Show Applications active state synced).
-- **Unread badge counts**: listens for `com.canonical.Unity.LauncherEntry` D-Bus updates (`badges.js`) and renders crisp Adwaita pill badges (`99+` cap) on apps like Thunderbird, Slack, and Discord.
+- **Unread badges, download progress & urgent hop**: listens to both `com.canonical.Unity.LauncherEntry` D-Bus (`count`, `count-visible`, `urgent`, `progress`, `progress-visible`) and GNOME's native `Main.messageTray` (`badges.js`), rendering Adwaita `#e01b24` pill counts (`99+` cap), a sleek `3 px` accent progress bar under active downloads/copies, and a gentle single hop on `urgent` (respecting `enable-animations`).
 - **Live Trash shortcut**: asynchronously monitors `trash:///`, renders a custom 3D frosted brushed-silver wastebasket (`icons.js`) that fills with crumpled paper balls when non-empty, opens Trash, and prompts via Nautilus D-Bus before emptying.
 - **Show Applications button**: custom HiDPI Launchpad 3×3 jewel-tinted squircle icon (`icons.js`) with an accent glow ring when the App Grid is open.
 - **Accessibility**: `accessible_name` labels on app, Trash, and Show Applications buttons for screen readers (Orca).
@@ -138,7 +138,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 | `dock-fixed` | `true` | Reserve screen space (`true`) or enable intellihide (`false`) |
 | `hover-animation` | `true` | VSync-locked continuous macOS fisheye wave magnification |
 | `follow-color-scheme` | `true` | Auto-switch active theme between Dark and Light with GNOME Quick Settings |
-| `background-blur` | `true` | Live GPU `Shell.BlurEffect` behind translucent themes (paused inside Overview) |
+| `background-blur` | `true` | Live GPU `Shell.BlurEffect` in straight-edged `extend-panel` mode on flat/glass themes (paused in Overview) |
 | `blur-radius` | `20` | Background blur radius in logical pixels (`4`–`40`) |
 | `icon-size` | `48` | Preferred icon size in logical pixels (`24`–`64`), auto-scaled to fit |
 | `background-opacity` | `84` | Dock surface / 3D glass opacity percentage (`10`–`100`) |
@@ -154,7 +154,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because extensions.gnome.org assigns and manages the integer submission version).
 
 1. Update `version-name` in `metadata.json` and add an entry to `CHANGELOG.md`.
-2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.15.2`).
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.18.0`).
 3. GitHub Actions validates the tag against `metadata.json`, runs `make check && make build`, publishes a GitHub Release with `gnome-dock@danilo-salerno.github.io.shell-extension.zip` attached, and uploads the bundle directly to extensions.gnome.org.
 
 To enable automatic uploads to extensions.gnome.org, configure these two GitHub repository secrets once:

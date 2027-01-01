@@ -4,6 +4,16 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.18.0] - 2027-01-01
+
+### Added
+- **Download / task progress bar (`badges.js`, `dock.js`, `stylesheet.css`)**: parses `progress` (`0..1`) and `progress-visible` from `com.canonical.Unity.LauncherEntry.Update` and renders a sleek `3 px` accent-colored progress bar along the bottom edge of the icon (Firefox, Chrome, Files, Steam).
+- **Subtle `urgent` attention hop (`dock.js`)**: triggers a single gentle hop when an app transitions to `urgent`, respecting GNOME `enable-animations`.
+
+### Improved
+- **Coherent blur control sensitivity (`prefs.js`)**: `background-blur` and `blur-radius` are now disabled with a clear subtitle whenever the dock isn't in straight-edged `extend-panel` mode on flat/glass themes.
+- **Documentation synced to `v0.18.0`** (`README.md`, `assets/architecture.svg`, `docs/architecture.html`).
+
 ## [0.17.2] - 2027-01-01
 
 ### Fixed

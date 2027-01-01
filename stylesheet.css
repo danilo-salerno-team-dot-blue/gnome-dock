@@ -325,6 +325,31 @@
     background-color: #ed5b00;
 }
 
+.gd-progress-track {
+    height: 3px;
+    margin: 0 5px 1px 5px;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.gd-progress-fill {
+    height: 3px;
+    border-radius: 999px;
+    background-color: -st-accent-color;
+}
+
+.gd-accent-neutral .gd-progress-fill {
+    background-color: rgba(255, 255, 255, 0.94);
+}
+
+.gd-accent-blue .gd-progress-fill {
+    background-color: #3584e4;
+}
+
+.gd-accent-orange .gd-progress-fill {
+    background-color: #ed5b00;
+}
+
 .gd-drop-target {
     background-color: rgba(255, 255, 255, 0.14);
 }
