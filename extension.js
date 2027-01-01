@@ -92,6 +92,8 @@ export default class GnomeDockExtension extends Extension {
                 () => {
                     for (const dock of this._docks)
                         dock.applyLiveSettings();
+                    if (key === 'edge-margin')
+                        this._applyOldDashSuppression();
                 }
             );
             this._settingsSignalIds.push(id);

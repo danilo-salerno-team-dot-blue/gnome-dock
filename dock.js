@@ -663,10 +663,8 @@ export class GnomeDock {
 
         this._syncBlurEffect();
         this._applySurfaceStyle();
-        if (edgeMarginChanged) {
+        if (edgeMarginChanged)
             this._updateGeometry();
-            this._syncOverviewReserve?.();
-        }
         this._shelfCanvas?.queue_repaint();
         this._surfaceCanvas?.queue_repaint();
         this._appsIcon?.queue_repaint();
