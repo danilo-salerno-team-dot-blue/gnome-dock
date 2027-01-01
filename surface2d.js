@@ -31,7 +31,7 @@ function getNoisePattern() {
 }
 
 /**
- * Draw an Apple-style continuous squircle rounded rectangle (superellipse-inspired
+ * Draw an continuous squircle rounded rectangle (superellipse-inspired
  * cubic Beziers with smoother shoulder transition than circular CSS border-radius).
  */
 export function squirclePath(cr, x, y, w, h, r) {

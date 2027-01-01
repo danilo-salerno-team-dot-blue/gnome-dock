@@ -43,13 +43,13 @@ const updates = [
     {
         file: 'assets/architecture.svg',
         rules: [
-            [/GNOME Dock — Runtime Architecture \(v[0-9]+\.[0-9]+\.[0-9]+\)/g, `GNOME Dock — Runtime Architecture (v${version})`],
+            [/(GNOME|Shelf) Dock — Runtime Architecture \(v[0-9]+\.[0-9]+\.[0-9]+\)/g, `Shelf Dock — Runtime Architecture (v${version})`],
         ],
     },
     {
         file: 'docs/architecture.html',
         rules: [
-            [/GNOME Dock — Runtime Architecture \(v[0-9]+\.[0-9]+\.[0-9]+\)/g, `GNOME Dock — Runtime Architecture (v${version})`],
+            [/(GNOME|Shelf) Dock — Runtime Architecture \(v[0-9]+\.[0-9]+\.[0-9]+\)/g, `Shelf Dock — Runtime Architecture (v${version})`],
         ],
     },
 ];

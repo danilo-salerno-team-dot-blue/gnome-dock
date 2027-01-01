@@ -407,10 +407,10 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     const lipH = Math.max(Math.round(7 * scale), Math.min(Math.round(9 * scale), Math.round(h * 0.11)));
     const bottomY = h - shadowH;
     const frontY = bottomY - lipH;
-    // Match original Leopard: rear edge cuts across the lower ~35% of the icons
+    // Match original angled: rear edge cuts across the lower ~35% of the icons
     const shelfTop = Math.round(h * 0.46);
     const deckH = frontY - shelfTop;
-    // Sleek ~61° Leopard bevel angle from horizontal (~29° off vertical)
+    // Sleek ~61° angled bevel angle from horizontal (~29° off vertical)
     const inset = extendPanel ? 0 : Math.min(Math.round(deckH * 0.56), Math.round(w * 0.05));
     const cornerR = extendPanel ? 0 : Math.max(1.5, Math.round(2.5 * scale));
 
@@ -690,7 +690,7 @@ function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
 }
 
 /**
- * Draws the Leopard-inspired 3D perspective shelf (glass or wood) on a Cairo context.
+ * Draws the angled 3D perspective shelf (glass or wood) on a Cairo context.
  */
 export function drawShelf3D(cr, w, h, alpha, scale, ctx) {
     if (ctx.position === 'bottom')

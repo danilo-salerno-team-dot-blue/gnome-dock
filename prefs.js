@@ -8,7 +8,7 @@ import {drawSurface2D} from './surface2d.js';
 const THEME_GROUPS = [
     {
         title: '3D Perspective Shelves',
-        description: 'Leopard-inspired ~61° angled shelf with contact shadows and crosswalk separators.',
+        description: 'Angled ~61° perspective shelf with contact shadows and dashed separators.',
         families: [
             {
                 id: 'glass',
@@ -37,7 +37,7 @@ const THEME_GROUPS = [
             {
                 id: 'metal',
                 title: 'Brushed Metal',
-                subtitle: 'Anodized Space Black or Silver Aluminum with fine brushed striations',
+                subtitle: 'Dark Slate or Silver Aluminum with fine brushed striations',
                 dark: 'shelf-metal-dark',
                 light: 'shelf-metal-light',
                 swatches: {
@@ -48,8 +48,8 @@ const THEME_GROUPS = [
             },
             {
                 id: 'matte',
-                title: 'Matte Adwaita',
-                subtitle: 'Flat Libadwaita charcoal or snow surface without glass glare or grain',
+                title: 'Matte Shelf',
+                subtitle: 'Flat matte charcoal or light snow surface without glass glare or grain',
                 dark: 'shelf-adwaita-dark',
                 light: 'shelf-adwaita-light',
                 swatches: {
@@ -62,12 +62,12 @@ const THEME_GROUPS = [
     },
     {
         title: 'Flat Dock Styles',
-        description: 'Minimal rounded pill bars, desktop-inspired surfaces, and frameless floating icons.',
+        description: 'Minimal rounded pill bars, translucent glass capsules, and frameless floating icons.',
         families: [
             {
                 id: 'adwaita',
-                title: 'Adwaita',
-                subtitle: 'Clean native GNOME 51 #dash pill with crisp hairline border',
+                title: 'Classic',
+                subtitle: 'Clean native shell pill with crisp hairline border',
                 dark: 'classic',
                 light: 'adwaita-light',
                 swatches: {
@@ -90,8 +90,8 @@ const THEME_GROUPS = [
             },
             {
                 id: 'cosmic',
-                title: 'COSMIC',
-                subtitle: 'System76-inspired architectural corners, accent rim, and pill indicators',
+                title: 'Sharp Corners',
+                subtitle: 'Architectural 11 px corners, accent-tinted rim, and pill indicators',
                 dark: 'cosmic-dark',
                 light: 'cosmic-light',
                 swatches: {
@@ -102,8 +102,8 @@ const THEME_GROUPS = [
             },
             {
                 id: 'fluent',
-                title: 'Fluent / Mica',
-                subtitle: 'Windows 11-inspired acrylic bar with square tiles and dash indicators',
+                title: 'Acrylic Bar',
+                subtitle: 'Translucent acrylic bar with rounded-square tiles and dash indicators',
                 dark: 'fluent-dark',
                 light: 'fluent-light',
                 swatches: {
@@ -114,8 +114,8 @@ const THEME_GROUPS = [
             },
             {
                 id: 'macos',
-                title: 'macOS Liquid Glass',
-                subtitle: 'Modern macOS translucent capsule with frameless wave zoom and 4 px dots',
+                title: 'Liquid Glass',
+                subtitle: 'Translucent capsule with squircle corners, frameless wave zoom, and 4 px dots',
                 dark: 'macos-dark',
                 light: 'macos-light',
                 swatches: {
@@ -126,8 +126,8 @@ const THEME_GROUPS = [
             },
             {
                 id: 'yaru',
-                title: 'Ubuntu Yaru',
-                subtitle: 'Clean ubuntu-dock surface, spacing & padding — follows your accent color',
+                title: 'Neutral Dock',
+                subtitle: 'Clean matte charcoal & light grey surface, 12 px corners — follows your accent color',
                 dark: 'yaru-dark',
                 light: 'yaru-light',
                 swatches: {
@@ -138,8 +138,8 @@ const THEME_GROUPS = [
             },
             {
                 id: 'elementary',
-                title: 'elementary OS',
-                subtitle: 'Pantheon-inspired 9 px frosted tray with Granite highlight bevel',
+                title: 'Slate Tray',
+                subtitle: 'Refined 9 px frosted tray with bevel highlight and crisp rounded tile',
                 dark: 'elementary-dark',
                 light: 'elementary-light',
                 swatches: {
@@ -774,7 +774,7 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
         resetGroup.add(resetRow);
 
         const aboutRow = new Adw.ActionRow({
-            title: 'About GNOME Dock',
+            title: 'About Shelf Dock',
             subtitle: `Version ${this.metadata['version-name'] ?? 'dev'} · By Danilo Salerno`,
             activatable: true,
         });
@@ -784,17 +784,17 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
         }));
         aboutRow.connect('activated', () => {
             const about = new Adw.AboutDialog({
-                application_name: this.metadata.name ?? 'GNOME Dock',
+                application_name: this.metadata.name ?? 'Shelf Dock',
                 application_icon: 'view-app-grid-symbolic',
                 developer_name: 'Danilo Salerno',
                 version: this.metadata['version-name'] ?? 'dev',
                 website: this.metadata.url ?? 'https://github.com/danilo-salerno-team-dot-blue/gnome-dock',
                 issue_url: 'https://github.com/danilo-salerno-team-dot-blue/gnome-dock/issues',
                 license_type: Gtk.License.GPL_3_0,
-                comments: 'A lightweight macOS-inspired 3D shelf and Adwaita dock for GNOME Shell 48–51.',
+                comments: 'A lightweight independent 3D shelf and classic dock extension for GNOME Shell 48–51.',
             });
             about.add_link(
-                'GNOME Extensions Page',
+                'Extensions Page',
                 'https://extensions.gnome.org/extension/12563/gnome-dock/'
             );
             about.add_link(

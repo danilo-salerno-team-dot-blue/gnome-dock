@@ -301,13 +301,13 @@ export class GnomeDock {
         const compact = iconSize < 36;
         const is3D = this._isShelf3D;
 
-        // Exact macOS Leopard / modern macOS icon rhythm (~12.5-13.6% visual gap)
+        // Balanced icon rhythm (~12.5-13.6% visual gap)
         const btnPad = compact ? 2 : 3;
         const spacing = 0;
         const slotSize = iconSize + btnPad * 2;
 
         // Dedicated indicator lane outside the button (prevents overlap at any icon size)
-        // On 3D shelves, give extra glass deck depth in front of the icons (true Leopard Z-depth)
+        // On 3D shelves, give extra glass deck depth in front of the icons (true angled Z-depth)
         const dotLane = is3D ? (compact ? 12 : 16) : 7;
 
         let borderStart = 0;
@@ -318,7 +318,7 @@ export class GnomeDock {
         let borderRadius = 0;
 
         if (is3D) {
-            // Keep outer icons hugging the ~61° Leopard trapezoid bevel (~22px max inset)
+            // Keep outer icons hugging the ~61° angled trapezoid bevel (~22px max inset)
             padMain = this._extendPanel ? 16 : (compact ? 18 : 24);
             padCrossStart = compact ? 8 : 10;
             // Anchor the sleeker front lip cleanly above the bottom monitor edge
@@ -615,7 +615,7 @@ export class GnomeDock {
                 if (!this._dockFixed)
                     this._updateVisibility();
             })],
-            // Continuous cursor-tracking macOS fisheye magnification (propagates all events)
+            // Continuous cursor-tracking capsule fisheye magnification (propagates all events)
             [this._actor, this._actor.connect('captured-event', (_a, event) => {
                 if (this._hoverAnimation && !this._isDragging && this._menuOpenCount === 0 &&
                     event.type() === Clutter.EventType.MOTION) {

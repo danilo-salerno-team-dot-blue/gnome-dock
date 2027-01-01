@@ -2,7 +2,7 @@ import Cairo from 'cairo';
 import {squirclePath} from './surface2d.js';
 
 /**
- * Render a crisp native GNOME / Adwaita-styled Show Applications squircle icon
+ * Render a crisp native GNOME / shell-styled Show Applications squircle icon
  * (translucent subtle bevel + clean 3x3 rounded dot grid honoring active accentRgb).
  */
 export function drawLaunchpadIcon(cr, w, h, opts = {}) {
@@ -31,7 +31,7 @@ export function drawLaunchpadIcon(cr, w, h, opts = {}) {
     cr.fill();
     cr.restore();
 
-    // Adwaita squircle tile body (dark slate on dark docks, light frosted neutral on light docks)
+    // shell squircle tile body (dark slate on dark docks, light frosted neutral on light docks)
     cr.save();
     squirclePath(cr, ox, oy, body, body, rad);
     const bg = new Cairo.LinearGradient(ox, oy, ox, oy + body);
@@ -48,7 +48,7 @@ export function drawLaunchpadIcon(cr, w, h, opts = {}) {
     cr.setSource(bg);
     cr.fillPreserve();
 
-    // Crisp Adwaita 1px subtle bevel border
+    // Crisp shell 1px subtle bevel border
     cr.setLineWidth(Math.max(1.0, size * 0.024));
     const rim = new Cairo.LinearGradient(ox, oy, ox, oy + body);
     if (active) {
@@ -88,7 +88,7 @@ export function drawLaunchpadIcon(cr, w, h, opts = {}) {
 
 /**
  * Render a clean modern squared translucent-glass Trash icon (inspired by
- * Windows 11's frosted glass bin proportions, tuned for GNOME / Adwaita).
+ * frosted glass bin proportions).
  */
 export function drawTrashIcon(cr, w, h, opts = {}) {
     const isEmpty = opts.isEmpty !== false;

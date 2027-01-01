@@ -7,7 +7,7 @@ SCHEMA_DIR := schemas
 SCHEMA_XML := $(SCHEMA_DIR)/org.gnome.shell.extensions.gnome-dock.gschema.xml
 SCHEMA_COMPILED := $(SCHEMA_DIR)/gschemas.compiled
 
-FILES := metadata.json stylesheet.css $(JS_FILES) $(SCHEMA_XML) $(SCHEMA_COMPILED)
+FILES := metadata.json LICENSE stylesheet.css $(JS_FILES) $(SCHEMA_XML) $(SCHEMA_COMPILED)
 
 .PHONY: all schemas check sync-docs build install uninstall enable disable prefs clean
 

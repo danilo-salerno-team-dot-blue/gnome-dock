@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.21.0] - 2027-01-01
+
+### Changed
+- **Independent branding & trademark-clean theme names**: renamed extension display name to **Shelf Dock** and replaced all third-party OS/brand references in user-facing names, metadata, docs, and comments with original descriptive theme names (*Liquid Glass*, *Neutral Dock*, *Slate Tray*, *Sharp Corners*, *Acrylic Bar*, *3D Glass Shelf*, *Matte Shelf*, *Classic*). Internal `uuid`, `settings-schema`, and enum nicks stay unchanged to preserve existing user settings and extensions.gnome.org updates.
+- **Included `LICENSE` in release bundle (`Makefile`)** and added an explicit independent-project `Disclaimer` section to `README.md`.
+
 ## [0.20.0] - 2027-01-01
 
 ### Added

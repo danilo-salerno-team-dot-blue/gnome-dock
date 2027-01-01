@@ -1,5 +1,5 @@
 /* ============================================================
- * GNOME Dock — 3D Glass Shelf (Dark & Light) / Adwaita Dark / Frosted Glass
+ * Shelf Dock — 3D Shelf & Flat Dock Themes
  * Geometry (padding, thickness, border-radius, dot lane) is driven from
  * dock.js _getLayoutMetrics() so JS bounds and CSS boxes never drift.
  * ============================================================ */
@@ -116,7 +116,7 @@
     background-color: rgba(190, 210, 240, 0.28);
 }
 
-/* Bottom 3D shelves draw the Leopard perspective dashed separator in Cairo */
+/* Bottom 3D shelves draw the perspective dashed separator in Cairo */
 .gd-style-shelf-3d.gd-pos-bottom .gd-separator,
 .gd-style-shelf-3d.gd-pos-bottom .gd-running-separator {
     background-color: transparent;
@@ -518,7 +518,7 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.50);
 }
 
-/* ---------- COSMIC (SYSTEM76-INSPIRED ARCHITECTURAL PILL) ---------- */
+/* ---------- SHARP CORNERS (ARCHITECTURAL PILL) ---------- */
 
 .gd-style-cosmic-dark {
     border: 1px solid st-transparentize(-st-accent-color, 0.45);
@@ -548,7 +548,7 @@
     border: 1px solid rgba(0, 0, 0, 0.18);
 }
 
-/* Horizontal pill indicators matching COSMIC desktop */
+/* Horizontal pill indicators for sharp-corner theme */
 .gd-style-cosmic .gd-dot {
     width: 6px;
     height: 3px;
@@ -565,7 +565,7 @@
     border-radius: 2px;
 }
 
-/* ---------- FLUENT / MICA (WINDOWS 11-INSPIRED TASKBAR) ---------- */
+/* ---------- ACRYLIC BAR (ROUNDED-SQUARE TILES) ---------- */
 
 .gd-style-fluent-dark {
     border: 1px solid rgba(255, 255, 255, 0.11);
@@ -622,7 +622,7 @@
     border-radius: 999px;
 }
 
-/* ---------- UBUNTU YARU (UBUNTU-DOCK GEOMETRY, NEUTRAL SURFACE, SYSTEM ACCENT) ---------- */
+/* ---------- NEUTRAL DOCK (CLEAN MATTE SURFACE, SYSTEM ACCENT) ---------- */
 
 .gd-style-yaru-dark .gd-app-button:hover {
     background-color: rgba(255, 255, 255, 0.10);
@@ -658,7 +658,7 @@
     background-color: rgba(0, 0, 0, 0.16);
 }
 
-/* ---------- MODERN MACOS (LIQUID GLASS / SEQUOIA CAPSULE) ---------- */
+/* ---------- LIQUID GLASS (TRANSLUCENT CAPSULE) ---------- */
 
 .gd-style-macos-dark {
     border: 1px solid rgba(255, 255, 255, 0.16);
@@ -674,7 +674,7 @@
         0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
-/* Frameless hover/focus — let macOS wave magnification do the talking */
+/* Frameless hover/focus — let wave magnification do the talking */
 .gd-style-macos .gd-app-button:hover,
 .gd-style-macos .gd-app-button.gd-focused {
     background-color: transparent;
@@ -715,7 +715,7 @@
     color: rgba(34, 38, 46, 0.86);
 }
 
-/* ---------- ELEMENTARY OS (INSPIRED BY elementary/dock Application.css) ---------- */
+/* ---------- SLATE TRAY (REFINED FROSTED TRAY) ---------- */
 
 .gd-style-elementary-light {
     border: 1px solid rgba(0, 0, 0, 0.24);

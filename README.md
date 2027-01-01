@@ -1,10 +1,10 @@
-# GNOME Dock
+# Shelf Dock
 
-![GNOME Dock — 3D Glass Shelf Dark](assets/ego-hero-dark.png)
+![Shelf Dock — 3D Glass Shelf Dark](assets/ego-hero-dark.png)
 
-A lightweight, native-feeling desktop dock for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2, `2880×1800 @ 120 Hz + VRR / 1.5×`). It replaces the built-in Overview dash with **native Adwaita chrome**, **live system accent & Light/Dark sync**, **VSync-locked wave magnification**, and **24 Dark & Light themes** rendered in HiDPI Cairo.
+A lightweight, independent desktop dock extension for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2, `2880×1800 @ 120 Hz + VRR / 1.5×`). It replaces the built-in Overview dash with **native shell styling**, **live system accent & Light/Dark sync**, **VSync-locked wave magnification**, and **24 Dark & Light themes** rendered in HiDPI Cairo.
 
-[![Install on GNOME Extensions](https://img.shields.io/badge/GNOME%20Extensions-Install%20GNOME%20Dock-4A86CF?style=flat-square&logo=gnome&logoColor=white)](https://extensions.gnome.org/extension/12563/gnome-dock/)
+[![Install on GNOME Extensions](https://img.shields.io/badge/GNOME%20Extensions-Install%20Shelf%20Dock-4A86CF?style=flat-square&logo=gnome&logoColor=white)](https://extensions.gnome.org/extension/12563/gnome-dock/)
 [![Latest Release](https://img.shields.io/github/v/tag/danilo-salerno-team-dot-blue/gnome-dock?style=flat-square&label=version)](https://github.com/danilo-salerno-team-dot-blue/gnome-dock/releases)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPLv3%2B-blue?style=flat-square)](LICENSE)
 
@@ -12,11 +12,11 @@ A lightweight, native-feeling desktop dock for **GNOME Shell 48–51** (tested o
 
 | Area | What you get |
 | --- | --- |
-| **Themes** | **24 themes / 12 Dark & Light families** — 3D Glass, Wood, Brushed Metal, Matte Adwaita, Adwaita, Frosted, macOS Liquid Glass, Ubuntu Yaru, elementary OS, COSMIC, Fluent / Mica, Floating Minimal |
-| **Native GNOME 51** | `.dash-label` tooltip pill, Adwaita `#e01b24` badges, live `accent-color` (all 9 GNOME accents), `follow-color-scheme` auto Dark/Light, Reduced Motion (`enable-animations`), High Contrast borders |
+| **Themes** | **24 themes / 12 Dark & Light families** — 3D Glass, Wood, Brushed Metal, Matte Shelf, Classic, Frosted, Liquid Glass, Neutral Dock, Slate Tray, Sharp Corners, Acrylic Bar, Floating Minimal |
+| **Native Integration** | Matches shell `.dash-label` tooltip pills and badges, live `accent-color` (all 9 system accents), `follow-color-scheme` auto Dark/Light, Reduced Motion (`enable-animations`), High Contrast borders |
 | **Motion & HiDPI** | VSync-locked `Clutter.Timeline` wave magnification (`60–240 Hz`), zero-layout `120 Hz` loop, live drag-and-drop icon parting & glowing insertion bar, exact fractional scaling (`1×–2×`) |
-| **Badges & Progress** | Unity `LauncherEntry` (`count`, `urgent`, `progress`) + native `Main.messageTray` unread fallback, `3 px` download/copy progress bar, subtle `urgent` hop |
-| **Layout & Control** | Bottom / Left / Right, floating or full-edge panel, fixed struts or intellihide, multi-monitor, native `AppMenu`, `Super + 1–9`, scroll-to-cycle, vector **Trash** & **Show Applications** |
+| **Badges & Progress** | `LauncherEntry` D-Bus (`count`, `urgent`, `progress`) + native `Main.messageTray` unread fallback, `3 px` download/copy progress bar, subtle `urgent` hop |
+| **Layout & Control** | Bottom / Left / Right, floating or full-edge panel, configurable `edge-margin` (`0–48 px`), fixed struts or intellihide, multi-monitor, native `AppMenu`, `Super + 1–9`, scroll-to-cycle, vector **Trash** & **Show Applications** |
 
 ## Quick Install
 
@@ -31,11 +31,11 @@ make check && make install
 
 On Wayland, log out and log back in once so GNOME Shell discovers the extension, then run `make enable` and `make prefs`.
 
-> **Compatibility:** GNOME Shell **48, 49, 50, 51** on Wayland and X11. Disable other dock extensions (e.g. Dash to Dock) so two docks do not overlap.
+> **Compatibility:** GNOME Shell **48, 49, 50, 51** on Wayland and X11. Disable other dock extensions so two docks do not overlap.
 
 ## Theme Preview
 
-![GNOME Dock theme showcase](assets/showcase.png)
+![Shelf Dock theme showcase](assets/showcase.png)
 
 See [docs/themes.md](docs/themes.md) for the full 24-theme catalog, individual previews, and modern Cairo surface showcase.
 
@@ -44,9 +44,13 @@ See [docs/themes.md](docs/themes.md) for the full 24-theme catalog, individual p
 | Document | Contents |
 | --- | --- |
 | **[docs/themes.md](docs/themes.md)** | Full catalog of all 12 families / 24 Dark & Light themes and screenshot gallery |
-| **[docs/configuration.md](docs/configuration.md)** | All 16 GSettings keys, shortcuts, accessibility & blur notes, module map, development & releasing |
+| **[docs/configuration.md](docs/configuration.md)** | All 17 GSettings keys, shortcuts, accessibility & blur notes, module map, development & releasing |
 | **[docs/architecture.html](docs/architecture.html)** | Interactive runtime architecture diagram ([SVG](assets/architecture.svg) · [PNG](assets/architecture.png)) |
-| **[CHANGELOG.md](CHANGELOG.md)** | Release history (`v0.20.0`) |
+| **[CHANGELOG.md](CHANGELOG.md)** | Release history (`v0.21.0`) |
+
+## Disclaimer
+
+**Shelf Dock** is an independent community project and is **not affiliated with, endorsed by, or sponsored by the GNOME Foundation** or any operating system vendor. All source code, Cairo surfaces, icons, and theme artwork in this repository are original.
 
 ## License
 
