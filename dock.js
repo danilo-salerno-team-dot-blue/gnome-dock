@@ -309,8 +309,8 @@ export class ShelfDock {
         const slotSize = iconSize + btnPad * 2;
 
         // Dedicated indicator lane outside the button (prevents overlap at any icon size)
-        // On 3D shelves, give extra glass deck depth in front of the icons (true angled Z-depth)
-        const dotLane = is3D ? (compact ? 12 : 16) : 7;
+        // On 3D shelves, keep the deck compact and sleek like an angled glass tray
+        const dotLane = is3D ? (compact ? 10 : 12) : 7;
 
         let borderStart = 0;
         let borderEnd = 0;
@@ -320,11 +320,11 @@ export class ShelfDock {
         let borderRadius = 0;
 
         if (is3D) {
-            // Keep outer icons hugging the ~61° angled trapezoid bevel (~22px max inset)
-            padMain = this._extendPanel ? 16 : (compact ? 18 : 24);
-            padCrossStart = compact ? 8 : 10;
-            // Anchor the sleeker front lip cleanly above the bottom monitor edge
-            padCrossEnd = compact ? 3 : 4;
+            // Keep outer icons hugging the ~54° angled trapezoid bevel
+            padMain = this._extendPanel ? 16 : (compact ? 14 : 18);
+            padCrossStart = compact ? 6 : 8;
+            // Anchor the sleek front lip cleanly flush to the monitor edge
+            padCrossEnd = compact ? 2 : 3;
         } else if (this._dockStyle.startsWith('minimal')) {
             borderStart = 0;
             borderEnd = 0;
@@ -1612,14 +1612,14 @@ export class ShelfDock {
             y_expand: this._isVertical,
         });
         if (this._isShelf3D) {
-            // Seat glowing orbs dead-center on the sleek 7-9px front bevel lip face
-            const lipPad = m.compact ? 2 : 3;
+            // Seat glowing orbs dead-center on the sleek 6-8px front bevel lip face
+            const lipShift = m.compact ? 4 : 6;
             if (this._position === 'left')
-                box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-left: ${lipPad}px;`);
+                box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-right: ${lipShift}px;`);
             else if (this._position === 'right')
-                box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-right: ${lipPad}px;`);
+                box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-left: ${lipShift}px;`);
             else
-                box.set_style(`height: ${m.dotLane}px; min-height: ${m.dotLane}px; padding-bottom: ${lipPad}px;`);
+                box.set_style(`height: ${m.dotLane}px; min-height: ${m.dotLane}px; padding-top: ${lipShift}px;`);
         } else {
             box.set_style(
                 this._isVertical
