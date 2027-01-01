@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.19.0] - 2027-01-01
+
+### Improved
+- **Squared translucent-glass Trash icon (`icons.js`)**: redesigned as a modern frosted-glass trapezoidal bin with rounded bottom corners, diagonal glass sheen, subtle vertical ribs, and folded paper sheets visible *through* the translucent front wall (and peeking above the rim) when non-empty.
+- **Exact 1:1 Trash & Show Applications icon proportions (`dock.js`, `icons.js`)**: matched both footer icons to full `effectiveIconSize` (`1.00×`, reducing `Show Applications` internal pad from `0.06` → `0.02` and widening Trash to `78% × 80%`) so they align visually flush with neighboring app icons.
+
 ## [0.18.2] - 2027-01-01
 
 ### Fixed

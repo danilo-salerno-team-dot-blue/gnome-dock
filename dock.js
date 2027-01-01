@@ -1237,7 +1237,7 @@ export class GnomeDock {
             : `height: ${m.dotLane}px; min-height: ${m.dotLane}px;`;
 
         if (this._trashIcon && this._trashButton) {
-            const size = Math.min(m.slotSize - 2, Math.max(18, Math.round(this._effectiveIconSize * 0.96)));
+            const size = Math.min(m.slotSize, Math.max(18, Math.round(this._effectiveIconSize)));
             this._trashIcon.set_size(size, size);
             this._trashIcon.queue_repaint();
             this._trashButton.set_style(btnStyle);
@@ -1245,7 +1245,7 @@ export class GnomeDock {
         }
 
         if (this._appsIcon && this._appsButton) {
-            const tileSize = Math.min(m.slotSize - 2, Math.max(20, Math.round(this._effectiveIconSize * 0.92)));
+            const tileSize = Math.min(m.slotSize, Math.max(20, Math.round(this._effectiveIconSize)));
             this._appsIcon.set_size(tileSize, tileSize);
             this._appsIcon.queue_repaint();
             this._appsButton.set_style(btnStyle);
@@ -2220,7 +2220,7 @@ export class GnomeDock {
 
     _addTrashButton() {
         const m = this._getLayoutMetrics();
-        const iconSize = Math.min(m.slotSize - 2, Math.max(18, Math.round(this._effectiveIconSize * 0.96)));
+        const iconSize = Math.min(m.slotSize, Math.max(18, Math.round(this._effectiveIconSize)));
 
         this._trashWrapper = this._createItemContainer();
 
@@ -2312,7 +2312,7 @@ export class GnomeDock {
 
     _addShowAppsButton() {
         const m = this._getLayoutMetrics();
-        const tileSize = Math.min(m.slotSize - 2, Math.max(20, Math.round(this._effectiveIconSize * 0.92)));
+        const tileSize = Math.min(m.slotSize, Math.max(20, Math.round(this._effectiveIconSize)));
 
         this._appsWrapper = this._createItemContainer();
 

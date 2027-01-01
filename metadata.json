@@ -2,7 +2,7 @@
   "uuid": "gnome-dock@danilo-salerno.github.io",
   "name": "GNOME Dock",
   "description": "A lightweight GNOME Shell 48–51 dock that replaces the built-in Overview dash with native Adwaita chrome, live GNOME system accent sync, VSync-locked wave magnification, intellihide, native & Unity unread badges, live Trash, and Libadwaita preferences — featuring 24 Dark & Light themes across 3D Glass, Wood, Brushed Metal, Matte Adwaita, Adwaita, Frosted, macOS Liquid Glass, Ubuntu Yaru, elementary OS, COSMIC, Fluent, and Floating Minimal.",
-  "version-name": "0.18.2",
+  "version-name": "0.19.0",
   "shell-version": [
     "48",
     "49",

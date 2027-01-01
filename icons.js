@@ -13,11 +13,11 @@ export function drawLaunchpadIcon(cr, w, h, opts = {}) {
     if (size < 8)
         return;
 
-    const pad = size * 0.06;
+    const pad = size * 0.02;
     const body = size - pad * 2;
     const ox = (w - body) / 2;
     const oy = (h - body) / 2;
-    const rad = body * 0.25;
+    const rad = body * 0.24;
 
     // Soft outer contact shadow (and subtle accent ring when App Grid is open)
     cr.save();
@@ -87,8 +87,8 @@ export function drawLaunchpadIcon(cr, w, h, opts = {}) {
 }
 
 /**
- * Render a clean modern Adwaita-styled cylindrical Trash icon
- * (matte cool slate/silver palette, crisp bevel rim, folded notes when non-empty).
+ * Render a clean modern squared translucent-glass Trash icon (inspired by
+ * Windows 11's frosted glass bin proportions, tuned for GNOME / Adwaita).
  */
 export function drawTrashIcon(cr, w, h, opts = {}) {
     const isEmpty = opts.isEmpty !== false;
@@ -98,106 +98,151 @@ export function drawTrashIcon(cr, w, h, opts = {}) {
         return;
 
     const cx = w / 2;
-    const topY = h * 0.20;
-    const botY = h * 0.89;
-    const topRx = size * 0.32;
-    const botRx = size * 0.255;
-    const rimRy = size * 0.062;
+    const topY = h * 0.14;
+    const botY = h * 0.92;
+    const topW = size * 0.78;
+    const botW = size * 0.64;
+    const lipH = size * 0.105;
+    const topL = cx - topW / 2;
+    const topR = cx + topW / 2;
+    const botL = cx - botW / 2;
+    const botR = cx + botW / 2;
+    const crBot = size * 0.085;
+    const crLip = size * 0.042;
 
-    // Ground contact shadow
+    const drawBinBody = () => {
+        const bodyTop = topY + lipH * 0.78;
+        cr.newPath();
+        cr.moveTo(topL + size * 0.03, bodyTop);
+        cr.lineTo(botL, botY - crBot);
+        cr.curveTo(botL, botY, botL, botY, botL + crBot, botY);
+        cr.lineTo(botR - crBot, botY);
+        cr.curveTo(botR, botY, botR, botY, botR, botY - crBot);
+        cr.lineTo(topR - size * 0.03, bodyTop);
+        cr.closePath();
+    };
+
+    // Soft grounded shadow under bin base
     cr.save();
-    cr.translate(cx, botY + size * 0.025);
-    cr.scale(botRx * 1.02, size * 0.038);
+    cr.translate(cx, botY + size * 0.015);
+    cr.scale(botW * 0.48, size * 0.032);
     cr.arc(0, 0, 1, 0, Math.PI * 2);
     cr.restore();
-    cr.setSourceRGBA(0, 0, 0, isLight ? 0.16 : 0.32);
+    cr.setSourceRGBA(0, 0, 0, isLight ? 0.18 : 0.36);
     cr.fill();
 
-    // Inner bin opening cavity
+    // Subtle frosted rear glass wall (so empty bin reads cleanly as translucent)
     cr.save();
-    cr.translate(cx, topY);
-    cr.scale(topRx * 0.92, rimRy * 0.92);
-    cr.arc(0, 0, 1, 0, Math.PI * 2);
-    cr.restore();
-    const cav = new Cairo.LinearGradient(cx, topY - rimRy, cx, topY + rimRy);
-    cav.addColorStopRGBA(0, 0.14, 0.15, 0.17, 0.94);
-    cav.addColorStopRGBA(1, 0.38, 0.40, 0.44, 0.88);
-    cr.setSource(cav);
+    drawBinBody();
+    const back = new Cairo.LinearGradient(topL, topY, botR, botY);
+    if (isLight) {
+        back.addColorStopRGBA(0.0, 0.70, 0.75, 0.82, 0.44);
+        back.addColorStopRGBA(1.0, 0.56, 0.61, 0.69, 0.56);
+    } else {
+        back.addColorStopRGBA(0.0, 0.38, 0.43, 0.52, 0.42);
+        back.addColorStopRGBA(1.0, 0.24, 0.28, 0.35, 0.56);
+    }
+    cr.setSource(back);
     cr.fill();
+    cr.restore();
 
-    // Crisp folded paper notes peeking cleanly out when non-empty
+    // Crisp folded paper sheets visible *inside* the glass bin and peeking above the rim when full
     if (!isEmpty) {
-        const sheets = [
-            {dx: -0.11, dy: -0.02, w: 0.20, h: 0.16, rot: -0.22, c: [0.95, 0.96, 0.97]},
-            {dx: 0.11, dy: -0.01, w: 0.19, h: 0.15, rot: 0.26, c: [0.87, 0.89, 0.92]},
-            {dx: 0.00, dy: -0.05, w: 0.22, h: 0.17, rot: 0.04, c: [1.00, 1.00, 1.00]},
+        // Papers peeking above rim
+        const topPapers = [
+            {dx: -0.14, dy: -0.025, pw: 0.28, ph: 0.19, rot: -0.20, c: [0.95, 0.96, 0.98]},
+            {dx: 0.12, dy: -0.015, pw: 0.27, ph: 0.18, rot: 0.22, c: [0.89, 0.91, 0.95]},
+            {dx: -0.01, dy: -0.045, pw: 0.30, ph: 0.21, rot: 0.04, c: [1.00, 1.00, 1.00]},
         ];
-        for (const s of sheets) {
+        for (const p of topPapers) {
             cr.save();
-            cr.translate(cx + s.dx * size, topY + s.dy * size);
-            cr.rotate(s.rot);
-            squirclePath(cr, (-s.w * size) / 2, (-s.h * size) / 2, s.w * size, s.h * size, size * 0.025);
-            cr.setSourceRGBA(s.c[0], s.c[1], s.c[2], 1.0);
+            cr.translate(cx + p.dx * size, topY + lipH * 0.55 + p.dy * size);
+            cr.rotate(p.rot);
+            squirclePath(cr, (-p.pw * size) / 2, (-p.ph * size) / 2, p.pw * size, p.ph * size, size * 0.03);
+            cr.setSourceRGBA(p.c[0], p.c[1], p.c[2], 0.96);
             cr.fillPreserve();
             cr.setSourceRGBA(0, 0, 0, 0.10);
             cr.setLineWidth(Math.max(0.6, size * 0.012));
             cr.stroke();
             cr.restore();
         }
+        // Papers seen softly through the translucent front glass
+        cr.save();
+        drawBinBody();
+        cr.clip();
+        const innerPapers = [
+            {dx: -0.12, dy: 0.56, pw: 0.36, ph: 0.32, rot: -0.18, a: 0.72},
+            {dx: 0.14, dy: 0.62, pw: 0.34, ph: 0.30, rot: 0.21, a: 0.65},
+            {dx: 0.01, dy: 0.48, pw: 0.38, ph: 0.30, rot: 0.05, a: 0.78},
+        ];
+        for (const p of innerPapers) {
+            cr.save();
+            cr.translate(cx + p.dx * size, p.dy * h);
+            cr.rotate(p.rot);
+            squirclePath(cr, (-p.pw * size) / 2, (-p.ph * size) / 2, p.pw * size, p.ph * size, size * 0.035);
+            cr.setSourceRGBA(0.95, 0.97, 1.00, p.a);
+            cr.fill();
+            cr.restore();
+        }
+        cr.restore();
     }
 
-    // Tapered Adwaita matte slate-silver cylinder body
-    const bodyPath = () => {
-        cr.newPath();
-        cr.moveTo(cx - topRx, topY);
-        cr.lineTo(cx - botRx, botY);
-        cr.curveTo(cx - botRx * 0.65, botY + rimRy * 0.85, cx + botRx * 0.65, botY + rimRy * 0.85, cx + botRx, botY);
-        cr.lineTo(cx + topRx, topY);
-        cr.curveTo(cx + topRx * 0.65, topY + rimRy * 1.1, cx - topRx * 0.65, topY + rimRy * 1.1, cx - topRx, topY);
-        cr.closePath();
-    };
-
+    // Front translucent frosted glass wall + subtle diagonal specular sheen
     cr.save();
-    bodyPath();
-    const cyl = new Cairo.LinearGradient(cx - topRx, topY, cx + topRx, topY);
+    drawBinBody();
+    const glass = new Cairo.LinearGradient(topL, topY, botR, botY);
     if (isLight) {
-        cyl.addColorStopRGBA(0.00, 0.72, 0.74, 0.78, 0.96);
-        cyl.addColorStopRGBA(0.32, 0.89, 0.90, 0.93, 0.98);
-        cyl.addColorStopRGBA(0.68, 0.68, 0.71, 0.75, 0.96);
-        cyl.addColorStopRGBA(1.00, 0.56, 0.58, 0.63, 0.97);
+        glass.addColorStopRGBA(0.00, 0.96, 0.98, 1.00, 0.58);
+        glass.addColorStopRGBA(0.42, 0.84, 0.88, 0.94, 0.42);
+        glass.addColorStopRGBA(1.00, 0.72, 0.77, 0.86, 0.56);
     } else {
-        cyl.addColorStopRGBA(0.00, 0.58, 0.60, 0.65, 0.95);
-        cyl.addColorStopRGBA(0.32, 0.80, 0.82, 0.86, 0.97);
-        cyl.addColorStopRGBA(0.68, 0.52, 0.54, 0.59, 0.95);
-        cyl.addColorStopRGBA(1.00, 0.37, 0.39, 0.43, 0.96);
+        glass.addColorStopRGBA(0.00, 0.86, 0.91, 0.98, 0.40);
+        glass.addColorStopRGBA(0.45, 0.58, 0.65, 0.76, 0.28);
+        glass.addColorStopRGBA(1.00, 0.38, 0.44, 0.54, 0.46);
     }
-    cr.setSource(cyl);
+    cr.setSource(glass);
     cr.fillPreserve();
 
-    // Clean vertical Adwaita recess stripes
+    // Diagonal glass reflection highlight & vertical glass panel ribs
     cr.clip();
-    cr.setLineWidth(Math.max(1.0, size * 0.022));
-    for (let i = -2; i <= 2; i++) {
-        const f = i / 3.4;
-        cr.moveTo(cx + topRx * f, topY + rimRy * 0.9);
-        cr.lineTo(cx + botRx * f, botY + rimRy * 0.1);
-        cr.setSourceRGBA(0, 0, 0, 0.14);
+    const sheen = new Cairo.LinearGradient(topL, topY, topL + topW * 0.52, botY);
+    sheen.addColorStopRGBA(0.0, 1, 1, 1, isLight ? 0.48 : 0.32);
+    sheen.addColorStopRGBA(0.55, 1, 1, 1, isLight ? 0.14 : 0.08);
+    sheen.addColorStopRGBA(1.0, 1, 1, 1, 0.0);
+    cr.setSource(sheen);
+    cr.rectangle(topL, topY, topW * 0.55, botY - topY);
+    cr.fill();
+
+    cr.setLineWidth(Math.max(0.8, size * 0.018));
+    for (const f of [-0.22, 0.0, 0.22]) {
+        cr.moveTo(cx + topW * f, topY + lipH * 1.15);
+        cr.lineTo(cx + botW * f, botY - size * 0.07);
+        cr.setSourceRGBA(1, 1, 1, isLight ? 0.34 : 0.20);
         cr.stroke();
     }
     cr.restore();
 
-    // Crisp outer rim stroke & matte top collar
-    bodyPath();
-    cr.setLineWidth(Math.max(0.8, size * 0.018));
-    cr.setSourceRGBA(1, 1, 1, isLight ? 0.55 : 0.28);
+    // Crisp outer glass body rim
+    drawBinBody();
+    cr.setLineWidth(Math.max(1.0, size * 0.022));
+    cr.setSourceRGBA(1, 1, 1, isLight ? 0.78 : 0.48);
     cr.stroke();
 
+    // Sleek rounded-square frosted glass top rim / collar
     cr.save();
-    cr.translate(cx, topY);
-    cr.scale(topRx, rimRy);
-    cr.arc(0, 0, 1, 0, Math.PI * 2);
-    cr.restore();
-    cr.setLineWidth(Math.max(1.2, size * 0.032));
-    cr.setSourceRGBA(isLight ? 0.94 : 0.84, isLight ? 0.95 : 0.86, isLight ? 0.97 : 0.89, 0.90);
+    squirclePath(cr, topL - size * 0.02, topY, topW + size * 0.04, lipH, crLip);
+    const lip = new Cairo.LinearGradient(topL, topY, topL, topY + lipH);
+    if (isLight) {
+        lip.addColorStopRGBA(0, 0.99, 1.00, 1.00, 0.94);
+        lip.addColorStopRGBA(1, 0.80, 0.84, 0.90, 0.90);
+    } else {
+        lip.addColorStopRGBA(0, 0.86, 0.90, 0.96, 0.78);
+        lip.addColorStopRGBA(1, 0.52, 0.58, 0.68, 0.72);
+    }
+    cr.setSource(lip);
+    cr.fillPreserve();
+    cr.setLineWidth(Math.max(0.9, size * 0.020));
+    cr.setSourceRGBA(1, 1, 1, isLight ? 0.92 : 0.65);
     cr.stroke();
+    cr.restore();
 }
