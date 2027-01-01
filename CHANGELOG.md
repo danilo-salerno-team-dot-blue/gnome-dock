@@ -4,6 +4,15 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.16.1] - 2027-01-01
+
+### Improved
+- **Native GNOME 51 / Libadwaita chrome alignment (`stylesheet.css`, `icons.js`, `dock.js`)**:
+  - Restyled `.gd-tooltip` to match GNOME Shell 51's native **`.dash-label` pill** (`rgba(0, 0, 0, 0.90)`, `border: 1px solid rgba(255, 255, 255, 0.10)`, `border-radius: 999px`, `padding: 6px 12px`, no speech-bubble tail) while keeping live `120 Hz` tracking.
+  - Restyled `.gd-badge` from iOS `#ff3b30` to Adwaita destructive red **`#e01b24`**.
+  - Redesigned **Show Applications** (`icons.js`) as a crisp **Adwaita 3×3 rounded dot-grid squircle** (matching `view-app-grid-symbolic`) honoring the active `accentRgb` when the App Grid is open.
+  - Refined **Trash** (`icons.js`) into a clean **Adwaita matte-slate cylindrical bin** with recessed vertical stripes and folded paper notes when non-empty.
+
 ## [0.16.0] - 2027-01-01
 
 ### Fixed

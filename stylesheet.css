@@ -306,9 +306,9 @@
 /* ---------- UNREAD BADGE & DRAG-TO-REORDER ---------- */
 
 .gd-badge {
-    background-color: #ff3b30;
+    background-color: #e01b24;
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 999px;
     padding: 0 5px;
     min-width: 18px;
@@ -318,7 +318,7 @@
     font-size: 0.72em;
     font-weight: 700;
     text-align: center;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.44);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.40);
 }
 
 .gd-badge-urgent {
@@ -779,19 +779,20 @@
     border: 1px solid rgba(0, 0, 0, 0.20);
 }
 
-/* ---------- TOOLTIP (frosted macOS-inspired floating label pill + tail) ---------- */
+/* ---------- TOOLTIP (native GNOME 51 .dash-label pill) ---------- */
 
 .gd-tooltip-box {
     background-color: transparent;
 }
 
 .gd-tooltip {
-    background-color: rgba(34, 34, 44, 0.80);
-    color: rgba(255, 255, 255, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 9px;
-    padding: 5px 12px;
+    background-color: rgba(0, 0, 0, 0.90);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 999px;
+    padding: 6px 12px;
     font-size: 0.91em;
     font-weight: 500;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }

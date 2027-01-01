@@ -508,41 +508,9 @@ export class GnomeDock {
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
-        this._tooltipArrow = new St.DrawingArea({
-            width: this._isVertical ? 6 : 12,
-            height: this._isVertical ? 12 : 6,
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this._tooltipArrowRepaintId = this._tooltipArrow.connect('repaint', area => {
-            const cr = area.get_context();
-            const [aw, ah] = area.get_surface_size();
-            cr.newPath();
-            if (this._position === 'left') {
-                cr.moveTo(aw, 0);
-                cr.lineTo(0, ah / 2);
-                cr.lineTo(aw, ah);
-            } else if (this._position === 'right') {
-                cr.moveTo(0, 0);
-                cr.lineTo(aw, ah / 2);
-                cr.lineTo(0, ah);
-            } else {
-                cr.moveTo(0, 0);
-                cr.lineTo(aw / 2, ah);
-                cr.lineTo(aw, 0);
-            }
-            cr.closePath();
-            cr.setSourceRGBA(34 / 255, 34 / 255, 44 / 255, 0.80);
-            cr.fill();
-            cr.$dispose();
-        });
-        if (this._position === 'left') {
-            this._tooltipBox.add_child(this._tooltipArrow);
-            this._tooltipBox.add_child(this._tooltip);
-        } else {
-            this._tooltipBox.add_child(this._tooltip);
-            this._tooltipBox.add_child(this._tooltipArrow);
-        }
+        this._tooltipArrow = null;
+        this._tooltipArrowRepaintId = 0;
+        this._tooltipBox.add_child(this._tooltip);
         Main.layoutManager.uiGroup.add_child(this._tooltipBox);
 
         this._dropIndicator = new St.Widget({
@@ -617,6 +585,7 @@ export class GnomeDock {
         this._applySurfaceStyle();
         this._shelfCanvas?.queue_repaint();
         this._surfaceCanvas?.queue_repaint();
+        this._appsIcon?.queue_repaint();
     }
 
     _syncBlurEffect() {
@@ -2209,6 +2178,7 @@ export class GnomeDock {
             drawLaunchpadIcon(cr, w, h, {
                 isLight: this._isLightStyle(),
                 active,
+                accentRgb: this._getAccentRgb(),
             });
             cr.$dispose();
         });
