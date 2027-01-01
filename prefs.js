@@ -127,12 +127,12 @@ const THEME_GROUPS = [
             {
                 id: 'yaru',
                 title: 'Ubuntu Yaru',
-                subtitle: 'Aubergine-charcoal & warm stone with Canonical #E95420 orange dots',
+                subtitle: 'Clean ubuntu-dock surface, spacing & padding — follows your accent color',
                 dark: 'yaru-dark',
                 light: 'yaru-light',
                 swatches: {
-                    dark: [[0.17, 0.03, 0.12], [0.91, 0.33, 0.13]],
-                    light: [[0.97, 0.96, 0.95], [0.91, 0.33, 0.13]],
+                    dark: [[0.14, 0.14, 0.14], [0.85, 0.85, 0.87]],
+                    light: [[0.96, 0.96, 0.96], [0.22, 0.22, 0.24]],
                 },
                 is3D: false,
             },
@@ -256,7 +256,7 @@ function createSwatch(getColors, is3D, isMinimal = false, getStyleNick = null) {
                 style: nick,
                 borderRadius: isYaru || nick.startsWith('elementary') || nick.startsWith('fluent') ? 5 : 8,
                 extendPanel: false,
-                accentRgb: isYaru ? [0.91, 0.33, 0.13] : [0.21, 0.52, 0.89],
+                accentRgb: [0.21, 0.52, 0.89],
             });
             cr.restore();
             // Tiny representative running dot inside the mini-dock preview

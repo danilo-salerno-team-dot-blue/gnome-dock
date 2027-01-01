@@ -37,7 +37,7 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 9. **Fluent / Mica (Dark & Light)** (`fluent-dark`, `fluent-light`) — Windows 11-inspired acrylic bar, rounded-square tiles, and centered dash bar indicators (`14×3 / 6×3 px`).
 10. **elementary OS (Dark & Light)** (`elementary-dark`, `elementary-light`) — Pantheon-inspired `9 px` frosted tray with Granite bevel highlight, `9 px` floating lift, and tactile rounded-square Show Apps tile.
 11. **macOS Liquid Glass (Dark & Light)** (`macos-dark`, `macos-light`) — modern macOS smoked / airy translucent capsule with generous squircle corners, frameless hover magnification, thin hairline separator, and `4×4 px` running dots.
-12. **Ubuntu Yaru (Dark & Light)** (`yaru-dark`, `yaru-light`) — Canonical aubergine-charcoal and warm stone-cream with tight `10 px` corners and built-in `#E95420` orange dots & focus tint.
+12. **Ubuntu Yaru (Dark & Light)** (`yaru-dark`, `yaru-light`) — clean `ubuntu-dock` style surface, `12 px` corners, and airy side padding that follows your selected accent color.
 13. **Floating Minimal (Dark & Light)** (`minimal-dark`, `minimal-light`) — zero background or border; icons and crisp high-contrast indicator dots float straight on the wallpaper.
 
 ## Features

@@ -349,8 +349,8 @@ export class GnomeDock {
             borderEnd = this._extendPanel ? 0 : 1;
             padCrossStart = compact ? 5 : 6;
             padCrossEnd = compact ? 3 : 4;
-            borderRadius = this._extendPanel ? 0 : 10;
-            padMain = this._extendPanel ? 10 : (compact ? 6 : 8);
+            borderRadius = this._extendPanel ? 0 : 12;
+            padMain = this._extendPanel ? 10 : (compact ? 8 : 10);
         } else if (this._dockStyle.startsWith('elementary')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
@@ -688,8 +688,6 @@ export class GnomeDock {
     }
 
     _getAccentRgb() {
-        if (this._dockStyle.startsWith('yaru'))
-            return [0.91, 0.33, 0.13]; // Canonical Ubuntu Orange #E95420
         if (this._accentStyle === 'blue')
             return GNOME_ACCENT_RGB.blue;
         if (this._accentStyle === 'orange')

@@ -83,23 +83,23 @@ function getPalette(style, alpha, accentRgb) {
         };
     case 'yaru-dark':
         return {
-            top: [0.17, 0.03, 0.12, alpha * 0.90],
-            bot: [0.12, 0.11, 0.13, alpha * 0.94],
-            sheen: 0.06,
-            outer: [0.0, 0.0, 0.0, 0.50],
-            fresnelTop: [0.91, 0.33, 0.13, 0.24],
-            fresnelMid: [1.0, 1.0, 1.0, 0.08],
-            fresnelBot: [1.0, 1.0, 1.0, 0.08],
+            top: [0.14, 0.14, 0.14, alpha * 0.88],
+            bot: [0.11, 0.11, 0.11, alpha * 0.92],
+            sheen: 0.02,
+            outer: [0.0, 0.0, 0.0, 0.48],
+            fresnelTop: [1.0, 1.0, 1.0, 0.10],
+            fresnelMid: [1.0, 1.0, 1.0, 0.06],
+            fresnelBot: [1.0, 1.0, 1.0, 0.06],
         };
     case 'yaru-light':
         return {
-            top: [0.97, 0.96, 0.95, alpha * 0.94],
-            bot: [0.91, 0.89, 0.87, alpha * 0.96],
-            sheen: 0.10,
-            outer: [0.22, 0.14, 0.16, 0.20],
-            fresnelTop: [1.0, 1.0, 1.0, 0.72],
-            fresnelMid: [1.0, 1.0, 1.0, 0.30],
-            fresnelBot: [0.91, 0.33, 0.13, 0.16],
+            top: [0.97, 0.97, 0.97, alpha * 0.94],
+            bot: [0.92, 0.92, 0.92, alpha * 0.96],
+            sheen: 0.04,
+            outer: [0.0, 0.0, 0.0, 0.14],
+            fresnelTop: [1.0, 1.0, 1.0, 0.65],
+            fresnelMid: [1.0, 1.0, 1.0, 0.25],
+            fresnelBot: [0.0, 0.0, 0.0, 0.06],
         };
     case 'elementary-dark':
         return {

@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.18.1] - 2027-01-01
+
+### Changed
+- **Ubuntu Yaru theme (`yaru-dark`, `yaru-light`)**: switched from hardcoded Canonical `#E95420` orange/aubergine to a faithful **neutral `ubuntu-dock` style** (clean dark charcoal `#242424` / light neutral `#f7f7f7`, low-sheen rim, `12 px` corners, airy side padding) that **follows your selected accent color** (`system`, `neutral`, `blue`, `orange`).
+
 ## [0.18.0] - 2027-01-01
 
 ### Added
