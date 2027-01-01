@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.17.2] - 2027-01-01
+
+### Fixed
+- **Eliminated `Shell.BlurEffect` rectangular corner bleed (`dock.js`)**: Mutter's `Shell.BlurEffect` (`BACKGROUND` mode) ignores CSS `border-radius` clipping, drawing dark rectangular corners outside rounded squircles and above the `~61°` 3D glass trapezoid. Removed experimental blur from `shelf-3d` / `shelf-3d-dark`, restricted live GPU blur to straight-edged full-edge `extend-panel` mode where corners cannot bleed, and restored neutral `brightness: 1.0`.
+
 ## [0.17.1] - 2027-01-01
 
 ### Improved
