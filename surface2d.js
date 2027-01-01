@@ -1,5 +1,35 @@
 import Cairo from 'cairo';
 
+let cachedNoisePattern = null;
+
+/**
+ * Lazily build and cache a tiny deterministic monochrome frosted-glass grain tile
+ * (zero allocations after first call, removes 8-bit gradient banding on HiDPI).
+ */
+function getNoisePattern() {
+    if (cachedNoisePattern)
+        return cachedNoisePattern;
+    const sz = 96;
+    const buf = new Uint8Array(sz * sz * 4);
+    let seed = 0x51f15e;
+    for (let i = 0; i < sz * sz; i++) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const v = (seed >>> 24) & 0xff;
+        const lum = v > 128 ? 255 : 0;
+        const a = Math.round(Math.abs(v - 128) * 0.14); // ultra-subtle matte grain
+        const o = i * 4;
+        buf[o] = lum;
+        buf[o + 1] = lum;
+        buf[o + 2] = lum;
+        buf[o + 3] = a;
+    }
+    const sf = Cairo.ImageSurface.createFromData(buf, Cairo.Format.ARGB32, sz, sz, sz * 4);
+    const pat = new Cairo.SurfacePattern(sf);
+    pat.setExtend(Cairo.Extend.REPEAT);
+    cachedNoisePattern = pat;
+    return pat;
+}
+
 /**
  * Draw an Apple-style continuous squircle rounded rectangle (superellipse-inspired
  * cubic Beziers with smoother shoulder transition than circular CSS border-radius).
@@ -203,6 +233,18 @@ export function drawSurface2D(cr, w, h, alpha, scale, opts) {
         cr.setSource(sheenGrad);
         cr.rectangle(pad, pad, w - pad * 2, sheenH);
         cr.fill();
+    }
+
+    // 2b. Ultra-subtle frosted micro-noise grain (eliminates 8-bit gradient banding on HiDPI)
+    const isGlassLike = style.startsWith('macos') || style.startsWith('frosted') ||
+        style.startsWith('elementary') || style.startsWith('fluent');
+    if (isGlassLike && !highContrast) {
+        try {
+            cr.setSource(getNoisePattern());
+            cr.paintWithAlpha(style.endsWith('-light') ? 0.36 : 0.48);
+        } catch {
+            // Safely skip grain if ImageSurface.createFromData is unavailable
+        }
     }
     cr.restore();
 

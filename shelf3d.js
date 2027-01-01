@@ -697,5 +697,17 @@ export function drawShelf3D(cr, w, h, alpha, scale, ctx) {
         drawBottomShelf3D(cr, w, h, alpha, scale, ctx);
     else
         drawSideShelf3D(cr, w, h, alpha, scale, ctx.position === 'left', ctx);
+
+    // GNOME High Contrast accessibility outline for 3D perspective shelves
+    if (ctx.highContrast) {
+        const lw = Math.max(1.5, scale * 1.5);
+        const c = ctx.isDark ? 1.0 : 0.0;
+        cr.save();
+        cr.setLineWidth(lw);
+        cr.setSourceRGBA(c, c, c, 0.88);
+        cr.rectangle(lw * 0.5, lw * 0.5, Math.max(1, w - lw), Math.max(1, h - lw));
+        cr.stroke();
+        cr.restore();
+    }
 }
 

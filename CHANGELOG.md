@@ -4,6 +4,14 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.17.1] - 2027-01-01
+
+### Improved
+- **Frosted-glass micro-noise grain (`surface2d.js`)**: lazily caches a tiny deterministic `96×96` monochrome grain pattern (`Cairo.Extend.REPEAT`) to eliminate gradient banding on HiDPI displays and give translucent glass themes realistic matte depth at near-zero GPU cost.
+- **Per-theme `Shell.BlurEffect` brightness & `1 px` squircle inset (`dock.js`)**: tuned dark translucent docks to `brightness: 0.86` and light translucent docks to `brightness: 1.08`, added a `1 px` inset on `_blurLayer` to prevent fractional-scale edge fringes, and enabled **experimental blur** on the two translucent glass 3D shelves (`shelf-3d` / `shelf-3d-dark`).
+- **3D shelf High Contrast parity (`shelf3d.js`, `dock.js`)**: renders crisp `1.5×` high-contrast outlines on 3D shelves when GNOME `high-contrast` is active.
+- **True Cairo theme previews (`prefs.js`)**: flat/translucent theme cards now render live mini-docks via `surface2d.js` (matching squircles, sheen, grain, and Fresnel rims 1:1 with the desktop).
+
 ## [0.17.0] - 2027-01-01
 
 ### Added

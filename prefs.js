@@ -3,6 +3,7 @@ import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import {drawSurface2D} from './surface2d.js';
 
 const THEME_GROUPS = [
     {
@@ -199,7 +200,7 @@ const ACCENT_OPTIONS = [
     {nick: 'orange', label: 'Orange', rgb: [0.93, 0.36, 0.0]},
 ];
 
-function createSwatch(getColors, is3D, isMinimal = false) {
+function createSwatch(getColors, is3D, isMinimal = false, getStyleNick = null) {
     const area = new Gtk.DrawingArea({
         content_width: 44,
         content_height: 28,
@@ -245,6 +246,23 @@ function createSwatch(getColors, is3D, isMinimal = false) {
             cr.moveTo(1, h - 8.5);
             cr.lineTo(w - 1, h - 8.5);
             cr.stroke();
+        } else if (getStyleNick) {
+            // Render genuine mini-dock preview using surface2d.js (squircle, sheen, grain, Fresnel rim)
+            const nick = getStyleNick();
+            const isYaru = nick.startsWith('yaru');
+            cr.save();
+            cr.translate(0, 4);
+            drawSurface2D(cr, w, h - 8, 0.92, 1, {
+                style: nick,
+                borderRadius: isYaru || nick.startsWith('elementary') || nick.startsWith('fluent') ? 5 : 8,
+                extendPanel: false,
+                accentRgb: isYaru ? [0.91, 0.33, 0.13] : [0.21, 0.52, 0.89],
+            });
+            cr.restore();
+            // Tiny representative running dot inside the mini-dock preview
+            cr.setSourceRGBA(bot[0], bot[1], bot[2], 0.92);
+            cr.arc(w / 2, h - 7, 1.8, 0, Math.PI * 2);
+            cr.fill();
         } else {
             cr.newPath();
             cr.arc(1 + r, 5 + r, r, Math.PI, Math.PI * 1.5);
@@ -467,7 +485,11 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
                 const sw = createSwatch(
                     () => family.swatches[resolveStyle(settings.get_string('dock-style')).tone],
                     family.is3D,
-                    Boolean(family.isMinimal)
+                    Boolean(family.isMinimal),
+                    () => {
+                        const tone = resolveStyle(settings.get_string('dock-style')).tone;
+                        return tone === 'light' ? family.light : family.dark;
+                    }
                 );
                 swatches.push(sw);
                 row.add_prefix(sw);

@@ -133,6 +133,7 @@ export class GnomeDock {
         this._isShelfWood = this._dockStyle.startsWith('shelf-wood');
         this._isShelfMatte = this._dockStyle.startsWith('shelf-adwaita');
         this._isShelfMetal = this._dockStyle.startsWith('shelf-metal');
+        this._isShelfGlass = this._dockStyle === 'shelf-3d' || this._dockStyle === 'shelf-3d-dark';
         this._blurLayer = null;
         this._blurEffect = null;
         this._surfaceCanvas = null;
@@ -476,8 +477,9 @@ export class GnomeDock {
             y_expand: false,
         });
 
-        // Live GPU background blur layer (clipped to matching rounded corners)
-        if (!this._isMinimal && !this._isShelf3D) {
+        // Live GPU background blur layer (clipped inside rounded corners;
+        // experimentally enabled on translucent 3D glass shelves too)
+        if (!this._isMinimal && (!this._isShelf3D || this._isShelfGlass)) {
             this._blurLayer = new St.Widget({
                 style_class: 'gd-blur-layer',
                 reactive: false,
@@ -658,25 +660,48 @@ export class GnomeDock {
         this._appsIcon?.queue_repaint();
     }
 
+    _getBlurBrightness() {
+        const s = this._dockStyle;
+        if (s === 'macos-light' || s === 'frosted-light' || s === 'elementary-light' || s === 'fluent-light' || s === 'shelf-3d')
+            return 1.08;
+        if (s === 'macos-dark' || s === 'frosted' || s === 'elementary-dark' || s === 'fluent-dark' || s === 'shelf-3d-dark')
+            return 0.86;
+        return 1.0;
+    }
+
     _syncBlurEffect() {
         if (!this._blurLayer)
             return;
         const m = this._getLayoutMetrics();
-        const blurRadiusCss = Math.round(m.borderRadius * 0.90);
-        const radiusRule = this._extendPanel ? '' : `border-radius: ${blurRadiusCss}px;`;
-        this._blurLayer.set_style(radiusRule);
+        if (this._isShelfGlass) {
+            // Experimental blur tucked inside the ~61° glass trapezoid silhouette
+            const r = this._extendPanel ? 0 : 6;
+            const marginRule = this._position === 'left'
+                ? 'margin: 6px 8px 6px 0;'
+                : this._position === 'right'
+                    ? 'margin: 6px 0 6px 8px;'
+                    : 'margin: 8px 6px 0 6px;';
+            this._blurLayer.set_style(`${this._extendPanel ? '' : `border-radius: ${r}px;`} ${marginRule}`);
+        } else {
+            const blurRadiusCss = Math.round(m.borderRadius * 0.90);
+            const radiusRule = this._extendPanel ? '' : `border-radius: ${blurRadiusCss}px;`;
+            // 1px inset prevents subtle un-stroked blur fringe along squircle shoulders at 1.5x
+            this._blurLayer.set_style(`${radiusRule} margin: 1px;`);
+        }
 
-        if (this._backgroundBlur && !this._isMinimal && !this._isShelf3D && !this._inOverview) {
+        if (this._backgroundBlur && !this._isMinimal && (!this._isShelf3D || this._isShelfGlass) && !this._inOverview) {
             const pxRadius = Math.max(4, Math.min(80, Math.round(this._blurRadius * this._getRenderScale())));
+            const brightness = this._getBlurBrightness();
             if (!this._blurEffect) {
                 this._blurEffect = new Shell.BlurEffect({
                     mode: Shell.BlurMode.BACKGROUND,
                     radius: pxRadius,
-                    brightness: 1.0,
+                    brightness,
                 });
                 this._blurLayer.add_effect(this._blurEffect);
             } else {
                 this._blurEffect.radius = pxRadius;
+                this._blurEffect.brightness = brightness;
             }
             this._blurLayer.show();
         } else {
@@ -787,6 +812,7 @@ export class GnomeDock {
             isWood: this._isShelfWood,
             isMatte: this._isShelfMatte,
             isMetal: this._isShelfMetal,
+            highContrast: this._highContrast,
             extendPanel: this._extendPanel,
             rootActor: this._actor,
             appItems: this._appButtons.values(),
