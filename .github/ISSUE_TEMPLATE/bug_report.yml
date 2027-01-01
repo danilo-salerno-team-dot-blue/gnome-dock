@@ -24,18 +24,25 @@ body:
     attributes:
       label: Dock theme
       options:
-        - 3D Glass Shelf (Dark)
-        - 3D Glass Shelf (Light)
-        - Adwaita Dark (classic)
-        - Frosted Glass (frosted)
+        - 3D Glass Shelf (Dark / Light)
+        - 3D Wooden Shelf (Dark Walnut / Light Oak)
+        - 3D Brushed Metal (Space Black / Silver Aluminum)
+        - 3D Matte Adwaita (Dark / Light)
+        - Adwaita (Dark / Light)
+        - Frosted Glass (Dark / Light)
+        - macOS Liquid Glass (Dark / Light)
+        - elementary OS (Dark / Light)
+        - COSMIC (Dark / Light)
+        - Fluent / Mica (Dark / Light)
+        - Floating Minimal (Dark / Light)
     validations:
       required: true
 
   - type: input
     id: display
     attributes:
-      label: Monitor resolution, scaling & icon count
-      placeholder: 1920x1080 @ 100%, 16 pinned/running icons
+      label: Monitor resolution, refresh rate, scaling & icon count
+      placeholder: 2880x1800 @ 120Hz VRR, 1.5x, 16 pinned/running icons
 
   - type: textarea
     id: settings

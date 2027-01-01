@@ -10,6 +10,7 @@ Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 4
 
 | Theme | Preview |
 | --- | --- |
+| **Modern Liquid Glass & Vector Icons** (`surface2d.js`, `icons.js`) | ![Modern Liquid Glass and Vector Icons Preview](assets/modern-themes-preview.png) |
 | **3D Glass Shelf (Dark, default)** | ![3D Glass Shelf Dark](assets/shelf-3d-dark.png) |
 | **3D Glass Shelf (Light)** | ![3D Glass Shelf Light](assets/shelf-3d-light.png) |
 | **3D Wooden Shelf (Dark Walnut)** | ![3D Wooden Shelf Dark Walnut](assets/shelf-wood-dark.png) |
@@ -42,8 +43,11 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 
 - **True Overview replacement**: hides GNOME's original Overview dash cleanly (while reserving matching bottom clearance in Overview) and restores the original dash on `disable()`.
 - **Tight Leopard-style layout & dedicated dot lane**: icons stay evenly spaced (`6 px` visual gap at normal sizes, `4 px` compact) with running dots always in their own lane outside the button so they never overlap icons.
-- **Unclipped wave hover lift & magnification**: no `St.ScrollView` clipping around app icons; hovering any button smoothly elevates and magnifies it plus `±2` adjacent neighbors (`1.0 / 0.50 / 0.18` falloff), with tooltips cleared past the zoomed bounds.
-- **Responsive auto-scaling icons**: iteratively computes exact fit from layout metrics across compact/normal thresholds and live HiDPI `scale_factor` changes so icons, separator, Trash, and Show Applications always fit inside the monitor.
+- **VSync-locked continuous macOS fisheye wave magnification**: no `St.ScrollView` clipping around app icons; a compositor frame-clock `Clutter.Timeline` with **dt-normalized exponential damping** (`60–240 Hz`) smoothly elevates, magnifies, and symmetrically pushes neighbors apart using immutable rest bounds — **zero layout passes, zero allocations** in the hot loop.
+- **Dedicated Cairo surface & icon renderers (`shelf3d.js`, `surface2d.js`, `icons.js`)**: continuous Apple squircles, multi-stop optical fills, curved top-lip glass sheen, dual-layer Fresnel rims, procedural wood/metal/glass 3D shelves, a custom **Launchpad 3×3 jewel-tinted squircle** (with active blue glow ring), and a **3D frosted brushed-silver Trash** with live crumpled paper balls.
+- **Live GPU background blur (`Shell.BlurEffect`, `BACKGROUND` mode)**: real compositor blur clipped behind translucent themes, with live Preferences controls (`background-blur` and `blur-radius`).
+- **Exact fractional HiDPI scaling (`1×–2×`)**: renders Cairo surfaces and blur radius from actual physical pixel ratios (`get_surface_size() / height`, `resource_scale`, `geometry_scale`) — verified on `2880×1800 @ 120 Hz + VRR / 1.5×`.
+- **Frosted macOS tooltip pill with pointer tail**: tracks the magnified icon live every frame from cached rest bounds and preferred size.
 - **Bottom-centered by default**, with left/right placement and optional full-edge panel mode.
 - **Fixed mode & Intellihide**: reserve screen space (`affectsStruts`) or automatically tuck behind overlapping windows (ignoring `skip_taskbar` helper windows) with an edge-hover trigger.
 - **Running indicators**: up to 4 indicator dots per app with **System accent** (`-st-accent-color`, default), **Neutral White**, **Blue**, or **Orange** (`#ED5B00`).
@@ -55,10 +59,24 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
   - Native GNOME Shell `AppMenu` on right-click (*Open Windows*, *New Window*, `.desktop` actions, Discrete/Integrated GPU launch, *Pin/Unpin*, *App Details*, *Quit*, and *Dock Settings*)
 - **Keyboard shortcuts**: native `Super + 1–9` (switch/launch), `Ctrl + Super + 1–9` (new window), and `Super + A` (Show Applications active state synced).
 - **Unread badge counts**: listens for `com.canonical.Unity.LauncherEntry` D-Bus updates (`badges.js`) and renders crisp Adwaita pill badges (`99+` cap) on apps like Thunderbird, Slack, and Discord.
-- **Live Trash shortcut**: asynchronously monitors `trash:///`, swaps between empty/full icons, opens Trash, and prompts via Nautilus D-Bus before emptying.
-- **Show Applications button**: theme-aware Adwaita squircle tile (`gd-apps-tile`) around the 9-dot grid icon, legible on both Light and Dark themes.
+- **Live Trash shortcut**: asynchronously monitors `trash:///`, renders a custom 3D frosted brushed-silver wastebasket (`icons.js`) that fills with crumpled paper balls when non-empty, opens Trash, and prompts via Nautilus D-Bus before emptying.
+- **Show Applications button**: custom HiDPI Launchpad 3×3 jewel-tinted squircle icon (`icons.js`) with an accent glow ring when the App Grid is open.
 - **Accessibility**: `accessible_name` labels on app, Trash, and Show Applications buttons for screen readers (Orca).
 - **Multi-monitor support**: primary monitor only or all connected displays.
+
+## Modules
+
+| File | Responsibility |
+| --- | --- |
+| `extension.js` | Extension lifecycle, overview dash replacement, GSettings live/rebuild listeners |
+| `dock.js` | Core dock UI, layout metrics, fractional HiDPI scale, `Shell.BlurEffect`, VSync-locked `Clutter.Timeline` wave magnification, DND, AppMenu, live tooltip tail |
+| `shelf3d.js` | Cairo 3D perspective shelf renderer (Glass, Wood, Brushed Metal, Matte Adwaita) |
+| `surface2d.js` | Cairo flat & Liquid Glass renderer (Apple continuous squircles, optical fill, top-lip sheen, dual-layer Fresnel rims) |
+| `icons.js` | HiDPI Cairo vector icons for Launchpad (`Show Applications`) and frosted brushed-silver `Trash` |
+| `badges.js` | `com.canonical.Unity.LauncherEntry` D-Bus unread badge monitor |
+| `intellihide.js` | Overlap detection and edge-hover trigger for auto-hide mode |
+| `trash.js` | Async `trash:///` GIO monitor & Nautilus D-Bus Empty Trash helper |
+| `prefs.js` | Libadwaita Preferences UI with live Cairo theme swatch previews |
 
 ## Architecture
 
@@ -117,12 +135,14 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 | `dock-style` | `'shelf-3d-dark'` | 22 themes: `'shelf-3d(-dark)'`, `'shelf-wood(-dark)'`, `'shelf-metal-dark/-light'`, `'shelf-adwaita-dark/-light'`, `'classic'`, `'adwaita-light'`, `'frosted(-light)'`, `'macos-dark/-light'`, `'elementary-dark/-light'`, `'cosmic-dark/-light'`, `'fluent-dark/-light'`, `'minimal-dark/-light'` |
 | `extend-panel` | `false` | Centered floating dock (`false`) vs. full-edge panel mode (`true`) |
 | `dock-fixed` | `true` | Reserve screen space (`true`) or enable intellihide (`false`) |
-| `hover-animation` | `true` | Smooth unclipped hover lift and icon magnification |
+| `hover-animation` | `true` | VSync-locked continuous macOS fisheye wave magnification |
+| `background-blur` | `true` | Live GPU `Shell.BlurEffect` behind translucent themes |
+| `blur-radius` | `20` | Background blur radius in logical pixels (`4`–`40`) |
 | `icon-size` | `48` | Preferred icon size in logical pixels (`24`–`64`), auto-scaled to fit |
 | `background-opacity` | `84` | Dock surface / 3D glass opacity percentage (`10`–`100`) |
 | `click-action` | `'focus-or-cycle'` | `'focus-or-cycle'` or `'focus-or-minimize'` |
-| `show-trash` | `true` | Show live Trash icon |
-| `show-apps-button` | `true` | Show 9-dot Show Applications button |
+| `show-trash` | `true` | Show live 3D vector Trash icon |
+| `show-apps-button` | `true` | Show Launchpad 3×3 Show Applications icon |
 | `accent-style` | `'system'` | `'system'` (`-st-accent-color`), `'neutral'`, `'blue'`, or `'orange'` |
 | `monitor-mode` | `'primary'` | `'primary'` or `'all'` |
 | `skip-startup-overview` | `true` | Open directly to the desktop instead of Overview on login |
@@ -132,7 +152,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because extensions.gnome.org assigns and manages the integer submission version).
 
 1. Update `version-name` in `metadata.json` and add an entry to `CHANGELOG.md`.
-2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.11.2`).
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v0.15.2`).
 3. GitHub Actions validates the tag against `metadata.json`, runs `make check && make build`, publishes a GitHub Release with `gnome-dock@danilo-salerno.github.io.shell-extension.zip` attached, and uploads the bundle directly to extensions.gnome.org.
 
 To enable automatic uploads to extensions.gnome.org, configure these two GitHub repository secrets once:
