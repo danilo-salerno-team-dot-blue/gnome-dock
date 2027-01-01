@@ -7,8 +7,8 @@ const desc = meta.description ?? '';
 
 if (!version)
     throw new Error('Missing version-name in metadata.json');
-if (!desc.trim() || /[`*_<>#]/.test(desc))
-    throw new Error('metadata.json description must be non-empty plain text (no Markdown/HTML) for EGO');
+if (!desc.trim() || /[`*_<>#&]/.test(desc))
+    throw new Error('metadata.json description must be plain text without Markdown, HTML, or "&" (EGO double-escapes "&" to "&amp;amp;")');
 
 const schema = fs.readFileSync('schemas/org.gnome.shell.extensions.gnome-dock.gschema.xml', 'utf8');
 const enumBlock = schema.match(/<enum id="[^"]*dock-style">([\s\S]*?)<\/enum>/)?.[1] ?? '';

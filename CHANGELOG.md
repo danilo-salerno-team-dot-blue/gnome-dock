@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.19.1] - 2027-01-01
+
+### Fixed
+- **Prevented EGO `&amp;amp;` double-escaping (`metadata.json`, `scripts/sync-docs.mjs`)**: replaced `&` with `and` in `metadata.json` description (extensions.gnome.org double-escapes `&` in listings) and blocked `&` in `scripts/sync-docs.mjs`.
+
 ## [0.19.0] - 2027-01-01
 
 ### Improved
