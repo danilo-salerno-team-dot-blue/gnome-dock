@@ -128,6 +128,7 @@ export class ShelfDock {
         this._showTrash = settings.get_boolean('show-trash');
         this._showAppsButton = settings.get_boolean('show-apps-button');
         this._accentStyle = settings.get_string('accent-style');
+        this._shelfIconEffect = settings.get_string('shelf-icon-effect');
 
         this._isVertical = this._position === 'left' || this._position === 'right';
         this._isMinimal = this._dockStyle.startsWith('minimal');
@@ -229,12 +230,14 @@ export class ShelfDock {
         this._trashMonitor = null;
         this._trashButton = null;
         this._trashIcon = null;
+        this._trashReflection = null;
         this._trashWrapper = null;
         this._trashSpacer = null;
         this._trashMenu = null;
         this._appsButton = null;
         this._appsTile = null;
         this._appsIcon = null;
+        this._appsReflection = null;
         this._appsWrapper = null;
         this._appsSpacer = null;
         this._separator = null;
@@ -650,6 +653,20 @@ export class ShelfDock {
         this._hoverAnimation = nextHover;
         this._clickAction = this._settings.get_string('click-action');
 
+        const nextShelfEffect = this._settings.get_string('shelf-icon-effect');
+        if (nextShelfEffect !== this._shelfIconEffect) {
+            this._shelfIconEffect = nextShelfEffect;
+            const showRefl = this._shouldShowShelfReflection();
+            for (const item of this._appButtons.values()) {
+                if (item.reflection)
+                    item.reflection.visible = showRefl;
+            }
+            if (this._trashReflection)
+                this._trashReflection.visible = showRefl;
+            if (this._appsReflection)
+                this._appsReflection.visible = showRefl;
+        }
+
         const newAccent = this._settings.get_string('accent-style');
         if (newAccent !== this._accentStyle) {
             const oldClass = ACCENT_CLASSES[this._accentStyle];
@@ -803,6 +820,7 @@ export class ShelfDock {
             extraButtons,
             separator: this._separator,
             runningSeparator: this._runningSep,
+            showShadow: this._shelfIconEffect === 'both' || this._shelfIconEffect === 'shadow',
         });
 
         cr.$dispose();
@@ -1252,6 +1270,7 @@ export class ShelfDock {
             const size = Math.min(m.slotSize, Math.max(18, Math.round(this._effectiveIconSize)));
             this._trashIcon.set_size(size, size);
             this._trashIcon.queue_repaint();
+            this._trashReflection?.set_size(size, size);
             this._trashButton.set_style(btnStyle);
             this._trashSpacer?.set_style(laneStyle);
         }
@@ -1260,6 +1279,7 @@ export class ShelfDock {
             const tileSize = Math.min(m.slotSize, Math.max(20, Math.round(this._effectiveIconSize)));
             this._appsIcon.set_size(tileSize, tileSize);
             this._appsIcon.queue_repaint();
+            this._appsReflection?.set_size(tileSize, tileSize);
             this._appsButton.set_style(btnStyle);
             this._appsSpacer?.set_style(laneStyle);
         }
@@ -1599,8 +1619,15 @@ export class ShelfDock {
         });
     }
 
+    _shouldShowShelfReflection() {
+        return this._isShelf3D &&
+            !this._isVertical &&
+            !this._isShelfMatte &&
+            (this._shelfIconEffect === 'both' || this._shelfIconEffect === 'reflection');
+    }
+
     _createShelfReflection(iconActor, iconSize) {
-        if (!this._isShelf3D || this._isVertical || this._dockStyle.startsWith('shelf-matte'))
+        if (!this._isShelf3D || this._isVertical || this._isShelfMatte)
             return null;
         if (!iconActor || iconSize <= 0)
             return null;
@@ -1617,6 +1644,7 @@ export class ShelfDock {
         const clone = new Clutter.Clone({
             source: iconActor,
             reactive: false,
+            visible: this._shouldShowShelfReflection(),
             opacity: this._isLightStyle() ? 78 : 72,
             width: iconSize,
             height: iconSize,
@@ -1642,8 +1670,8 @@ export class ShelfDock {
             y_expand: this._isVertical,
         });
         if (this._isShelf3D) {
-            // Center glowing orbs cleanly on the 8-10px front lip face
-            const lipPad = 1;
+            // Center glowing orbs cleanly inside the 8-10px front lip face
+            const lipPad = m.compact ? 1 : 2;
             if (this._position === 'left')
                 box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-left: ${lipPad}px;`);
             else if (this._position === 'right')
@@ -2123,6 +2151,7 @@ export class ShelfDock {
             app,
             container,
             button,
+            reflection,
             badgeLabel,
             progressTrack,
             progressFill,
@@ -2295,7 +2324,16 @@ export class ShelfDock {
             });
             cr.$dispose();
         });
-        this._trashButton.set_child(this._trashIcon);
+        const trashWrap = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+            x_expand: true,
+            y_expand: true,
+        });
+        this._trashReflection = this._createShelfReflection(this._trashIcon, iconSize);
+        if (this._trashReflection)
+            trashWrap.add_child(this._trashReflection);
+        trashWrap.add_child(this._trashIcon);
+        this._trashButton.set_child(trashWrap);
         this._trashSpacer = this._createDotLaneBox();
         this._packItem(this._trashWrapper, this._trashButton, this._trashSpacer);
         this._footerBox.add_child(this._trashWrapper);
@@ -2390,7 +2428,16 @@ export class ShelfDock {
             cr.$dispose();
         });
         this._appsTile = null;
-        this._appsButton.set_child(this._appsIcon);
+        const appsWrap = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+            x_expand: true,
+            y_expand: true,
+        });
+        this._appsReflection = this._createShelfReflection(this._appsIcon, tileSize);
+        if (this._appsReflection)
+            appsWrap.add_child(this._appsReflection);
+        appsWrap.add_child(this._appsIcon);
+        this._appsButton.set_child(appsWrap);
         this._appsButton._delegate = {
             handleDragOver: source => {
                 const app = this._getAppFromDragSource(source);
@@ -2652,12 +2699,14 @@ export class ShelfDock {
             this._trashIconRepaintId = 0;
         }
         this._trashIcon = null;
+        this._trashReflection = null;
 
         if (this._appsIcon && this._appsIconRepaintId) {
             this._appsIcon.disconnect(this._appsIconRepaintId);
             this._appsIconRepaintId = 0;
         }
         this._appsIcon = null;
+        this._appsReflection = null;
 
         this._stopWaveTicker();
         this._waveState.clear();

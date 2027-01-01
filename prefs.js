@@ -202,6 +202,13 @@ const ACCENT_OPTIONS = [
     {nick: 'orange', label: 'Orange', rgb: [0.93, 0.36, 0.0]},
 ];
 
+const SHELF_EFFECT_OPTIONS = [
+    {nick: 'both', label: 'Both'},
+    {nick: 'shadow', label: 'Shadow'},
+    {nick: 'reflection', label: 'Reflection'},
+    {nick: 'none', label: 'None'},
+];
+
 function createSwatch(getColors, is3D, isMinimal = false, getStyleNick = null) {
     const area = new Gtk.DrawingArea({
         content_width: 44,
@@ -545,11 +552,17 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             'Radius of the live background blur effect',
             settings, 'blur-radius', 4, 40, 2, ' px'
         );
+        const shelfEffectRow = createLinkedRow(
+            '3D shelf icon effect',
+            'Contact shadows, mirrored reflections, both, or clean surface',
+            settings, 'shelf-icon-effect', SHELF_EFFECT_OPTIONS
+        );
         const syncBlurSensitivity = () => {
             const {family} = resolveStyle(settings.get_string('dock-style'));
             const supported = settings.get_boolean('extend-panel') && !family.is3D && !family.isMinimal;
             blurRow.sensitive = supported;
             blurRadiusRow.sensitive = supported && settings.get_boolean('background-blur');
+            shelfEffectRow.sensitive = family.is3D;
         };
         syncBlurSensitivity();
         const blurSigIds = [
@@ -559,6 +572,7 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
         ];
         tuningGroup.add(blurRow);
         tuningGroup.add(blurRadiusRow);
+        tuningGroup.add(shelfEffectRow);
         window.connect('close-request', () => {
             for (const id of blurSigIds)
                 settings.disconnect(id);

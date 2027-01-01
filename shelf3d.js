@@ -403,7 +403,7 @@ function addStops(grad, stops, alpha, reverse = false) {
 }
 
 function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
-    const {isDark, isWood, isMatte, isMetal, extendPanel, rootActor, appItems, extraButtons, separator, runningSeparator} = ctx;
+    const {isDark, isWood, isMatte, isMetal, extendPanel, rootActor, appItems, extraButtons, separator, runningSeparator, showShadow = true} = ctx;
     const pal = getShelfPalette(isDark, isWood, isMatte, isMetal);
     const shadowH = Math.max(2, Math.round(2 * scale));
     const lipH = Math.max(Math.round(8 * scale), Math.min(Math.round(10 * scale), Math.round(h * 0.11)));
@@ -488,7 +488,7 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     };
 
     for (const item of appItems) {
-        const info = drawContactShadow(item.button);
+        const info = showShadow ? drawContactShadow(item.button) : getActorCenterRelativeTo(item.button, rootActor);
         if (!isMatte && info && item.dotsBox && item.dotsBox.get_n_children() > 0) {
             const isFocused = item.button.has_style_class_name('gd-focused');
             const fx = Math.max(8 * scale, info.w * (isFocused ? 0.32 : 0.24));
@@ -507,8 +507,10 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
             cr.restore();
         }
     }
-    for (const actor of extraButtons)
-        drawContactShadow(actor);
+    if (showShadow) {
+        for (const actor of extraButtons)
+            drawContactShadow(actor);
+    }
 
     const drawPerspectiveSeparator = sepActor => {
         if (!sepActor || !sepActor.visible)
@@ -516,17 +518,32 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
         const sepInfo = getActorCenterRelativeTo(sepActor, rootActor);
         if (!sepInfo)
             return;
+        const halfW = w / 2;
+        const u = halfW > 0 ? Math.max(-1, Math.min(1, (sepInfo.cx - halfW) / halfW)) : 0;
+        // Converge toward the shelf vanishing point while staying centered inside the icon gap
+        const maxSkew = Math.min(inset, Math.round(deckH * 0.48));
+        const skew = u * maxSkew;
+        const anchorFrac = 0.56;
+        const rxAt = f => sepInfo.cx - skew * (anchorFrac - f);
         const [rr, rg, rb, rScale] = pal.rung;
-        const rungs = 6;
+        const rungs = 5;
         for (let i = 0; i < rungs; i++) {
-            const t = (i + 0.45) / rungs;
-            const tp = Math.pow(t, 1.15);
-            const ry = shelfTop + deckH * (0.13 + tp * 0.76);
-            const rw = (5.0 + tp * 8.5) * scale;
-            const rh = Math.max(1.2 * scale, (1.3 + tp * 1.5) * scale);
-            const rungAlpha = Math.min(0.88, (0.30 + tp * 0.36) * rScale * alpha);
+            const f0 = 0.14 + (i / rungs) * 0.72;
+            const f1 = f0 + (0.055 + f0 * 0.035);
+            const x0 = rxAt(f0);
+            const x1 = rxAt(f1);
+            const y0 = shelfTop + deckH * f0;
+            const y1 = shelfTop + deckH * f1;
+            const hw0 = (1.6 + f0 * 2.2) * scale;
+            const hw1 = (1.6 + f1 * 2.2) * scale;
+            const rungAlpha = Math.min(0.86, (0.28 + f0 * 0.44) * rScale * alpha);
+            cr.newPath();
+            cr.moveTo(x0 - hw0, y0);
+            cr.lineTo(x0 + hw0, y0);
+            cr.lineTo(x1 + hw1, y1);
+            cr.lineTo(x1 - hw1, y1);
+            cr.closePath();
             cr.setSourceRGBA(rr, rg, rb, rungAlpha);
-            cr.rectangle(sepInfo.cx - rw / 2, ry - rh / 2, rw, rh);
             cr.fill();
         }
     };

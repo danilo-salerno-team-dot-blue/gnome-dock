@@ -35,6 +35,7 @@ const LIVE_KEYS = [
     'accent-style',
     'hover-animation',
     'click-action',
+    'shelf-icon-effect',
 ];
 
 const REBUILD_KEYS = [

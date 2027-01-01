@@ -51,6 +51,13 @@
     <value value="1" nick="all"/>
   </enum>
 
+  <enum id="org.gnome.shell.extensions.shelf-dock.shelf-icon-effect">
+    <value value="0" nick="both"/>
+    <value value="1" nick="shadow"/>
+    <value value="2" nick="reflection"/>
+    <value value="3" nick="none"/>
+  </enum>
+
   <schema id="org.gnome.shell.extensions.shelf-dock"
           path="/org/gnome/shell/extensions/shelf-dock/">
 
@@ -158,6 +165,12 @@
       <default>true</default>
       <summary>Skip Overview on startup</summary>
       <description>Open directly to the desktop instead of the Activities Overview when logging in.</description>
+    </key>
+
+    <key name="shelf-icon-effect" enum="org.gnome.shell.extensions.shelf-dock.shelf-icon-effect">
+      <default>'both'</default>
+      <summary>3D shelf icon effect</summary>
+      <description>Choose contact shadows, mirrored icon reflections, both, or neither on 3D perspective shelves.</description>
     </key>
 
   </schema>
