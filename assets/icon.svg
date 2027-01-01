@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#30508a"/>
+      <stop offset="55%" stop-color="#1e2d4d"/>
+      <stop offset="100%" stop-color="#121a2d"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="50%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#62a0ea" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#62a0ea" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shelfDeck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dce7f8" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#7c96bd" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#e8f0fc" stop-opacity="0.86"/>
+    </linearGradient>
+    <linearGradient id="shelfLip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="32%" stop-color="#98aecf" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#33435e" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="app1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff9955"/>
+      <stop offset="100%" stop-color="#e04f1e"/>
+    </linearGradient>
+    <linearGradient id="app2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#69b8ff"/>
+      <stop offset="100%" stop-color="#2268d6"/>
+    </linearGradient>
+    <linearGradient id="app3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#58e09e"/>
+      <stop offset="100%" stop-color="#1d9e64"/>
+    </linearGradient>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#050912" flood-opacity="0.55"/>
+    </filter>
+    <filter id="orbGlow" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Adwaita squircle backdrop -->
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#bgGrad)"/>
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#topGlow)"/>
+  <rect x="13" y="13" width="230" height="230" rx="53" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2"/>
+
+  <!-- 3D Leopard glass perspective shelf -->
+  <g filter="url(#drop)">
+    <polygon points="48,148 208,148 228,186 28,186" fill="url(#shelfDeck)"/>
+    <polygon points="48,148 208,148 228,186 28,186" fill="none" stroke="#ffffff" stroke-opacity="0.48" stroke-width="1.5"/>
+    <path d="M28,186 L228,186 L228,196 Q228,202 222,202 L34,202 Q28,202 28,196 Z" fill="url(#shelfLip)"/>
+    <line x1="29" y1="186.8" x2="227" y2="186.8" stroke="#ffffff" stroke-opacity="0.88" stroke-width="1.6"/>
+  </g>
+
+  <!-- Grounded icon contact shadows on shelf -->
+  <ellipse cx="72" cy="168" rx="19" ry="5" fill="#09101c" fill-opacity="0.42"/>
+  <ellipse cx="128" cy="168" rx="22" ry="6" fill="#09101c" fill-opacity="0.48"/>
+  <ellipse cx="184" cy="168" rx="19" ry="5" fill="#09101c" fill-opacity="0.42"/>
+
+  <!-- Three signature app squircles sitting on the shelf -->
+  <g filter="url(#drop)">
+    <rect x="52" y="114" width="40" height="40" rx="10" fill="url(#app1)"/>
+    <rect x="53" y="115" width="38" height="38" rx="9" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.2"/>
+
+    <rect x="104" y="102" width="48" height="48" rx="12" fill="url(#app2)"/>
+    <rect x="105" y="103" width="46" height="46" rx="11" fill="none" stroke="#ffffff" stroke-opacity="0.34" stroke-width="1.4"/>
+    <circle cx="128" cy="126" r="10" fill="#ffffff" fill-opacity="0.90"/>
+
+    <rect x="164" y="114" width="40" height="40" rx="10" fill="url(#app3)"/>
+    <rect x="165" y="115" width="38" height="38" rx="9" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.2"/>
+  </g>
+
+  <!-- Subtle glowing running indicator orb centered on front bevel lip -->
+  <g filter="url(#orbGlow)">
+    <circle cx="128" cy="194" r="4.5" fill="#e8f3ff"/>
+  </g>
+</svg>
