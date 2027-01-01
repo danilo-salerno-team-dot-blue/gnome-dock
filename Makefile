@@ -9,7 +9,7 @@ SCHEMA_COMPILED := $(SCHEMA_DIR)/gschemas.compiled
 
 FILES := metadata.json stylesheet.css $(JS_FILES) $(SCHEMA_XML) $(SCHEMA_COMPILED)
 
-.PHONY: all schemas check build install uninstall enable disable prefs clean
+.PHONY: all schemas check sync-docs build install uninstall enable disable prefs clean
 
 all: build
 
@@ -17,6 +17,9 @@ schemas: $(SCHEMA_COMPILED)
 
 $(SCHEMA_COMPILED): $(SCHEMA_XML)
 	glib-compile-schemas --strict $(SCHEMA_DIR)
+
+sync-docs:
+	node scripts/sync-docs.mjs
 
 check: schemas
 	python3 -c "import json, re; m = json.load(open('metadata.json')); assert m['uuid'] == '$(UUID)'; assert m['shell-version']; vn = m.get('version-name', ''); assert re.fullmatch(r'(?![. ]+$$)[a-zA-Z0-9 .]{1,16}', vn), f'invalid version-name: {vn!r}'; print('metadata.json OK:', m['uuid'], vn, m['shell-version'])"
@@ -26,6 +29,7 @@ check: schemas
 			node --input-type=module --check < "$$f" && echo "JS syntax OK: $$f"; \
 		done; \
 		node scripts/check-geometry.mjs; \
+		node scripts/sync-docs.mjs --check; \
 	else \
 		echo "node not found; skipping ESM syntax and geometry checks"; \
 	fi
