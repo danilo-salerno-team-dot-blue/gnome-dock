@@ -29,8 +29,13 @@ export function drawLaunchpadIcon(cr, w, h, opts = {}) {
     const oy = (h - body) / 2;
     const rad = body * 0.23;
 
-    // Soft outer contact shadow
+    // Soft outer contact shadow (or crisp accent halo when App Grid is open)
     cr.save();
+    if (active) {
+        squirclePath(cr, ox - size * 0.03, oy - size * 0.03, body + size * 0.06, body + size * 0.06, rad + size * 0.03);
+        cr.setSourceRGBA(0.21, 0.56, 0.98, 0.42);
+        cr.fill();
+    }
     squirclePath(cr, ox, oy + size * 0.025, body, body, rad);
     cr.setSourceRGBA(0, 0, 0, isLight ? 0.18 : 0.34);
     cr.fill();

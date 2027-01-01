@@ -761,10 +761,14 @@
     border: 1px solid rgba(0, 0, 0, 0.20);
 }
 
-/* ---------- TOOLTIP (frosted macOS-inspired floating label pill) ---------- */
+/* ---------- TOOLTIP (frosted macOS-inspired floating label pill + tail) ---------- */
+
+.gd-tooltip-box {
+    background-color: transparent;
+}
 
 .gd-tooltip {
-    background-color: rgba(34, 34, 44, 0.78);
+    background-color: rgba(34, 34, 44, 0.80);
     color: rgba(255, 255, 255, 0.96);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 9px;

@@ -120,12 +120,18 @@ export class GnomeDock {
         this._surfaceCanvas = null;
         this._surfaceRepaintId = 0;
         this._waveActive = false;
-        this._waveTickId = 0;
+        this._waveTimeline = null;
+        this._waveTimelineId = 0;
+        this._waveLastTimeUs = 0;
         this._waveCursor = null;
         this._waveState = new Map();
         this._restCenters = null;
         this._trashIconRepaintId = 0;
         this._appsIconRepaintId = 0;
+        this._tooltipBox = null;
+        this._tooltipArrow = null;
+        this._tooltipArrowRepaintId = 0;
+        this._tooltipAnchor = null;
 
         this._dockHidden = false;
         this._placed = false;
@@ -467,11 +473,52 @@ export class GnomeDock {
 
         this._applySurfaceStyle();
 
-        this._tooltip = new St.Label({
-            style_class: 'gd-tooltip',
+        this._tooltipBox = new St.BoxLayout({
+            style_class: 'gd-tooltip-box',
+            orientation: this._isVertical ? Clutter.Orientation.HORIZONTAL : Clutter.Orientation.VERTICAL,
             visible: false,
         });
-        Main.layoutManager.uiGroup.add_child(this._tooltip);
+        this._tooltip = new St.Label({
+            style_class: 'gd-tooltip',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._tooltipArrow = new St.DrawingArea({
+            width: this._isVertical ? 6 : 12,
+            height: this._isVertical ? 12 : 6,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._tooltipArrowRepaintId = this._tooltipArrow.connect('repaint', area => {
+            const cr = area.get_context();
+            const [aw, ah] = area.get_surface_size();
+            cr.newPath();
+            if (this._position === 'left') {
+                cr.moveTo(aw, 0);
+                cr.lineTo(0, ah / 2);
+                cr.lineTo(aw, ah);
+            } else if (this._position === 'right') {
+                cr.moveTo(0, 0);
+                cr.lineTo(aw, ah / 2);
+                cr.lineTo(0, ah);
+            } else {
+                cr.moveTo(0, 0);
+                cr.lineTo(aw / 2, ah);
+                cr.lineTo(aw, 0);
+            }
+            cr.closePath();
+            cr.setSourceRGBA(34 / 255, 34 / 255, 44 / 255, 0.80);
+            cr.fill();
+            cr.$dispose();
+        });
+        if (this._position === 'left') {
+            this._tooltipBox.add_child(this._tooltipArrow);
+            this._tooltipBox.add_child(this._tooltip);
+        } else {
+            this._tooltipBox.add_child(this._tooltip);
+            this._tooltipBox.add_child(this._tooltipArrow);
+        }
+        Main.layoutManager.uiGroup.add_child(this._tooltipBox);
 
         // Keep dock mounted above both desktop and Overview; hides on fullscreen
         Main.layoutManager.addChrome(this._actor, {
@@ -537,7 +584,8 @@ export class GnomeDock {
         if (!this._blurLayer)
             return;
         const m = this._getLayoutMetrics();
-        const radiusRule = this._extendPanel ? '' : `border-radius: ${m.borderRadius}px;`;
+        const blurRadiusCss = Math.round(m.borderRadius * 0.90);
+        const radiusRule = this._extendPanel ? '' : `border-radius: ${blurRadiusCss}px;`;
         this._blurLayer.set_style(radiusRule);
 
         if (this._backgroundBlur && !this._isMinimal && !this._isShelf3D) {
@@ -802,6 +850,7 @@ export class GnomeDock {
     _positionFloating() {
         if (!this._actor || this._destroyed || !this._actor.get_stage())
             return;
+        this._restCenters = null;
 
         const m = this._monitor;
         const scale = this._getScaleFactor();
@@ -1211,10 +1260,15 @@ export class GnomeDock {
     }
 
     _stopWaveTicker() {
-        if (this._waveTickId) {
-            GLib.source_remove(this._waveTickId);
-            this._waveTickId = 0;
+        if (this._waveTimeline) {
+            this._waveTimeline.stop();
+            if (this._waveTimelineId) {
+                this._waveTimeline.disconnect(this._waveTimelineId);
+                this._waveTimelineId = 0;
+            }
+            this._waveTimeline = null;
         }
+        this._waveLastTimeUs = 0;
     }
 
     _resetHoverTransforms() {
@@ -1249,29 +1303,41 @@ export class GnomeDock {
     }
 
     _ensureWaveTicker() {
-        if (this._waveTickId || this._destroyed)
+        if (this._waveTimeline || this._destroyed || !this._actor)
             return;
-        this._waveTickId = GLib.timeout_add(GLib.PRIORITY_HIGH_IDLE, 16, () => {
-            if (this._destroyed || !this._hoverAnimation) {
-                this._waveTickId = 0;
-                return GLib.SOURCE_REMOVE;
-            }
-            return this._stepFisheyeWave();
+        // Lock 1:1 to compositor VSync (60/120/144/165 Hz) with dt-normalized damping
+        this._waveLastTimeUs = GLib.get_monotonic_time();
+        this._waveTimeline = new Clutter.Timeline({
+            actor: this._actor,
+            duration: 1000,
+            repeat_count: -1,
         });
+        this._waveTimelineId = this._waveTimeline.connect('new-frame', () => {
+            if (this._destroyed || !this._hoverAnimation) {
+                this._stopWaveTicker();
+                return;
+            }
+            const nowUs = GLib.get_monotonic_time();
+            const dt = Math.min(0.05, Math.max(0.001, (nowUs - this._waveLastTimeUs) / 1e6));
+            this._waveLastTimeUs = nowUs;
+            if (!this._stepFisheyeWave(dt))
+                this._stopWaveTicker();
+        });
+        this._waveTimeline.start();
     }
 
-    _stepFisheyeWave() {
+    _stepFisheyeWave(dt = 0.016) {
         const buttons = this._getOrderedHoverButtons();
-        if (buttons.length === 0) {
-            this._waveTickId = 0;
-            return GLib.SOURCE_REMOVE;
-        }
+        if (buttons.length === 0)
+            return false;
 
         const profile = HOVER_PROFILES[this._dockStyle] ?? HOVER_PROFILES.classic;
         const maxDelta = profile.scale - 1.0;
         const slot = this._getLayoutMetrics().slotSize;
         const waveRadius = Math.max(96, slot * 3.05);
-        const lerp = this._waveActive ? 0.30 : 0.22;
+        // Frame-rate independent exponential damping (identical feel at 60–240 Hz)
+        const speed = this._waveActive ? 22 : 16;
+        const lerp = 1 - Math.exp(-speed * dt);
 
         const targets = new Map();
         if (this._waveActive && this._waveCursor !== null) {
@@ -1339,6 +1405,10 @@ export class GnomeDock {
             btn.set_translation(st.tx, st.ty, 0);
         }
 
+        // Keep floating tooltip smoothly locked above the magnified icon every frame
+        if (this._tooltipBox?.visible && this._tooltipAnchor)
+            this._positionTooltip(this._tooltipAnchor);
+
         if (!this._waveActive && maxErr < 0.002) {
             for (const btn of buttons) {
                 btn.set_scale(1.0, 1.0);
@@ -1346,10 +1416,9 @@ export class GnomeDock {
             }
             this._waveState.clear();
             this._restCenters = null;
-            this._waveTickId = 0;
-            return GLib.SOURCE_REMOVE;
+            return false;
         }
-        return GLib.SOURCE_CONTINUE;
+        return true;
     }
 
     _settleFisheyeWave() {
@@ -1828,7 +1897,6 @@ export class GnomeDock {
 
         // Refresh 3D glass deck LED reflection flares whenever running/focus states change
         this._shelfCanvas?.queue_repaint();
-        this._surfaceCanvas?.queue_repaint();
     }
 
     _addTrashButton() {
@@ -2022,51 +2090,52 @@ export class GnomeDock {
     }
 
     _showTooltip(anchor, text) {
-        if (!text || this._dockHidden || this._destroyed)
+        if (!text || this._dockHidden || this._destroyed || !this._tooltipBox)
             return;
 
+        this._tooltipAnchor = anchor;
         this._tooltip.set_text(text);
-        this._tooltip.show();
+        this._tooltipBox.show();
+        this._positionTooltip(anchor);
+    }
+
+    _positionTooltip(anchor) {
+        if (!anchor || !this._tooltipBox || this._dockHidden || this._destroyed)
+            return;
 
         const [ax, ay] = anchor.get_transformed_position();
         const [aw, ah] = anchor.get_transformed_size();
-        const [, tw] = this._tooltip.get_preferred_width(-1);
-        const [, th] = this._tooltip.get_preferred_height(-1);
+        const [, tw] = this._tooltipBox.get_preferred_width(-1);
+        const [, th] = this._tooltipBox.get_preferred_height(-1);
         const scale = this._getScaleFactor();
         const offset = Math.round(TOOLTIP_OFFSET * scale);
         const pad = Math.round(6 * scale);
         const m = this._monitor;
-        const profile = HOVER_PROFILES[this._dockStyle] ?? HOVER_PROFILES.classic;
-        const slotPx = this._getLayoutMetrics().slotSize * scale;
-        const curScale = this._isVertical ? anchor.scale_x : anchor.scale_y;
-        const curLift = Math.abs(this._isVertical ? anchor.translation_x : anchor.translation_y);
-        const hoverClearance = this._hoverAnimation
-            ? Math.round(Math.max(0, (profile.scale - curScale) * slotPx) + Math.max(0, profile.lift - curLift))
-            : 0;
 
         let x = ax;
         let y = ay;
 
         if (this._position === 'left') {
-            x = ax + aw + hoverClearance + offset;
+            x = ax + aw + offset;
             y = ay + (ah - th) / 2;
         } else if (this._position === 'right') {
-            x = ax - tw - hoverClearance - offset;
+            x = ax - tw - offset;
             y = ay + (ah - th) / 2;
         } else {
             x = ax + (aw - tw) / 2;
-            y = ay - th - hoverClearance - offset;
+            y = ay - th - offset;
         }
 
         // Clamp inside the monitor so edge icons never clip tooltips off-screen
         x = Math.max(m.x + pad, Math.min(x, m.x + m.width - tw - pad));
         y = Math.max(m.y + pad, Math.min(y, m.y + m.height - th - pad));
 
-        this._tooltip.set_position(Math.round(x), Math.round(y));
+        this._tooltipBox.set_position(Math.round(x), Math.round(y));
     }
 
     _hideTooltip() {
-        this._tooltip?.hide();
+        this._tooltipAnchor = null;
+        this._tooltipBox?.hide();
     }
 
     _disconnectPairs(pairs) {
@@ -2129,9 +2198,17 @@ export class GnomeDock {
         this._disconnectPairs(this._globalSignals);
         this._clearAppButtons();
 
-        if (this._tooltip) {
-            Main.layoutManager.uiGroup.remove_child(this._tooltip);
-            this._tooltip.destroy();
+        if (this._tooltipArrow && this._tooltipArrowRepaintId) {
+            this._tooltipArrow.disconnect(this._tooltipArrowRepaintId);
+            this._tooltipArrowRepaintId = 0;
+        }
+        this._tooltipArrow = null;
+        this._tooltipAnchor = null;
+
+        if (this._tooltipBox) {
+            Main.layoutManager.uiGroup.remove_child(this._tooltipBox);
+            this._tooltipBox.destroy();
+            this._tooltipBox = null;
             this._tooltip = null;
         }
 

@@ -4,6 +4,14 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.15.1] - 2027-01-01
+
+### Improved
+- **VSync-locked `Clutter.Timeline` wave ticker (`dock.js`)**: replaced the fixed `16 ms` `GLib.timeout_add` loop with a compositor frame-clock `Clutter.Timeline` using **dt-normalized exponential damping** (`1 - Math.exp(-speed * dt)`) — silky identical feel across `60`, `120`, `144`, and `165 Hz` displays, auto-stopping at rest.
+- **Live tooltip tracking & macOS pointer tail (`dock.js`, `stylesheet.css`)**: floating tooltip now tracks the magnified icon in real time with a crisp centered downward/sideward pointer tail matching modern macOS labels.
+- **Stale rest-center & repaint cleanup (`dock.js`)**: invalidate `_restCenters` on `_positionFloating()`, removed unnecessary `_surfaceCanvas` repaints on `_syncRunningState()`, and aligned `_blurLayer` radius (`0.90×`) to prevent blur peeking outside `surface2d.js` squircle shoulders.
+- **Active Launchpad halo (`icons.js`)**: subtle blue outer glow ring on `Show Applications` when the App Grid is open.
+
 ## [0.15.0] - 2027-01-01
 
 ### Fixed
