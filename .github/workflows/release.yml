@@ -64,7 +64,10 @@ jobs:
             exit 1
           fi
 
-          LOGIN_RESP=$(curl -sS -w "\n%{http_code}" -X POST \
+          COOKIES=$(mktemp)
+          trap 'rm -f "$COOKIES"' EXIT
+
+          LOGIN_RESP=$(curl -sS -c "$COOKIES" -w "\n%{http_code}" -X POST \
             -H "Accept: application/json" \
             --data-urlencode "login=$EGO_USERNAME" \
             --data-urlencode "password=$EGO_PASSWORD" \
@@ -72,16 +75,32 @@ jobs:
           LOGIN_CODE=$(echo "$LOGIN_RESP" | tail -n1)
           LOGIN_BODY=$(echo "$LOGIN_RESP" | head -n -1)
 
-          TOKEN=$(echo "$LOGIN_BODY" | jq -r '.token.token // empty' 2>/dev/null || true)
-          if [ "$LOGIN_CODE" != "200" ] || [ -z "$TOKEN" ]; then
+          if [ "$LOGIN_CODE" != "200" ]; then
             ERR=$(echo "$LOGIN_BODY" | jq -c 'del(.token)' 2>/dev/null || printf '%s' "$LOGIN_BODY" | head -c 500)
             echo "::error::extensions.gnome.org login failed (HTTP $LOGIN_CODE): ${ERR:-Authentication failed}"
             exit 1
           fi
-          echo "::add-mask::$TOKEN"
+
+          TOKEN=$(echo "$LOGIN_BODY" | jq -r 'if (.token | type) == "object" then (.token.token // empty) elif (.token | type) == "string" then .token else empty end' 2>/dev/null || true)
+          AUTH_ARGS=()
+          if [ -n "$TOKEN" ]; then
+            echo "::add-mask::$TOKEN"
+            AUTH_ARGS=(-H "Authorization: Token $TOKEN")
+          elif grep -q 'sessionid' "$COOKIES"; then
+            CSRF=$(awk '$6 == "csrftoken" {print $7}' "$COOKIES" | tail -n1)
+            AUTH_ARGS=(-b "$COOKIES" -H "Origin: https://extensions.gnome.org" -H "Referer: https://extensions.gnome.org/upload/")
+            if [ -n "$CSRF" ]; then
+              AUTH_ARGS+=(-H "X-CSRFToken: $CSRF")
+            fi
+            echo "No token in login response; using session cookie auth."
+          else
+            SHAPE=$(echo "$LOGIN_BODY" | jq -c 'if type == "object" then with_entries(.value |= (if type == "object" then keys else type end)) else type end' 2>/dev/null || echo "non-json")
+            echo "::error::extensions.gnome.org login succeeded (HTTP $LOGIN_CODE) without token or session cookie. Response shape: $SHAPE"
+            exit 1
+          fi
 
           UPLOAD_RESP=$(curl -sS -w "\n%{http_code}" -X POST \
-            -H "Authorization: Token $TOKEN" \
+            "${AUTH_ARGS[@]}" \
             -H "Accept: application/json" \
             -F "source=@$BUNDLE" \
             -F "shell_license_compliant=true" \
