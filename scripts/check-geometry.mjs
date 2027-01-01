@@ -49,6 +49,8 @@ const ALL_STYLES = [
     'fluent-light',
     'minimal-dark',
     'minimal-light',
+    'elementary-dark',
+    'elementary-light',
     'shelf-3d',
     'shelf-3d-dark',
     'shelf-wood',

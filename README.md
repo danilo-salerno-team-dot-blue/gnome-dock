@@ -1,6 +1,6 @@
 # GNOME Dock
 
-A lightweight, standalone GNOME Shell extension that replaces the built-in Overview dash with a configurable desktop dock — centered at the bottom by default, with macOS-inspired spacing, dedicated running-indicator lane, unclipped hover magnification, responsive icon scaling, and **18 Dark & Light themes** across **3D Glass, Wood, Brushed Metal, Matte Adwaita, Adwaita, Frosted Glass, COSMIC, Fluent / Mica, and Floating Minimal**.
+A lightweight, standalone GNOME Shell extension that replaces the built-in Overview dash with a configurable desktop dock — centered at the bottom by default, with macOS-inspired spacing, dedicated running-indicator lane, unclipped hover magnification, responsive icon scaling, and **20 Dark & Light themes** across **3D Glass, Wood, Brushed Metal, Matte Adwaita, Adwaita, Frosted Glass, COSMIC, Fluent / Mica, elementary OS, and Floating Minimal**.
 
 Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2).
 
@@ -34,7 +34,8 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 7. **Frosted Glass (Dark & Light)** (`frosted`, `frosted-light`) — translucent low-profile glass bars with a uniform hairline rim and soft gradient.
 8. **COSMIC (Dark & Light)** (`cosmic-dark`, `cosmic-light`) — System76-inspired architectural corners (`11 px` radius), accent-tinted hairline border, and horizontal pill indicators.
 9. **Fluent / Mica (Dark & Light)** (`fluent-dark`, `fluent-light`) — Windows 11-inspired acrylic bar, rounded-square tiles, and centered dash bar indicators (`14×3 / 6×3 px`).
-10. **Floating Minimal (Dark & Light)** (`minimal-dark`, `minimal-light`) — zero background or border; icons and crisp high-contrast indicator dots float straight on the wallpaper.
+10. **elementary OS (Dark & Light)** (`elementary-dark`, `elementary-light`) — Pantheon-inspired `9 px` frosted tray with Granite bevel highlight, `9 px` floating lift, and tactile rounded-square Show Apps tile.
+11. **Floating Minimal (Dark & Light)** (`minimal-dark`, `minimal-light`) — zero background or border; icons and crisp high-contrast indicator dots float straight on the wallpaper.
 
 ## Features
 
@@ -112,7 +113,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 | Key | Default | Description |
 | --- | --- | --- |
 | `dock-position` | `'bottom'` | `'bottom'`, `'left'`, or `'right'` |
-| `dock-style` | `'shelf-3d-dark'` | 18 themes: `'shelf-3d(-dark)'`, `'shelf-wood(-dark)'`, `'shelf-metal-dark/-light'`, `'shelf-adwaita-dark/-light'`, `'classic'`, `'adwaita-light'`, `'frosted(-light)'`, `'cosmic-dark/-light'`, `'fluent-dark/-light'`, `'minimal-dark/-light'` |
+| `dock-style` | `'shelf-3d-dark'` | 20 themes: `'shelf-3d(-dark)'`, `'shelf-wood(-dark)'`, `'shelf-metal-dark/-light'`, `'shelf-adwaita-dark/-light'`, `'classic'`, `'adwaita-light'`, `'frosted(-light)'`, `'cosmic-dark/-light'`, `'fluent-dark/-light'`, `'elementary-dark/-light'`, `'minimal-dark/-light'` |
 | `extend-panel` | `false` | Centered floating dock (`false`) vs. full-edge panel mode (`true`) |
 | `dock-fixed` | `true` | Reserve screen space (`true`) or enable intellihide (`false`) |
 | `hover-animation` | `true` | Smooth unclipped hover lift and icon magnification |

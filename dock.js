@@ -49,6 +49,8 @@ const STYLE_CLASSES = {
     'fluent-light': 'gd-style-fluent gd-style-fluent-light',
     'minimal-dark': 'gd-style-minimal gd-style-minimal-dark',
     'minimal-light': 'gd-style-minimal gd-style-minimal-light',
+    'elementary-dark': 'gd-style-elementary gd-style-elementary-dark',
+    'elementary-light': 'gd-style-elementary gd-style-elementary-light',
 };
 
 const HOVER_PROFILES = {
@@ -70,6 +72,8 @@ const HOVER_PROFILES = {
     'fluent-light': {scale: 1.12, lift: 3},
     'minimal-dark': {scale: 1.22, lift: 6},
     'minimal-light': {scale: 1.22, lift: 6},
+    'elementary-dark': {scale: 1.18, lift: 6},
+    'elementary-light': {scale: 1.18, lift: 6},
 };
 
 /**
@@ -218,6 +222,13 @@ export class GnomeDock {
             padCrossEnd = compact ? 2 : 3;
             borderRadius = this._extendPanel ? 0 : (compact ? 9 : 11);
             padMain = this._extendPanel ? 10 : (compact ? 7 : 9);
+        } else if (this._dockStyle.startsWith('elementary')) {
+            borderStart = 1;
+            borderEnd = this._extendPanel ? 0 : 1;
+            padCrossStart = compact ? 5 : 6;
+            padCrossEnd = compact ? 2 : 3;
+            borderRadius = this._extendPanel ? 0 : 9;
+            padMain = this._extendPanel ? 10 : (compact ? 6 : 7);
         } else if (this._dockStyle.startsWith('fluent')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
@@ -275,6 +286,8 @@ export class GnomeDock {
     _getBottomMargin() {
         if (this._extendPanel || this._isShelf3D)
             return 0;
+        if (this._dockStyle.startsWith('elementary'))
+            return 9;
         if (this._dockStyle === 'frosted')
             return 6;
         return 8;
@@ -520,6 +533,30 @@ export class GnomeDock {
                 `background-gradient-direction: vertical; ` +
                 `background-gradient-start: rgba(246, 247, 250, ${topAlpha}); ` +
                 `background-gradient-end: rgba(232, 234, 240, ${botAlpha}); ` +
+                `${radiusRule} ${sizeRule}`
+            );
+            return;
+        }
+
+        if (this._dockStyle === 'elementary-dark') {
+            const topAlpha = (alpha * 0.72).toFixed(2);
+            const botAlpha = (alpha * 0.84).toFixed(2);
+            this._actor.set_style(
+                `background-gradient-direction: vertical; ` +
+                `background-gradient-start: rgba(46, 48, 55, ${topAlpha}); ` +
+                `background-gradient-end: rgba(28, 30, 35, ${botAlpha}); ` +
+                `${radiusRule} ${sizeRule}`
+            );
+            return;
+        }
+
+        if (this._dockStyle === 'elementary-light') {
+            const topAlpha = (alpha * 0.72).toFixed(2);
+            const botAlpha = (alpha * 0.82).toFixed(2);
+            this._actor.set_style(
+                `background-gradient-direction: vertical; ` +
+                `background-gradient-start: rgba(246, 247, 249, ${topAlpha}); ` +
+                `background-gradient-end: rgba(226, 229, 235, ${botAlpha}); ` +
                 `${radiusRule} ${sizeRule}`
             );
             return;

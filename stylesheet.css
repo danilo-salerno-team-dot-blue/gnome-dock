@@ -579,6 +579,81 @@
     border-radius: 999px;
 }
 
+/* ---------- ELEMENTARY OS (INSPIRED BY elementary/dock Application.css) ---------- */
+
+.gd-style-elementary-light {
+    border: 1px solid rgba(0, 0, 0, 0.24);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 1px 3px rgba(0, 0, 0, 0.18),
+        0 4px 10px rgba(0, 0, 0, 0.24);
+}
+
+.gd-style-elementary-dark {
+    border: 1px solid rgba(0, 0, 0, 0.52);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 1px 3px rgba(0, 0, 0, 0.34),
+        0 4px 12px rgba(0, 0, 0, 0.42);
+}
+
+.gd-style-elementary-light .gd-app-button:hover {
+    background-color: rgba(255, 255, 255, 0.40);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.gd-style-elementary-light .gd-app-button.gd-focused {
+    background-color: rgba(255, 255, 255, 0.55);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.gd-style-elementary-dark .gd-app-button:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.gd-style-elementary-dark .gd-app-button.gd-focused {
+    background-color: rgba(255, 255, 255, 0.15);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.20),
+        0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.gd-style-elementary .gd-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+}
+
+.gd-style-elementary-light .gd-dot {
+    background-color: rgba(52, 56, 66, 0.78);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.gd-style-elementary-dark .gd-dot {
+    background-color: rgba(242, 244, 248, 0.85);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.gd-style-elementary-light .gd-separator,
+.gd-style-elementary-light .gd-running-separator {
+    background-color: rgba(0, 0, 0, 0.18);
+}
+
+.gd-style-elementary-light .gd-apps-tile {
+    background-color: rgba(255, 255, 255, 0.58);
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+.gd-style-elementary-light .gd-apps-tile StIcon {
+    color: rgba(44, 48, 56, 0.86);
+}
+
 /* ---------- FLOATING MINIMAL (ZERO BACKGROUND / BORDER) ---------- */
 
 .gd-style-minimal {

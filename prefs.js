@@ -112,6 +112,18 @@ const THEME_GROUPS = [
                 is3D: false,
             },
             {
+                id: 'elementary',
+                title: 'elementary OS',
+                subtitle: 'Pantheon-inspired 9 px frosted tray with Granite highlight bevel',
+                dark: 'elementary-dark',
+                light: 'elementary-light',
+                swatches: {
+                    dark: [[0.20, 0.21, 0.24], [0.58, 0.62, 0.70]],
+                    light: [[0.92, 0.93, 0.95], [0.64, 0.66, 0.70]],
+                },
+                is3D: false,
+            },
+            {
                 id: 'minimal',
                 title: 'Floating Minimal',
                 subtitle: 'No background or border — icons float directly on the wallpaper',

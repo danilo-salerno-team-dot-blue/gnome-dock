@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.13.1] - 2027-01-01
+
+### Added
+- Added **elementary OS** theme family (`elementary-dark`, `elementary-light`, enum IDs `18–19`) inspired directly by [`elementary/dock`](https://github.com/elementary/dock)'s `Application.css` — crisp `9 px` rounded frosted tray, Granite top-edge bevel highlight, soft layered drop shadow, `9 px` floating lift, `5 px` running dots, and tactile rounded-square Show Applications tile (**20 Dark & Light themes / 10 families total**).
+
 ## [0.13.0] - 2027-01-01
 
 ### Added

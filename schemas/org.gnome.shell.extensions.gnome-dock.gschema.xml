@@ -25,6 +25,8 @@
     <value value="15" nick="fluent-light"/>
     <value value="16" nick="minimal-dark"/>
     <value value="17" nick="minimal-light"/>
+    <value value="18" nick="elementary-dark"/>
+    <value value="19" nick="elementary-light"/>
   </enum>
 
   <enum id="org.gnome.shell.extensions.gnome-dock.click-action">
