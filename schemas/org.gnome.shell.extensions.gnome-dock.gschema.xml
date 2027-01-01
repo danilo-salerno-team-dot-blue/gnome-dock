@@ -17,6 +17,14 @@
     <value value="7" nick="shelf-adwaita-dark"/>
     <value value="8" nick="adwaita-light"/>
     <value value="9" nick="frosted-light"/>
+    <value value="10" nick="shelf-metal-dark"/>
+    <value value="11" nick="shelf-metal-light"/>
+    <value value="12" nick="cosmic-dark"/>
+    <value value="13" nick="cosmic-light"/>
+    <value value="14" nick="fluent-dark"/>
+    <value value="15" nick="fluent-light"/>
+    <value value="16" nick="minimal-dark"/>
+    <value value="17" nick="minimal-light"/>
   </enum>
 
   <enum id="org.gnome.shell.extensions.gnome-dock.click-action">

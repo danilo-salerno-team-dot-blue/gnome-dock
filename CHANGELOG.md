@@ -4,6 +4,15 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.13.0] - 2027-01-01
+
+### Added
+- Expanded the theme library from 10 to **18 Dark & Light themes** (9 distinct families in `prefs.js` with the same one-click **Dark / Light** toggle; all existing enum IDs `0–9` preserved):
+  - **3D Brushed Metal** (`shelf-metal-dark`, `shelf-metal-light`) — procedural Cairo anodized Space Black and Silver Aluminum horizontal/vertical brushed striations with cool chamfered metallic sheen.
+  - **COSMIC** (`cosmic-dark`, `cosmic-light`) — System76-inspired architectural corners (`10 px` radius), accent-tinted hairline border, cool-slate matte surface, and horizontal pill running indicators.
+  - **Fluent / Mica** (`fluent-dark`, `fluent-light`) — Windows 11-inspired acrylic bar, rounded-square hover/focus tiles, and centered dash bar indicators (`14×3 px` focused, `6×3 px` resting).
+  - **Floating Minimal** (`minimal-dark`, `minimal-light`) — zero background, border, or shelf; icons and crisp high-contrast indicator dots float straight on the wallpaper.
+
 ## [0.12.2] - 2027-01-01
 
 ### Fixed

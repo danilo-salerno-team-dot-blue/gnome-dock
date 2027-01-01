@@ -36,11 +36,19 @@ const STYLE_CLASSES = {
     'shelf-3d-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark',
     'shelf-wood': 'gd-style-shelf-3d gd-style-shelf-wood',
     'shelf-wood-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark gd-style-shelf-wood gd-style-shelf-wood-dark',
+    'shelf-metal-light': 'gd-style-shelf-3d gd-style-shelf-metal-light',
+    'shelf-metal-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark gd-style-shelf-metal-dark',
     'shelf-adwaita-light': 'gd-style-shelf-3d gd-style-shelf-adwaita-light',
     'shelf-adwaita-dark': 'gd-style-shelf-3d gd-style-shelf-3d-dark gd-style-shelf-adwaita-dark',
     'adwaita-light': 'gd-style-adwaita-light',
     frosted: 'gd-style-frosted',
     'frosted-light': 'gd-style-frosted-light',
+    'cosmic-dark': 'gd-style-cosmic gd-style-cosmic-dark',
+    'cosmic-light': 'gd-style-cosmic gd-style-cosmic-light',
+    'fluent-dark': 'gd-style-fluent gd-style-fluent-dark',
+    'fluent-light': 'gd-style-fluent gd-style-fluent-light',
+    'minimal-dark': 'gd-style-minimal gd-style-minimal-dark',
+    'minimal-light': 'gd-style-minimal gd-style-minimal-light',
 };
 
 const HOVER_PROFILES = {
@@ -50,10 +58,18 @@ const HOVER_PROFILES = {
     'shelf-3d-dark': {scale: 1.24, lift: 7},
     'shelf-wood': {scale: 1.24, lift: 7},
     'shelf-wood-dark': {scale: 1.24, lift: 7},
+    'shelf-metal-light': {scale: 1.24, lift: 7},
+    'shelf-metal-dark': {scale: 1.24, lift: 7},
     'shelf-adwaita-light': {scale: 1.24, lift: 7},
     'shelf-adwaita-dark': {scale: 1.24, lift: 7},
     frosted: {scale: 1.16, lift: 5},
     'frosted-light': {scale: 1.16, lift: 5},
+    'cosmic-dark': {scale: 1.14, lift: 4},
+    'cosmic-light': {scale: 1.14, lift: 4},
+    'fluent-dark': {scale: 1.12, lift: 3},
+    'fluent-light': {scale: 1.12, lift: 3},
+    'minimal-dark': {scale: 1.22, lift: 6},
+    'minimal-light': {scale: 1.22, lift: 6},
 };
 
 /**
@@ -85,6 +101,7 @@ export class GnomeDock {
         this._isShelfDark = this._dockStyle.endsWith('-dark');
         this._isShelfWood = this._dockStyle.startsWith('shelf-wood');
         this._isShelfMatte = this._dockStyle.startsWith('shelf-adwaita');
+        this._isShelfMetal = this._dockStyle.startsWith('shelf-metal');
 
         this._dockHidden = false;
         this._placed = false;
@@ -187,6 +204,27 @@ export class GnomeDock {
             padCrossStart = compact ? 8 : 10;
             // Anchor the sleeker front lip cleanly above the bottom monitor edge
             padCrossEnd = compact ? 3 : 4;
+        } else if (this._dockStyle.startsWith('minimal')) {
+            borderStart = 0;
+            borderEnd = 0;
+            padCrossStart = compact ? 4 : 6;
+            padCrossEnd = compact ? 2 : 3;
+            borderRadius = 0;
+            padMain = this._extendPanel ? 10 : (compact ? 6 : 8);
+        } else if (this._dockStyle.startsWith('cosmic')) {
+            borderStart = 1;
+            borderEnd = this._extendPanel ? 0 : 1;
+            padCrossStart = compact ? 5 : 6;
+            padCrossEnd = compact ? 2 : 3;
+            borderRadius = this._extendPanel ? 0 : (compact ? 9 : 11);
+            padMain = this._extendPanel ? 10 : (compact ? 7 : 9);
+        } else if (this._dockStyle.startsWith('fluent')) {
+            borderStart = 1;
+            borderEnd = this._extendPanel ? 0 : 1;
+            padCrossStart = compact ? 4 : 5;
+            padCrossEnd = compact ? 2 : 3;
+            borderRadius = this._extendPanel ? 0 : (compact ? 7 : 9);
+            padMain = this._extendPanel ? 10 : (compact ? 7 : 8);
         } else if (this._dockStyle.startsWith('frosted')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
@@ -442,8 +480,48 @@ export class GnomeDock {
             );
         }
 
-        if (this._isShelf3D) {
+        if (this._isShelf3D || this._dockStyle.startsWith('minimal')) {
             this._actor.set_style(`background-color: transparent; ${sizeRule}`);
+            return;
+        }
+
+        if (this._dockStyle === 'cosmic-dark') {
+            const bgAlpha = alpha.toFixed(2);
+            this._actor.set_style(
+                `background-color: rgba(34, 34, 40, ${bgAlpha}); ${radiusRule} ${sizeRule}`
+            );
+            return;
+        }
+
+        if (this._dockStyle === 'cosmic-light') {
+            const bgAlpha = alpha.toFixed(2);
+            this._actor.set_style(
+                `background-color: rgba(236, 236, 240, ${bgAlpha}); ${radiusRule} ${sizeRule}`
+            );
+            return;
+        }
+
+        if (this._dockStyle === 'fluent-dark') {
+            const topAlpha = (alpha * 0.78).toFixed(2);
+            const botAlpha = (alpha * 0.86).toFixed(2);
+            this._actor.set_style(
+                `background-gradient-direction: vertical; ` +
+                `background-gradient-start: rgba(38, 40, 48, ${topAlpha}); ` +
+                `background-gradient-end: rgba(26, 28, 34, ${botAlpha}); ` +
+                `${radiusRule} ${sizeRule}`
+            );
+            return;
+        }
+
+        if (this._dockStyle === 'fluent-light') {
+            const topAlpha = (alpha * 0.82).toFixed(2);
+            const botAlpha = (alpha * 0.90).toFixed(2);
+            this._actor.set_style(
+                `background-gradient-direction: vertical; ` +
+                `background-gradient-start: rgba(246, 247, 250, ${topAlpha}); ` +
+                `background-gradient-end: rgba(232, 234, 240, ${botAlpha}); ` +
+                `${radiusRule} ${sizeRule}`
+            );
             return;
         }
 
@@ -509,6 +587,7 @@ export class GnomeDock {
             isDark: this._isShelfDark,
             isWood: this._isShelfWood,
             isMatte: this._isShelfMatte,
+            isMetal: this._isShelfMetal,
             extendPanel: this._extendPanel,
             rootActor: this._actor,
             appItems: this._appButtons.values(),

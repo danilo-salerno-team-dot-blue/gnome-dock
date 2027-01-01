@@ -450,6 +450,185 @@
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.20);
 }
 
+/* ---------- 3D BRUSHED METAL (SPACE BLACK & SILVER ALUMINUM) ---------- */
+
+.gd-style-shelf-metal-light .gd-dot {
+    width: 4px;
+    height: 4px;
+    background-color: rgba(44, 50, 62, 0.86);
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.70);
+}
+
+.gd-style-shelf-metal-light .gd-apps-tile {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(96, 102, 114, 0.90);
+    background-gradient-end: rgba(58, 62, 72, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+}
+
+.gd-style-shelf-metal-dark .gd-apps-tile {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(68, 72, 82, 0.92);
+    background-gradient-end: rgba(34, 37, 44, 0.97);
+    border: 1px solid rgba(212, 222, 238, 0.28);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.50);
+}
+
+/* ---------- COSMIC (SYSTEM76-INSPIRED ARCHITECTURAL PILL) ---------- */
+
+.gd-style-cosmic-dark {
+    border: 1px solid st-transparentize(-st-accent-color, 0.45);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+}
+
+.gd-style-cosmic-light {
+    border: 1px solid st-transparentize(-st-accent-color, 0.50);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+.gd-style-cosmic-light .gd-app-button:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.gd-style-cosmic-light .gd-app-button.gd-focused {
+    background-color: rgba(0, 0, 0, 0.11);
+}
+
+.gd-style-cosmic-light .gd-separator,
+.gd-style-cosmic-light .gd-running-separator {
+    background-color: rgba(0, 0, 0, 0.16);
+}
+
+.gd-style-cosmic-light .gd-apps-tile {
+    background-color: rgba(44, 48, 56, 0.84);
+    border: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+/* Horizontal pill indicators matching COSMIC desktop */
+.gd-style-cosmic .gd-dot {
+    width: 6px;
+    height: 3px;
+    border-radius: 2px;
+}
+
+.gd-style-cosmic-light .gd-dot {
+    background-color: rgba(42, 46, 56, 0.72);
+}
+
+.gd-style-cosmic .gd-dot.gd-dot-focused {
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+}
+
+/* ---------- FLUENT / MICA (WINDOWS 11-INSPIRED TASKBAR) ---------- */
+
+.gd-style-fluent-dark {
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.40);
+}
+
+.gd-style-fluent-light {
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.gd-style-fluent .gd-app-button:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.gd-style-fluent .gd-app-button.gd-focused {
+    background-color: rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.gd-style-fluent-light .gd-app-button:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.gd-style-fluent-light .gd-app-button.gd-focused {
+    background-color: rgba(0, 0, 0, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.gd-style-fluent-light .gd-separator,
+.gd-style-fluent-light .gd-running-separator {
+    background-color: rgba(0, 0, 0, 0.14);
+}
+
+.gd-style-fluent-light .gd-apps-tile {
+    background-color: rgba(48, 52, 60, 0.80);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+/* Signature centered dash bar indicators */
+.gd-style-fluent .gd-dot {
+    width: 6px;
+    height: 3px;
+    border-radius: 999px;
+}
+
+.gd-style-fluent-light .gd-dot {
+    background-color: rgba(60, 64, 72, 0.65);
+}
+
+.gd-style-fluent .gd-dot.gd-dot-focused {
+    width: 14px;
+    height: 3px;
+    border-radius: 999px;
+}
+
+/* ---------- FLOATING MINIMAL (ZERO BACKGROUND / BORDER) ---------- */
+
+.gd-style-minimal {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.gd-style-minimal .gd-app-button:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.gd-style-minimal-light .gd-app-button:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.gd-style-minimal .gd-app-button.gd-focused {
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.gd-style-minimal-dark .gd-dot {
+    width: 4px;
+    height: 4px;
+    background-color: rgba(248, 250, 252, 0.88);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+}
+
+.gd-style-minimal-light .gd-dot {
+    width: 4px;
+    height: 4px;
+    background-color: rgba(28, 32, 40, 0.86);
+    box-shadow: 0 1px 3px rgba(255, 255, 255, 0.70);
+}
+
+.gd-style-minimal-dark .gd-separator,
+.gd-style-minimal-dark .gd-running-separator {
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+.gd-style-minimal-light .gd-separator,
+.gd-style-minimal-light .gd-running-separator {
+    background-color: rgba(0, 0, 0, 0.26);
+}
+
+.gd-style-minimal-light .gd-apps-tile {
+    background-color: rgba(42, 46, 56, 0.82);
+    border: 1px solid rgba(0, 0, 0, 0.20);
+}
+
 /* ---------- TOOLTIP (matches GNOME 51 .dash-label pill) ---------- */
 
 .gd-tooltip {

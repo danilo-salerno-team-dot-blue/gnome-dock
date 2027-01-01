@@ -37,7 +37,79 @@ function getActorCenterRelativeTo(actor, rootActor) {
     return {cx: x + w / 2, cy: y + h / 2, w, h};
 }
 
-function getShelfPalette(isDark, isWood, isMatte) {
+function getShelfPalette(isDark, isWood, isMatte, isMetal) {
+    if (isMetal && isDark) {
+        return {
+            deckStops: [
+                [0.00, 0.25, 0.27, 0.30, 0.94],
+                [0.35, 0.17, 0.18, 0.21, 0.96],
+                [0.70, 0.13, 0.14, 0.17, 0.97],
+                [1.00, 0.27, 0.29, 0.33, 0.98],
+            ],
+            horizon: [0.84, 0.88, 0.95, 0.12],
+            sheen: [0.92, 0.95, 1.0, 0.11],
+            contactStrength: 0.56,
+            flare: [0.80, 0.88, 0.98],
+            rung: [0.90, 0.93, 0.98, 0.82],
+            outerStroke: [0.02, 0.03, 0.04, 0.62],
+            innerRim: [0.88, 0.91, 0.96, 0.28],
+            lipStops: [
+                [0.00, 0.44, 0.47, 0.52, 0.96],
+                [0.24, 0.20, 0.21, 0.24, 0.98],
+                [0.78, 0.09, 0.10, 0.12, 0.99],
+                [1.00, 0.04, 0.05, 0.06, 1.00],
+            ],
+            crease: [0.90, 0.93, 0.98, 0.46],
+            bottomEdge: [0.0, 0.0, 0.0, 0.60],
+            shadowAlpha: 0.68,
+            sideDeck: [
+                [0.00, 0.25, 0.27, 0.30, 0.94],
+                [0.50, 0.14, 0.15, 0.18, 0.97],
+                [1.00, 0.27, 0.29, 0.33, 0.98],
+            ],
+            sideLip: [
+                [0.00, 0.04, 0.05, 0.06, 1.00],
+                [0.72, 0.20, 0.21, 0.24, 0.98],
+                [1.00, 0.44, 0.47, 0.52, 0.96],
+            ],
+        };
+    }
+    if (isMetal) {
+        return {
+            deckStops: [
+                [0.00, 0.90, 0.91, 0.93, 0.94],
+                [0.35, 0.78, 0.80, 0.83, 0.95],
+                [0.70, 0.72, 0.74, 0.78, 0.96],
+                [1.00, 0.92, 0.93, 0.95, 0.98],
+            ],
+            horizon: [1.0, 1.0, 1.0, 0.26],
+            sheen: [1.0, 1.0, 1.0, 0.22],
+            contactStrength: 0.32,
+            flare: [1.0, 1.0, 1.0],
+            rung: [0.24, 0.27, 0.32, 0.70],
+            outerStroke: [0.22, 0.25, 0.30, 0.38],
+            innerRim: [1.0, 1.0, 1.0, 0.74],
+            lipStops: [
+                [0.00, 0.98, 0.98, 0.99, 0.97],
+                [0.26, 0.74, 0.76, 0.80, 0.96],
+                [0.78, 0.48, 0.50, 0.55, 0.98],
+                [1.00, 0.34, 0.36, 0.40, 0.99],
+            ],
+            crease: [1.0, 1.0, 1.0, 0.88],
+            bottomEdge: [0.18, 0.20, 0.24, 0.38],
+            shadowAlpha: 0.46,
+            sideDeck: [
+                [0.00, 0.90, 0.91, 0.93, 0.94],
+                [0.50, 0.72, 0.74, 0.78, 0.96],
+                [1.00, 0.92, 0.93, 0.95, 0.98],
+            ],
+            sideLip: [
+                [0.00, 0.34, 0.36, 0.40, 0.99],
+                [0.72, 0.74, 0.76, 0.80, 0.96],
+                [1.00, 0.98, 0.98, 0.99, 0.97],
+            ],
+        };
+    }
     if (isMatte && isDark) {
         return {
             deckStops: [
@@ -291,14 +363,46 @@ function drawWoodGrain(cr, x0, y0, w, h, alpha, scale, isDark, vertical, isLip =
     cr.restore();
 }
 
+function drawBrushedMetal(cr, x0, y0, w, h, alpha, scale, isDark, vertical, isLip = false) {
+    const span = vertical ? w : h;
+    const length = vertical ? h : w;
+    const step = Math.max(1.2, 1.4 * scale);
+    const lineCount = Math.max(4, Math.floor(span / step));
+    const darkRgb = isDark ? [0.02, 0.02, 0.03] : [0.22, 0.25, 0.30];
+    const lightRgb = isDark ? [0.90, 0.93, 0.98] : [1.0, 1.0, 1.0];
+
+    cr.save();
+    cr.setLineWidth(Math.max(0.6, 0.7 * scale));
+    for (let i = 0; i < lineCount; i++) {
+        const pos = (vertical ? x0 : y0) + (i + 0.5) * (span / lineCount);
+        const h1 = Math.sin(i * 12.9898 + (isLip ? 3.1 : 0.7)) * 43758.5453;
+        const frac = h1 - Math.floor(h1);
+        const bright = frac > 0.52;
+        const strength = (bright ? (isDark ? 0.065 : 0.14) : (isDark ? 0.14 : 0.065)) *
+            (0.45 + 0.55 * frac) * (isLip ? 1.15 : 1.0);
+        const rgb = bright ? lightRgb : darkRgb;
+        cr.setSourceRGBA(rgb[0], rgb[1], rgb[2], strength * alpha);
+        cr.newPath();
+        if (vertical) {
+            cr.moveTo(pos, y0);
+            cr.lineTo(pos, y0 + length);
+        } else {
+            cr.moveTo(x0, pos);
+            cr.lineTo(x0 + length, pos);
+        }
+        cr.stroke();
+    }
+    cr.restore();
+}
+
 function addStops(grad, stops, alpha, reverse = false) {
     for (const [offset, r, g, b, a] of stops)
         grad.addColorStopRGBA(reverse ? 1 - offset : offset, r, g, b, a * alpha);
 }
 
 function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
-    const {isDark, isWood, isMatte, extendPanel, rootActor, appItems, extraButtons, separator, runningSeparator} = ctx;
-    const pal = getShelfPalette(isDark, isWood, isMatte);
+    const {isDark, isWood, isMatte, isMetal, extendPanel, rootActor, appItems, extraButtons, separator, runningSeparator} = ctx;
+    const pal = getShelfPalette(isDark, isWood, isMatte, isMetal);
     const shadowH = Math.max(2, Math.round(3 * scale));
     const lipH = Math.max(Math.round(7 * scale), Math.min(Math.round(9 * scale), Math.round(h * 0.11)));
     const bottomY = h - shadowH;
@@ -334,6 +438,8 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
 
     if (isWood)
         drawWoodGrain(cr, 0, shelfTop, w, deckH, alpha, scale, isDark, false, false);
+    else if (isMetal)
+        drawBrushedMetal(cr, 0, shelfTop, w, deckH, alpha, scale, isDark, false, false);
 
     if (!isMatte) {
         const horizonGrad = new Cairo.LinearGradient(0, shelfTop, 0, shelfTop + deckH * 0.56);
@@ -459,6 +565,9 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     if (isWood) {
         cr.clip();
         drawWoodGrain(cr, 1, frontY, w - 2, bottomY - frontY, alpha, scale, isDark, false, true);
+    } else if (isMetal) {
+        cr.clip();
+        drawBrushedMetal(cr, 1, frontY, w - 2, bottomY - frontY, alpha, scale, isDark, false, true);
     }
     cr.restore();
 
@@ -478,8 +587,8 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
 }
 
 function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
-    const {isDark, isWood, isMatte, extendPanel} = ctx;
-    const pal = getShelfPalette(isDark, isWood, isMatte);
+    const {isDark, isWood, isMatte, isMetal, extendPanel} = ctx;
+    const pal = getShelfPalette(isDark, isWood, isMatte, isMetal);
     const shadowW = Math.max(2, Math.round(3 * scale));
     const lipW = Math.max(Math.round(7 * scale), Math.min(Math.round(9 * scale), Math.round(w * 0.11)));
 
@@ -515,6 +624,8 @@ function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
 
     if (isWood)
         drawWoodGrain(cr, Math.min(backX, innerFrontX), 0, deckW, h, alpha, scale, isDark, true, false);
+    else if (isMetal)
+        drawBrushedMetal(cr, Math.min(backX, innerFrontX), 0, deckW, h, alpha, scale, isDark, true, false);
 
     if (!isMatte) {
         const sheenGrad = new Cairo.LinearGradient(0, 0, 0, h);
@@ -563,6 +674,9 @@ function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
     if (isWood) {
         cr.clip();
         drawWoodGrain(cr, lipX0, 1, lipW, h - 2, alpha, scale, isDark, true, true);
+    } else if (isMetal) {
+        cr.clip();
+        drawBrushedMetal(cr, lipX0, 1, lipW, h - 2, alpha, scale, isDark, true, true);
     }
     cr.restore();
 

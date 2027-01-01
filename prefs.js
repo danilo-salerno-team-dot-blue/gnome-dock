@@ -34,6 +34,18 @@ const THEME_GROUPS = [
                 is3D: true,
             },
             {
+                id: 'metal',
+                title: 'Brushed Metal',
+                subtitle: 'Anodized Space Black or Silver Aluminum with fine brushed striations',
+                dark: 'shelf-metal-dark',
+                light: 'shelf-metal-light',
+                swatches: {
+                    dark: [[0.24, 0.26, 0.30], [0.09, 0.10, 0.12]],
+                    light: [[0.86, 0.88, 0.91], [0.46, 0.49, 0.54]],
+                },
+                is3D: true,
+            },
+            {
                 id: 'matte',
                 title: 'Matte Adwaita',
                 subtitle: 'Flat Libadwaita charcoal or snow surface without glass glare or grain',
@@ -49,7 +61,7 @@ const THEME_GROUPS = [
     },
     {
         title: 'Flat Dock Styles',
-        description: 'Minimal rounded pill bars matching modern vanilla GNOME.',
+        description: 'Minimal rounded pill bars, desktop-inspired surfaces, and frameless floating icons.',
         families: [
             {
                 id: 'adwaita',
@@ -74,6 +86,43 @@ const THEME_GROUPS = [
                     light: [[0.95, 0.96, 0.98], [0.82, 0.84, 0.89]],
                 },
                 is3D: false,
+            },
+            {
+                id: 'cosmic',
+                title: 'COSMIC',
+                subtitle: 'System76-inspired architectural corners, accent rim, and pill indicators',
+                dark: 'cosmic-dark',
+                light: 'cosmic-light',
+                swatches: {
+                    dark: [[0.16, 0.16, 0.18], [0.21, 0.52, 0.89]],
+                    light: [[0.92, 0.92, 0.94], [0.21, 0.52, 0.89]],
+                },
+                is3D: false,
+            },
+            {
+                id: 'fluent',
+                title: 'Fluent / Mica',
+                subtitle: 'Windows 11-inspired acrylic bar with square tiles and dash indicators',
+                dark: 'fluent-dark',
+                light: 'fluent-light',
+                swatches: {
+                    dark: [[0.14, 0.15, 0.18], [0.46, 0.72, 1.00]],
+                    light: [[0.94, 0.95, 0.97], [0.21, 0.52, 0.89]],
+                },
+                is3D: false,
+            },
+            {
+                id: 'minimal',
+                title: 'Floating Minimal',
+                subtitle: 'No background or border — icons float directly on the wallpaper',
+                dark: 'minimal-dark',
+                light: 'minimal-light',
+                swatches: {
+                    dark: [[0.0, 0.0, 0.0], [0.85, 0.88, 0.94]],
+                    light: [[1.0, 1.0, 1.0], [0.18, 0.22, 0.28]],
+                },
+                is3D: false,
+                isMinimal: true,
             },
         ],
     },
@@ -114,7 +163,7 @@ const ACCENT_OPTIONS = [
     {nick: 'orange', label: 'Orange', rgb: [0.93, 0.36, 0.0]},
 ];
 
-function createSwatch(getColors, is3D) {
+function createSwatch(getColors, is3D, isMinimal = false) {
     const area = new Gtk.DrawingArea({
         content_width: 44,
         content_height: 28,
@@ -123,7 +172,24 @@ function createSwatch(getColors, is3D) {
     area.set_draw_func((_a, cr, w, h) => {
         const [top, bot] = getColors();
         const r = 5;
-        if (is3D) {
+        if (isMinimal) {
+            cr.setDash([3, 3], 0);
+            cr.newPath();
+            cr.arc(1 + r, 5 + r, r, Math.PI, Math.PI * 1.5);
+            cr.arc(w - 1 - r, 5 + r, r, Math.PI * 1.5, 0);
+            cr.arc(w - 1 - r, h - 5 - r, r, 0, Math.PI * 0.5);
+            cr.arc(1 + r, h - 5 - r, r, Math.PI * 0.5, Math.PI);
+            cr.closePath();
+            cr.setSourceRGBA(bot[0], bot[1], bot[2], 0.55);
+            cr.setLineWidth(1.2);
+            cr.stroke();
+            cr.setDash([], 0);
+            cr.setSourceRGBA(bot[0], bot[1], bot[2], 0.90);
+            for (const cx of [13, 22, 31]) {
+                cr.arc(cx, h / 2, 2.6, 0, Math.PI * 2);
+                cr.fill();
+            }
+        } else if (is3D) {
             cr.newPath();
             cr.moveTo(6, 5);
             cr.lineTo(w - 6, 5);
@@ -364,7 +430,8 @@ export default class GnomeDockPrefs extends ExtensionPreferences {
                 });
                 const sw = createSwatch(
                     () => family.swatches[resolveStyle(settings.get_string('dock-style')).tone],
-                    family.is3D
+                    family.is3D,
+                    Boolean(family.isMinimal)
                 );
                 swatches.push(sw);
                 row.add_prefix(sw);

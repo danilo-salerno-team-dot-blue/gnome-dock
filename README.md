@@ -1,6 +1,6 @@
 # GNOME Dock
 
-A lightweight, standalone GNOME Shell extension that replaces the built-in Overview dash with a configurable desktop dock — centered at the bottom by default, with tight Leopard-style spacing, a dedicated running-indicator lane, unclipped hover magnification, responsive icon scaling, and **10 Dark/Light themes** aligned with modern vanilla GNOME (**3D Glass Shelf**, **3D Wooden Shelf**, **3D Matte Adwaita**, **Adwaita**, and **Frosted Glass**).
+A lightweight, standalone GNOME Shell extension that replaces the built-in Overview dash with a configurable desktop dock — centered at the bottom by default, with macOS-inspired spacing, dedicated running-indicator lane, unclipped hover magnification, responsive icon scaling, and **18 Dark & Light themes** across **3D Glass, Wood, Brushed Metal, Matte Adwaita, Adwaita, Frosted Glass, COSMIC, Fluent / Mica, and Floating Minimal**.
 
 Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2).
 
@@ -27,11 +27,14 @@ Switch themes anytime from the Libadwaita Preferences window (`make prefs`):
 
 1. **3D Glass Shelf (Dark, default)** — smoked Adwaita charcoal-slate perspective shelf rendered in Cairo (`shelf3d.js`) with a `~61°` Leopard bevel angle, symmetrical center-lit glass sheen, grounded per-icon contact shadows, LED reflection flares, receding dashed crosswalk separator, sleek `7–9 px` anodized front lip, and centered glowing orb indicators. Works on bottom, left, and right edges.
 2. **3D Glass Shelf (Light)** — brushed frosted silver-gray Leopard perspective shelf tuned for vanilla Adwaita light palettes, with the same `~61°` bevel geometry, symmetrical sheen, contact shadows, receding dashed separator, chamfered aluminum-glass front lip, and high-contrast orb running indicators.
-3. **3D Wooden Shelf (Dark Walnut)** (`shelf-wood-dark`) — oiled walnut perspective plank rendered procedurally in Cairo with wavy horizontal wood grain, warm amber specular rim, solid end-grain front bevel lip, carved champagne crosswalk separator, grounded contact shadows, and warm cream/amber orb indicators.
-4. **3D Wooden Shelf (Light Oak)** (`shelf-wood`) — Scandinavian honeyed oak perspective plank with procedural wood grain, sunlit bevel highlight, solid oak front plank edge, dark espresso-amber resting orbs for crisp contrast, and matching Show Applications squircle tile.
-5. **3D Matte Adwaita (Dark & Light)** (`shelf-adwaita-dark`, `shelf-adwaita-light`) — same `~61°` 3D shelf silhouette with a completely matte Libadwaita surface (no glass reflections, glare, or wood grain), clean chamfered lip, and grounded contact shadows.
-6. **Adwaita Dark & Light** (`classic`, `adwaita-light`) — clean modern GNOME 51 pill docks using native `#dash` charcoal (`#38383b`) and light snow (`#f6f5f4`) palettes, proportional rounded corners, subtle hover/focus tiles, and `-st-accent-color` focus ring.
-7. **Frosted Glass (Dark & Light)** (`frosted`, `frosted-light`) — translucent low-profile glass bars with a uniform hairline rim, subtle focused tile, minimal pill focus indicators, and full support for floating and full-edge panel modes.
+3. **3D Wooden Shelf (Dark Walnut & Light Oak)** (`shelf-wood-dark`, `shelf-wood`) — oiled walnut and Scandinavian honeyed oak planks with procedural wavy wood grain, chamfered front bevel lip, and carved crosswalk separators.
+4. **3D Brushed Metal (Space Black & Silver Aluminum)** (`shelf-metal-dark`, `shelf-metal-light`) — procedural anodized aluminum striations with crisp chamfered metallic sheen.
+5. **3D Matte Adwaita (Dark & Light)** (`shelf-adwaita-dark`, `shelf-adwaita-light`) — same `~61°` 3D shelf silhouette with a completely matte Libadwaita surface (no glass reflections, glare, or grain).
+6. **Adwaita Dark & Light** (`classic`, `adwaita-light`) — clean modern GNOME 51 pill docks using native `#dash` charcoal (`#38383b`) and light snow (`#f6f5f4`) palettes.
+7. **Frosted Glass (Dark & Light)** (`frosted`, `frosted-light`) — translucent low-profile glass bars with a uniform hairline rim and soft gradient.
+8. **COSMIC (Dark & Light)** (`cosmic-dark`, `cosmic-light`) — System76-inspired architectural corners (`11 px` radius), accent-tinted hairline border, and horizontal pill indicators.
+9. **Fluent / Mica (Dark & Light)** (`fluent-dark`, `fluent-light`) — Windows 11-inspired acrylic bar, rounded-square tiles, and centered dash bar indicators (`14×3 / 6×3 px`).
+10. **Floating Minimal (Dark & Light)** (`minimal-dark`, `minimal-light`) — zero background or border; icons and crisp high-contrast indicator dots float straight on the wallpaper.
 
 ## Features
 
@@ -109,7 +112,7 @@ Schema: `org.gnome.shell.extensions.gnome-dock`
 | Key | Default | Description |
 | --- | --- | --- |
 | `dock-position` | `'bottom'` | `'bottom'`, `'left'`, or `'right'` |
-| `dock-style` | `'shelf-3d-dark'` | `'shelf-3d-dark'`, `'shelf-3d'`, `'shelf-wood-dark'`, `'shelf-wood'`, `'shelf-adwaita-dark'`, `'shelf-adwaita-light'`, `'classic'`, `'adwaita-light'`, `'frosted'`, or `'frosted-light'` |
+| `dock-style` | `'shelf-3d-dark'` | 18 themes: `'shelf-3d(-dark)'`, `'shelf-wood(-dark)'`, `'shelf-metal-dark/-light'`, `'shelf-adwaita-dark/-light'`, `'classic'`, `'adwaita-light'`, `'frosted(-light)'`, `'cosmic-dark/-light'`, `'fluent-dark/-light'`, `'minimal-dark/-light'` |
 | `extend-panel` | `false` | Centered floating dock (`false`) vs. full-edge panel mode (`true`) |
 | `dock-fixed` | `true` | Reserve screen space (`true`) or enable intellihide (`false`) |
 | `hover-animation` | `true` | Smooth unclipped hover lift and icon magnification |
