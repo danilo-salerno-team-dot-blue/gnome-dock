@@ -1,10 +1,24 @@
 # GNOME Dock
 
-A lightweight, standalone GNOME Shell extension that replaces the built-in Overview dash with a configurable desktop dock — centered at the bottom by default, with native GNOME 51 / Libadwaita chrome, live system accent sync, VSync-locked wave magnification, responsive fractional HiDPI scaling, and **24 Dark & Light themes** across **3D Glass, Wood, Brushed Metal, Matte Adwaita, Adwaita, Frosted Glass, macOS Liquid Glass, Ubuntu Yaru, elementary OS, COSMIC, Fluent / Mica, and Floating Minimal**.
+![GNOME Dock — 3D Glass Shelf Dark](assets/ego-hero-dark.png)
 
-Built as clean ESM modules for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2).
+A lightweight, native-feeling desktop dock extension for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2, `2880×1800 @ 120 Hz + VRR / 1.5×`). It cleanly replaces the built-in Overview dash with **native Adwaita chrome**, **live system accent & Light/Dark sync**, **VSync-locked wave magnification**, and **24 Dark & Light themes** rendered in HiDPI Cairo.
+
+[![GNOME Extensions](https://img.shields.io/badge/GNOME%20Extensions-Install%20GNOME%20Dock-4A86CF?style=flat-square&logo=gnome&logoColor=white)](https://extensions.gnome.org/extension/12563/gnome-dock/)
+
+## At a Glance
+
+| Category | Highlights |
+| --- | --- |
+| **Themes (24 / 12 families)** | 3D perspective shelves (Glass, Wood, Brushed Metal, Matte Adwaita) + flat/glass styles (Adwaita, Frosted, macOS Liquid Glass, Ubuntu Yaru, elementary OS, COSMIC, Fluent / Mica, Floating Minimal) — each in Dark & Light |
+| **Native GNOME Integration** | Matches `.dash-label` tooltips, `#e01b24` badges, live `accent-color` (all 9 GNOME accents), `follow-color-scheme` auto Dark/Light, Reduced Motion (`enable-animations`), and High Contrast borders |
+| **Motion & HiDPI** | VSync-locked `Clutter.Timeline` continuous wave magnification (`60–240 Hz`), zero-layout `120 Hz` loop, live drag-and-drop parting & insertion bar, exact fractional scaling (`1×–2×`) |
+| **Badges & Task Progress** | Combined `com.canonical.Unity.LauncherEntry` D-Bus + native `Main.messageTray` unread badges (`99+`), `3 px` download/copy progress bar, subtle `urgent` hop |
+| **Layout & Productivity** | Bottom / Left / Right, floating or full-edge panel, fixed struts or intellihide, multi-monitor (`primary` / `all`), native `AppMenu`, `Super + 1–9`, scroll-to-cycle, live vector **Trash** & **Show Applications** |
 
 ## Screenshots
+
+> For the [extensions.gnome.org](https://extensions.gnome.org/extension/12563/gnome-dock/) listing page, upload **`assets/ego-hero-dark.png`** as the clean primary showcase screenshot (single **3D Glass Shelf Dark** hero).
 
 ![GNOME Dock theme showcase](assets/showcase.png)
 
