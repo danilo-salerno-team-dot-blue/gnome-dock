@@ -182,7 +182,10 @@ export class GnomeDock {
 
         this._buildUI();
         this._connectSignals();
-        this._badgeMonitor = new BadgeMonitor((appId, state) => this._updateBadgeForApp(appId, state));
+        this._badgeMonitor = new BadgeMonitor(
+            (appId, state) => this._updateBadgeForApp(appId, state),
+            Main.messageTray
+        );
         this._rebuildApps();
         this._scheduleLayoutUpdate();
 

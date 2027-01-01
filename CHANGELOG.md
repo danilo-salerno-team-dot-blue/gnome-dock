@@ -4,6 +4,15 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.16.0] - 2027-01-01
+
+### Fixed
+- **Notification badge matching (`badges.js`)**: fixed `normalizeDesktopId()` collapsing `org.telegram.desktop.desktop` to `'desktop'` (now skips trailing generic segments `desktop`/`app`/`client`/`gui`/`bin`), handled `BigInt` D-Bus `int64` counts, and ref-counted `com.canonical.Unity` ownership across multi-monitor docks.
+- **Duplicate CSS cleanup & circular badge styling (`stylesheet.css`)**: removed duplicate `.gd-drop-indicator` block and sized `.gd-badge` as a crisp `18×18 px` macOS-style red circular pill (`#ff3b30`, top-right corner offset).
+
+### Added
+- **Native GNOME notification badge fallback (`badges.js`, `dock.js`)**: wired `Main.messageTray` (`source-added`, `source-removed`, `notify::count`) alongside `com.canonical.Unity.LauncherEntry` so apps that only emit FreeDesktop/GTK notifications (without Unity LauncherEntry) display live unread badge counts that clear automatically when dismissed.
+
 ## [0.15.3] - 2027-01-01
 
 ### Added

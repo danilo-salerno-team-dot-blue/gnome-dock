@@ -5,31 +5,44 @@ const UNITY_IFACE = 'com.canonical.Unity.LauncherEntry';
 const UNITY_QUERY_PATH = '/com/canonical/unity/launcherentry/1';
 const APP_URI_PREFIX = 'application://';
 
+const GENERIC_SEGMENTS = new Set(['desktop', 'app', 'client', 'gui', 'bin']);
+
+let unityOwnerCount = 0;
+let unityOwnerId = 0;
+
 /**
  * Extracts a lowercase short key from a desktop ID for cross-packaging matching
- * (e.g. 'net.thunderbird.Thunderbird.desktop' -> 'thunderbird').
+ * (e.g. 'net.thunderbird.Thunderbird.desktop' -> 'thunderbird',
+ *       'org.telegram.desktop.desktop' -> 'telegram').
  */
 export function normalizeDesktopId(appId) {
     if (!appId)
         return '';
     const base = appId.replace(/\.desktop$/i, '');
-    const parts = base.split('.');
+    const parts = base.split('.').filter(Boolean);
+    while (parts.length > 1 && GENERIC_SEGMENTS.has(parts[parts.length - 1].toLowerCase()))
+        parts.pop();
     return (parts[parts.length - 1] || base).toLowerCase();
 }
 
 /**
- * Listens for com.canonical.Unity.LauncherEntry D-Bus Update signals and tracks
- * unread badge counts and urgent flags keyed by desktop app ID.
- * Claims com.canonical.Unity (non-replacing) so apps like Thunderbird and Slack
- * know a dock listener is active, and broadcasts Query once on startup.
+ * Tracks unread badge counts & urgent flags from BOTH:
+ *  1. com.canonical.Unity.LauncherEntry D-Bus Update signals (exact app-reported count)
+ *  2. GNOME Shell Main.messageTray notification sources (fallback for native FDO/GTK apps)
+ *
+ * Ref-counts com.canonical.Unity ownership across multi-monitor dock instances.
  */
 export class BadgeMonitor {
-    constructor(onChanged) {
+    constructor(onChanged, messageTray = null) {
         this._onChanged = onChanged;
-        this._states = new Map();
+        this._messageTray = messageTray;
+        this._unityStates = new Map();
+        this._trayStates = new Map();
+        this._traySignals = [];
+        this._sourceSignals = new Map();
         this._destroyed = false;
         this._subId = 0;
-        this._ownerId = 0;
+        this._ownsRef = false;
 
         try {
             this._subId = Gio.DBus.session.signal_subscribe(
@@ -43,7 +56,20 @@ export class BadgeMonitor {
                     this._onUpdate(params);
                 }
             );
-            this._ownerId = Gio.bus_own_name(
+            this._acquireUnityName();
+        } catch {
+            // Session D-Bus may be unavailable in restricted test sessions
+        }
+
+        if (this._messageTray)
+            this._bindMessageTray(this._messageTray);
+    }
+
+    _acquireUnityName() {
+        this._ownsRef = true;
+        unityOwnerCount++;
+        if (unityOwnerCount === 1 && !unityOwnerId) {
+            unityOwnerId = Gio.bus_own_name(
                 Gio.BusType.SESSION,
                 UNITY_BUS_NAME,
                 Gio.BusNameOwnerFlags.NONE,
@@ -51,8 +77,23 @@ export class BadgeMonitor {
                 () => this._broadcastQuery(),
                 null
             );
-        } catch {
-            // Session D-Bus may be unavailable in restricted test sessions
+        } else {
+            this._broadcastQuery();
+        }
+    }
+
+    _releaseUnityName() {
+        if (!this._ownsRef)
+            return;
+        this._ownsRef = false;
+        unityOwnerCount = Math.max(0, unityOwnerCount - 1);
+        if (unityOwnerCount === 0 && unityOwnerId) {
+            try {
+                Gio.bus_unown_name(unityOwnerId);
+            } catch {
+                // Bus connection may already be closed during shell shutdown
+            }
+            unityOwnerId = 0;
         }
     }
 
@@ -72,18 +113,88 @@ export class BadgeMonitor {
         }
     }
 
-    getState(appId) {
-        if (this._states.has(appId))
-            return this._states.get(appId);
+    _bindMessageTray(tray) {
+        try {
+            for (const source of tray.getSources?.() ?? [])
+                this._trackSource(source);
+            if (typeof tray.connect === 'function') {
+                this._traySignals.push(
+                    [tray, tray.connect('source-added', (_t, source) => this._trackSource(source))],
+                    [tray, tray.connect('source-removed', (_t, source) => this._untrackSource(source))]
+                );
+            }
+        } catch {
+            // Ignore tray wiring failures on unexpected shell builds
+        }
+    }
 
+    _getSourceAppId(source) {
+        const app = source?.app ?? source?._app;
+        const id = app?.get_id?.();
+        return typeof id === 'string' && id.length > 0 ? id : null;
+    }
+
+    _trackSource(source) {
+        if (!source || this._destroyed || this._sourceSignals.has(source))
+            return;
+        const appId = this._getSourceAppId(source);
+        if (!appId)
+            return;
+        const id = source.connect?.('notify::count', () => this._syncTrayApp(appId, source));
+        if (id)
+            this._sourceSignals.set(source, {appId, id});
+        this._syncTrayApp(appId, source);
+    }
+
+    _untrackSource(source) {
+        const entry = this._sourceSignals.get(source);
+        if (!entry)
+            return;
+        this._sourceSignals.delete(source);
+        try {
+            source.disconnect?.(entry.id);
+        } catch {
+            // Source may already be disposed
+        }
+        this._syncTrayCount(entry.appId);
+    }
+
+    _syncTrayApp(appId, _source) {
+        this._syncTrayCount(appId);
+    }
+
+    _syncTrayCount(appId) {
+        if (this._destroyed)
+            return;
+        let total = 0;
+        for (const [src, entry] of this._sourceSignals) {
+            if (entry.appId === appId && typeof src.count === 'number')
+                total += Math.max(0, src.count);
+        }
+        if (total > 0)
+            this._trayStates.set(appId, {count: total, visible: true, urgent: false});
+        else
+            this._trayStates.delete(appId);
+        this._onChanged(appId, this.getState(appId));
+    }
+
+    _lookupMap(map, appId) {
+        if (map.has(appId))
+            return map.get(appId);
         const norm = normalizeDesktopId(appId);
         if (!norm)
             return null;
-        for (const [key, state] of this._states) {
+        for (const [key, state] of map) {
             if (normalizeDesktopId(key) === norm)
                 return state;
         }
         return null;
+    }
+
+    getState(appId) {
+        // Explicit Unity LauncherEntry count always takes precedence over tray fallback
+        return this._lookupMap(this._unityStates, appId) ??
+            this._lookupMap(this._trayStates, appId);
     }
 
     _onUpdate(params) {
@@ -105,9 +216,13 @@ export class BadgeMonitor {
         if (!appId)
             return;
 
-        const prev = this._states.get(appId) ?? {count: 0, visible: false, urgent: false};
+        const prev = this._unityStates.get(appId) ?? {count: 0, visible: false, urgent: false};
+        const rawCount = props.count;
+        const parsedCount = (typeof rawCount === 'number' || typeof rawCount === 'bigint')
+            ? Math.max(0, Math.floor(Number(rawCount)))
+            : prev.count;
         const next = {
-            count: typeof props.count === 'number' ? Math.max(0, Math.floor(props.count)) : prev.count,
+            count: Number.isFinite(parsedCount) ? parsedCount : prev.count,
             visible: typeof props['count-visible'] === 'boolean' ? props['count-visible'] : prev.visible,
             urgent: typeof props.urgent === 'boolean' ? props.urgent : prev.urgent,
         };
@@ -116,23 +231,16 @@ export class BadgeMonitor {
             return;
 
         if (!next.visible && !next.urgent && next.count === 0)
-            this._states.delete(appId);
+            this._unityStates.delete(appId);
         else
-            this._states.set(appId, next);
+            this._unityStates.set(appId, next);
 
-        this._onChanged(appId, next);
+        this._onChanged(appId, this.getState(appId));
     }
 
     destroy() {
         this._destroyed = true;
-        if (this._ownerId) {
-            try {
-                Gio.bus_unown_name(this._ownerId);
-            } catch {
-                // Bus connection may already be closed during shell shutdown
-            }
-            this._ownerId = 0;
-        }
+        this._releaseUnityName();
         if (this._subId) {
             try {
                 Gio.DBus.session.signal_unsubscribe(this._subId);
@@ -141,6 +249,23 @@ export class BadgeMonitor {
             }
             this._subId = 0;
         }
-        this._states.clear();
+        for (const [obj, id] of this._traySignals) {
+            try {
+                obj.disconnect?.(id);
+            } catch {
+                // Ignore disconnect errors on shutdown
+            }
+        }
+        this._traySignals = [];
+        for (const [src, entry] of this._sourceSignals) {
+            try {
+                src.disconnect?.(entry.id);
+            } catch {
+                // Ignore disconnect errors on shutdown
+            }
+        }
+        this._sourceSignals.clear();
+        this._unityStates.clear();
+        this._trayStates.clear();
     }
 }
