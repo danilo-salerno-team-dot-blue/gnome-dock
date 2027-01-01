@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.18.2] - 2027-01-01
+
+### Fixed
+- **Defensive D-Bus bounds in `BadgeMonitor` (`badges.js`)**: reject malformed/oversized `application://` IDs (`> 256` chars or containing `/` / `\0`) and cap `_unityStates` at `256` entries to prevent unbounded memory growth from misbehaving session processes.
+- **Live download progress bar resize (`dock.js`)**: re-syncs visible `progressFill` widths inside `_syncFooterIconSizes()` when `icon-size` or monitor scaling changes.
+
 ## [0.18.1] - 2027-01-01
 
 ### Changed

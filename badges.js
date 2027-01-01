@@ -5,6 +5,9 @@ const UNITY_IFACE = 'com.canonical.Unity.LauncherEntry';
 const UNITY_QUERY_PATH = '/com/canonical/unity/launcherentry/1';
 const APP_URI_PREFIX = 'application://';
 
+const MAX_APP_ID_LEN = 256;
+const MAX_UNITY_ENTRIES = 256;
+
 const GENERIC_SEGMENTS = new Set(['desktop', 'app', 'client', 'gui', 'bin']);
 
 let unityOwnerCount = 0;
@@ -213,7 +216,9 @@ export class BadgeMonitor {
             return;
 
         const appId = appUri.slice(APP_URI_PREFIX.length);
-        if (!appId)
+        if (!appId || appId.length > MAX_APP_ID_LEN || appId.includes('/') || appId.includes('\0'))
+            return;
+        if (!this._unityStates.has(appId) && this._unityStates.size >= MAX_UNITY_ENTRIES)
             return;
 
         const prev = this._unityStates.get(appId) ?? {

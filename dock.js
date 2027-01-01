@@ -1253,6 +1253,10 @@ export class GnomeDock {
         }
 
         this._restCenters = null;
+        for (const [id, item] of this._appButtons) {
+            if (item.progressTrack?.visible && item.progressFill)
+                this._applyProgressState(item.progressTrack, item.progressFill, this._badgeMonitor?.getState(id));
+        }
         this._styleSeparator(this._separator, m);
         this._styleSeparator(this._runningSep, m);
     }
