@@ -33,23 +33,23 @@ function getPalette(style, alpha, accentRgb) {
     switch (style) {
     case 'macos-dark':
         return {
-            top: [0.11, 0.11, 0.14, alpha * 0.72],
-            bot: [0.06, 0.06, 0.08, alpha * 0.82],
-            sheen: 0.11,
-            outer: [0.0, 0.0, 0.0, 0.45],
-            fresnelTop: [1.0, 1.0, 1.0, 0.28],
-            fresnelMid: [1.0, 1.0, 1.0, 0.12],
-            fresnelBot: [1.0, 1.0, 1.0, 0.16],
+            top: [0.11, 0.11, 0.16, alpha * 0.56],
+            bot: [0.06, 0.06, 0.10, alpha * 0.66],
+            sheen: 0.12,
+            outer: [0.0, 0.0, 0.0, 0.42],
+            fresnelTop: [1.0, 1.0, 1.0, 0.30],
+            fresnelMid: [1.0, 1.0, 1.0, 0.14],
+            fresnelBot: [1.0, 1.0, 1.0, 0.18],
         };
     case 'macos-light':
         return {
-            top: [0.95, 0.96, 0.98, alpha * 0.48],
-            bot: [0.85, 0.88, 0.92, alpha * 0.58],
+            top: [0.95, 0.96, 0.99, alpha * 0.42],
+            bot: [0.85, 0.88, 0.93, alpha * 0.52],
             sheen: 0.28,
-            outer: [0.18, 0.22, 0.28, 0.24],
-            fresnelTop: [1.0, 1.0, 1.0, 0.78],
-            fresnelMid: [1.0, 1.0, 1.0, 0.42],
-            fresnelBot: [1.0, 1.0, 1.0, 0.52],
+            outer: [0.18, 0.22, 0.28, 0.22],
+            fresnelTop: [1.0, 1.0, 1.0, 0.82],
+            fresnelMid: [1.0, 1.0, 1.0, 0.46],
+            fresnelBot: [1.0, 1.0, 1.0, 0.56],
         };
     case 'elementary-dark':
         return {

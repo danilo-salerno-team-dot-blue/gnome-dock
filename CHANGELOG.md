@@ -4,6 +4,13 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.14.1] - 2027-01-01
+
+### Improved
+- Tuned **macOS Liquid Glass** magnification wave (`1.44×` scale, `14 px` lift, wider `3.05×` cosine bell curve) for a lush multi-icon cascade matching modern macOS magnification.
+- Tuned **`surface2d.js` translucency** on `macos-dark` (`0.56–0.66`) and `macos-light` (`0.42–0.52`) so vibrant wallpaper hues radiate cleanly through live GPU blur.
+- Refined floating **`.gd-tooltip`** pill with frosted dark surface (`rgba(34,34,44,0.78)`), crisp hairline white rim, soft shadow, and `9 px` corners.
+
 ## [0.14.0] - 2027-01-01
 
 ### Added

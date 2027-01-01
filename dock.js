@@ -77,8 +77,8 @@ const HOVER_PROFILES = {
     'minimal-light': {scale: 1.22, lift: 6},
     'elementary-dark': {scale: 1.18, lift: 6},
     'elementary-light': {scale: 1.18, lift: 6},
-    'macos-dark': {scale: 1.26, lift: 8},
-    'macos-light': {scale: 1.26, lift: 8},
+    'macos-dark': {scale: 1.44, lift: 14},
+    'macos-light': {scale: 1.44, lift: 14},
 };
 
 /**
@@ -1226,7 +1226,7 @@ export class GnomeDock {
         const profile = HOVER_PROFILES[this._dockStyle] ?? HOVER_PROFILES.classic;
         const maxDelta = profile.scale - 1.0;
         const slot = this._getLayoutMetrics().slotSize;
-        const waveRadius = Math.max(88, slot * 2.65);
+        const waveRadius = Math.max(96, slot * 3.05);
         const cursor = this._isVertical ? stageY : stageX;
 
         const centers = [];
@@ -1241,10 +1241,10 @@ export class GnomeDock {
             const dist = Math.abs(cursor - center);
             // Smooth continuous macOS cosine bell curve
             const t = Math.min(1, dist / waveRadius);
-            const factor = t >= 1 ? 0 : Math.pow(Math.cos(t * Math.PI * 0.5), 1.65);
+            const factor = t >= 1 ? 0 : Math.pow(Math.cos(t * Math.PI * 0.5), 1.55);
             centers.push(center);
             factors.push(factor);
-            growths.push(slot * maxDelta * factor * 0.55);
+            growths.push(slot * maxDelta * factor * 0.58);
         }
 
         this._waveActive = true;
