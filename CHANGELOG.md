@@ -4,6 +4,20 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.1.0] - 2027-01-01
+
+### Added
+- **3D glossy shelf icon reflections & fade shader (`reflections.js`)**: single GPU `Clutter.Clone` with a GLSL vertical fade shader (`vfunc_get_static_snippet` on GNOME 51+, `vfunc_get_static_shader_source` on GNOME 48–50, automatic 4-strip fallback) for app icons, Trash, and Show Applications — 4× fewer clone actors with smooth continuous glass falloff.
+- **3D shelf icon effect & reflection intensity controls**: added live `shelf-icon-effect` (`both`, `shadow`, `reflection`, `none`) and `shelf-reflection-opacity` (`10%–80%`, default `35%`) preferences under *Appearance → Tuning*.
+- **Perspective-aligned dashed separators**: 3D shelf footer and running separators now converge toward the shelf vanishing point in sync with the bevel edge, with crisper contrast on dark glass.
+- **Urgent window indicator**: listens to `global.display` `window-demands-attention` and `window-marked-urgent` signals to highlight unfocused apps with pulsing orange `.gd-dot-urgent` orbs (respects `enable-animations`).
+- **Accessibility roles**: added `Atk.Role.PUSH_BUTTON` on app, Trash, and Show Applications buttons and `Atk.Role.LIST` on the applications container.
+
+### Changed
+- **Refined 3D perspective shelf profile**: lower deck profile, ~54° side bevel, thinner brighter front lip, deeper deck space for reflections, and centered indicator orbs.
+- **Modularized `dock.js`**: extracted `reflections.js` and `tooltip.js` (`DockTooltip`) into dedicated modules.
+- **Legal, CI, and release hygiene**: added SPDX `GPL-3.0-or-later` headers across scripts/schema, cleaned up unused/misnamed assets, and improved EGO release workflow auth fallback and logging.
+
 ## [1.0.0] - 2027-01-01
 
 ### Changed (Breaking rename)
