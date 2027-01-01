@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -24,6 +25,7 @@ jobs:
           node-version: "22"
 
       - name: Verify tag matches metadata.json version-name
+        if: github.event_name == 'push'
         env:
           TAG_NAME: ${{ github.ref_name }}
         run: |
@@ -40,6 +42,7 @@ jobs:
         run: make check && make build
 
       - name: Publish GitHub Release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
@@ -69,10 +72,10 @@ jobs:
           LOGIN_CODE=$(echo "$LOGIN_RESP" | tail -n1)
           LOGIN_BODY=$(echo "$LOGIN_RESP" | head -n -1)
 
-          TOKEN=$(echo "$LOGIN_BODY" | jq -r '.token.token // empty')
+          TOKEN=$(echo "$LOGIN_BODY" | jq -r '.token.token // empty' 2>/dev/null || true)
           if [ "$LOGIN_CODE" != "200" ] || [ -z "$TOKEN" ]; then
-            ERR=$(echo "$LOGIN_BODY" | jq -r '.detail // .error // "Authentication failed"' 2>/dev/null || echo "Authentication failed")
-            echo "::error::extensions.gnome.org login failed (HTTP $LOGIN_CODE): $ERR"
+            ERR=$(echo "$LOGIN_BODY" | jq -c 'del(.token)' 2>/dev/null || printf '%s' "$LOGIN_BODY" | head -c 500)
+            echo "::error::extensions.gnome.org login failed (HTTP $LOGIN_CODE): ${ERR:-Authentication failed}"
             exit 1
           fi
           echo "::add-mask::$TOKEN"
@@ -88,9 +91,10 @@ jobs:
           UPLOAD_BODY=$(echo "$UPLOAD_RESP" | head -n -1)
 
           if [ "$UPLOAD_CODE" != "201" ]; then
-            ERR=$(echo "$UPLOAD_BODY" | jq -r '.detail // .error // "Upload failed"' 2>/dev/null || echo "Upload failed")
-            echo "::error::extensions.gnome.org upload failed (HTTP $UPLOAD_CODE): $ERR"
+            ERR=$(echo "$UPLOAD_BODY" | jq -c '.' 2>/dev/null || printf '%s' "$UPLOAD_BODY" | head -c 2000)
+            echo "::error::extensions.gnome.org upload failed (HTTP $UPLOAD_CODE): ${ERR:-Upload failed}"
             exit 1
           fi
 
           echo "Uploaded $BUNDLE to extensions.gnome.org (HTTP $UPLOAD_CODE)"
+          echo "Response: $UPLOAD_BODY"
