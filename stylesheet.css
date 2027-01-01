@@ -328,6 +328,18 @@
     background-color: #ed5b00;
 }
 
+.gd-dot.gd-dot-urgent {
+    background-color: #ed5b00;
+    box-shadow: 0 0 6px rgba(237, 91, 0, 0.92);
+}
+
+.gd-style-shelf-3d .gd-dot.gd-dot-urgent {
+    width: 6px;
+    height: 6px;
+    background-color: #ffb070;
+    box-shadow: 0 0 7px rgba(237, 91, 0, 0.96);
+}
+
 .gd-progress-track {
     height: 3px;
     margin: 0 5px 1px 5px;

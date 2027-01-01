@@ -2,7 +2,7 @@ UUID := shelf-dock@danilo-salerno.github.io
 INSTALL_DIR := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 BUNDLE := dist/$(UUID).shell-extension.zip
 
-JS_FILES := extension.js dock.js shelf3d.js surface2d.js icons.js badges.js intellihide.js trash.js prefs.js
+JS_FILES := extension.js dock.js shelf3d.js surface2d.js reflections.js tooltip.js icons.js badges.js intellihide.js trash.js prefs.js
 SCHEMA_DIR := schemas
 SCHEMA_XML := $(SCHEMA_DIR)/org.gnome.shell.extensions.shelf-dock.gschema.xml
 SCHEMA_COMPILED := $(SCHEMA_DIR)/gschemas.compiled

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import Atk from 'gi://Atk';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -29,8 +30,14 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {BadgeMonitor, normalizeDesktopId} from './badges.js';
 import {drawLaunchpadIcon, drawTrashIcon} from './icons.js';
 import {Intellihide} from './intellihide.js';
+import {
+    createShelfReflection,
+    updateShelfReflectionGeometry,
+    updateShelfReflectionStyle,
+} from './reflections.js';
 import {drawShelf3D} from './shelf3d.js';
 import {drawSurface2D} from './surface2d.js';
+import {DockTooltip} from './tooltip.js';
 import {TrashMonitor} from './trash.js';
 
 const ANIMATION_TIME_MS = 180;
@@ -38,7 +45,6 @@ const HOVER_ANIMATION_MS = 135;
 const EDGE_TRIGGER_SIZE = 4;
 const MAX_INDICATOR_DOTS = 4;
 const MIN_ICON_SIZE = 22;
-const TOOLTIP_OFFSET = 10;
 const SCREEN_EDGE_GUTTER = 20;
 
 const ACCENT_CLASSES = {
@@ -151,11 +157,7 @@ export class ShelfDock {
         this._restCenters = null;
         this._trashIconRepaintId = 0;
         this._appsIconRepaintId = 0;
-        this._tooltipBox = null;
-        this._tooltipArrow = null;
-        this._tooltipArrowRepaintId = 0;
-        this._tooltipAnchor = null;
-        this._tooltipSize = null;
+        this._tooltip = null;
         this._dropIndicator = null;
         this._dropInsertIdx = -1;
         this._draggedItem = null;
@@ -545,6 +547,8 @@ export class ShelfDock {
         this._appsBox = new St.BoxLayout({
             style_class: 'gd-apps-box',
             orientation,
+            accessible_name: 'Applications',
+            accessible_role: Atk.Role.LIST,
             x_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START,
             y_align: this._isVertical ? Clutter.ActorAlign.START : Clutter.ActorAlign.END,
         });
@@ -581,20 +585,13 @@ export class ShelfDock {
 
         this._applySurfaceStyle();
 
-        this._tooltipBox = new St.BoxLayout({
-            style_class: 'gd-tooltip-box',
-            orientation: this._isVertical ? Clutter.Orientation.HORIZONTAL : Clutter.Orientation.VERTICAL,
-            visible: false,
-        });
-        this._tooltip = new St.Label({
-            style_class: 'gd-tooltip',
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this._tooltipArrow = null;
-        this._tooltipArrowRepaintId = 0;
-        this._tooltipBox.add_child(this._tooltip);
-        Main.layoutManager.uiGroup.add_child(this._tooltipBox);
+        this._tooltip = new DockTooltip(() => ({
+            hidden: this._dockHidden,
+            destroyed: this._destroyed,
+            position: this._position,
+            scale: this._getScaleFactor(),
+            monitor: this._monitor,
+        }));
 
         this._dropIndicator = new St.Widget({
             style_class: `gd-drop-indicator ${accentClass}`,
@@ -660,21 +657,10 @@ export class ShelfDock {
             this._shelfIconEffect = nextShelfEffect;
             this._shelfReflectionOpacity = nextReflOpacity;
             const showRefl = this._shouldShowShelfReflection();
-            const reflAlpha = Math.round(Math.max(10, Math.min(80, this._shelfReflectionOpacity)) * 2.55);
-            for (const item of this._appButtons.values()) {
-                if (item.reflection) {
-                    item.reflection.visible = showRefl;
-                    item.reflection.opacity = reflAlpha;
-                }
-            }
-            if (this._trashReflection) {
-                this._trashReflection.visible = showRefl;
-                this._trashReflection.opacity = reflAlpha;
-            }
-            if (this._appsReflection) {
-                this._appsReflection.visible = showRefl;
-                this._appsReflection.opacity = reflAlpha;
-            }
+            for (const item of this._appButtons.values())
+                updateShelfReflectionStyle(item.reflection, showRefl, this._shelfReflectionOpacity);
+            updateShelfReflectionStyle(this._trashReflection, showRefl, this._shelfReflectionOpacity);
+            updateShelfReflectionStyle(this._appsReflection, showRefl, this._shelfReflectionOpacity);
         }
 
         const newAccent = this._settings.get_string('accent-style');
@@ -1023,6 +1009,8 @@ export class ShelfDock {
             [appSystem, appSystem.connect('installed-changed', () => this._scheduleRebuild())],
             [appFavorites, appFavorites.connect('changed', () => this._scheduleRebuild())],
             [windowTracker, windowTracker.connect('notify::focus-app', () => this._updateAppStates())],
+            [global.display, global.display.connect('window-demands-attention', () => this._updateAppStates())],
+            [global.display, global.display.connect('window-marked-urgent', () => this._updateAppStates())],
             [Main.overview, Main.overview.connect('showing', () => this._onOverviewShowing())],
             [Main.overview, Main.overview.connect('hidden', () => this._onOverviewHidden())]
         );
@@ -1568,15 +1556,15 @@ export class ShelfDock {
             btn.set_scale(st.scale, st.scale);
             btn.set_translation(st.tx, st.ty, 0);
 
-            if (btn === this._tooltipAnchor) {
+            if (btn === this._tooltip?.anchor) {
                 tooltipEntry = e;
                 tooltipState = st;
             }
         }
 
         // Zero-layout live tooltip positioning straight from cached rest bounds + state
-        if (this._tooltipBox?.visible && tooltipEntry && tooltipState && this._tooltipSize)
-            this._positionTooltipFromRest(tooltipEntry, tooltipState);
+        if (this._tooltip?.visible && tooltipEntry && tooltipState && this._tooltip.hasSize)
+            this._tooltip.positionFromRest(tooltipEntry, tooltipState);
 
         if (!this._waveActive && maxErr < 0.002) {
             for (let i = 0; i < count; i++) {
@@ -1636,78 +1624,20 @@ export class ShelfDock {
             (this._shelfIconEffect === 'both' || this._shelfIconEffect === 'reflection');
     }
 
-    _updateShelfReflectionGeometry(reflGroup, iconSize) {
-        if (!reflGroup || iconSize <= 0)
-            return;
-
-        const m = this._getLayoutMetrics();
-        const shadowH = 2;
-        const lipH = Math.max(8, Math.min(10, Math.round(m.thickness * 0.11)));
-        const gapFront = m.btnPad + m.dotLane + m.padCrossEnd - shadowH - lipH;
-        const maxRefl = Math.max(0, gapFront - 2);
-        const scaleY = maxRefl >= 4 ? Math.min(0.32, maxRefl / iconSize) : 0;
-
-        reflGroup.set_size(iconSize, iconSize);
-        reflGroup.scale_y = -scaleY;
-
-        // Non-overlapping horizontal slices in un-flipped source coordinates (bottom edge y = iconSize)
-        const cuts = [
-            iconSize,
-            Math.round(iconSize * 0.68),
-            Math.round(iconSize * 0.42),
-            Math.round(iconSize * 0.18),
-            0,
-        ];
-        const children = reflGroup.get_children();
-        for (let i = 0; i < children.length && i < 4; i++) {
-            const yTop = cuts[i + 1];
-            const yBot = cuts[i];
-            children[i].set_size(iconSize, iconSize);
-            children[i].set_clip(0, yTop, iconSize, Math.max(0, yBot - yTop));
-        }
+    _updateShelfReflectionGeometry(reflActor, iconSize) {
+        updateShelfReflectionGeometry(reflActor, iconSize, this._getLayoutMetrics());
     }
 
     _createShelfReflection(iconActor, iconSize) {
         if (!this._isShelf3D || this._isVertical || this._isShelfMatte)
             return null;
-        if (!iconActor || iconSize <= 0)
-            return null;
-
-        const m = this._getLayoutMetrics();
-        const shadowH = 2;
-        const lipH = Math.max(8, Math.min(10, Math.round(m.thickness * 0.11)));
-        const gapFront = m.btnPad + m.dotLane + m.padCrossEnd - shadowH - lipH;
-        if (gapFront - 2 < 4)
-            return null;
-
-        const reflAlpha = Math.round(Math.max(10, Math.min(80, this._shelfReflectionOpacity)) * 2.55);
-        const reflGroup = new St.Widget({
-            layout_manager: new Clutter.BinLayout(),
-            reactive: false,
+        return createShelfReflection({
+            iconActor,
+            iconSize,
+            metrics: this._getLayoutMetrics(),
             visible: this._shouldShowShelfReflection(),
-            opacity: reflAlpha,
-            width: iconSize,
-            height: iconSize,
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.END,
+            opacityPct: this._shelfReflectionOpacity,
         });
-        reflGroup.set_pivot_point(0.5, 1.0);
-        reflGroup.translation_y = 1;
-
-        // Four stacked GPU-cloned strips fade smoothly toward the front crease
-        const weights = [255, 140, 64, 24];
-        for (const wAlpha of weights) {
-            const strip = new Clutter.Clone({
-                source: iconActor,
-                reactive: false,
-                opacity: wAlpha,
-                width: iconSize,
-                height: iconSize,
-            });
-            reflGroup.add_child(strip);
-        }
-        this._updateShelfReflectionGeometry(reflGroup, iconSize);
-        return reflGroup;
     }
 
     _createDotLaneBox() {
@@ -2070,6 +2000,7 @@ export class ShelfDock {
             can_focus: true,
             track_hover: true,
             accessible_name: app.get_name(),
+            accessible_role: Atk.Role.PUSH_BUTTON,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -2315,6 +2246,7 @@ export class ShelfDock {
             const windows = this._getAppWindowsAll(item.app);
             const count = Math.min(windows.length, MAX_INDICATOR_DOTS);
             const isFocused = focusApp === item.app && count > 0;
+            const isUrgent = !isFocused && windows.some(w => Boolean(w.demands_attention || w.urgent));
 
             if (isFocused)
                 item.button.add_style_class_name('gd-focused');
@@ -2331,12 +2263,27 @@ export class ShelfDock {
                 ? Clutter.ActorAlign.END
                 : Clutter.ActorAlign.CENTER;
 
+            const dotClass = isFocused
+                ? 'gd-dot gd-dot-focused'
+                : isUrgent
+                    ? 'gd-dot gd-dot-urgent'
+                    : 'gd-dot';
+
             for (let i = 0; i < count; i++) {
                 const dot = new St.Widget({
-                    style_class: isFocused ? 'gd-dot gd-dot-focused' : 'gd-dot',
+                    style_class: dotClass,
                     x_align: dotXAlign,
                     y_align: dotYAlign,
                 });
+                if (isUrgent && this._enableAnimations) {
+                    dot.ease({
+                        opacity: 110,
+                        duration: 720,
+                        mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
+                        repeatCount: -1,
+                        autoReverse: true,
+                    });
+                }
                 item.dotsBox.add_child(dot);
             }
         }
@@ -2357,6 +2304,7 @@ export class ShelfDock {
             can_focus: true,
             track_hover: true,
             accessible_name: 'Trash',
+            accessible_role: Atk.Role.PUSH_BUTTON,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -2458,6 +2406,7 @@ export class ShelfDock {
             can_focus: true,
             track_hover: true,
             accessible_name: 'Show Applications',
+            accessible_role: Atk.Role.PUSH_BUTTON,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -2555,83 +2504,11 @@ export class ShelfDock {
     }
 
     _showTooltip(anchor, text) {
-        if (!text || this._dockHidden || this._destroyed || !this._tooltipBox)
-            return;
-
-        this._tooltipAnchor = anchor;
-        this._tooltip.set_text(text);
-        this._tooltipBox.show();
-        const [, tw] = this._tooltipBox.get_preferred_width(-1);
-        const [, th] = this._tooltipBox.get_preferred_height(-1);
-        this._tooltipSize = {w: tw, h: th};
-        this._positionTooltip(anchor);
-    }
-
-    _positionTooltipFromRest(entry, st) {
-        if (!this._tooltipBox || !this._tooltipSize || this._dockHidden || this._destroyed)
-            return;
-        const aw = entry.w * st.scale;
-        const ah = entry.h * st.scale;
-        let ax;
-        let ay;
-        if (this._position === 'left') {
-            ax = entry.x + st.tx;
-            ay = entry.y + (entry.h - ah) * 0.5 + st.ty;
-        } else if (this._position === 'right') {
-            ax = entry.x + entry.w - aw + st.tx;
-            ay = entry.y + (entry.h - ah) * 0.5 + st.ty;
-        } else {
-            ax = entry.x + (entry.w - aw) * 0.5 + st.tx;
-            ay = entry.y + entry.h - ah + st.ty;
-        }
-        this._placeTooltipAt(ax, ay, aw, ah, this._tooltipSize.w, this._tooltipSize.h);
-    }
-
-    _positionTooltip(anchor) {
-        if (!anchor || !this._tooltipBox || this._dockHidden || this._destroyed)
-            return;
-
-        const [ax, ay] = anchor.get_transformed_position();
-        const [aw, ah] = anchor.get_transformed_size();
-        if (!this._tooltipSize) {
-            const [, tw] = this._tooltipBox.get_preferred_width(-1);
-            const [, th] = this._tooltipBox.get_preferred_height(-1);
-            this._tooltipSize = {w: tw, h: th};
-        }
-        this._placeTooltipAt(ax, ay, aw, ah, this._tooltipSize.w, this._tooltipSize.h);
-    }
-
-    _placeTooltipAt(ax, ay, aw, ah, tw, th) {
-        const scale = this._getScaleFactor();
-        const offset = Math.round(TOOLTIP_OFFSET * scale);
-        const pad = Math.round(6 * scale);
-        const m = this._monitor;
-
-        let x = ax;
-        let y = ay;
-
-        if (this._position === 'left') {
-            x = ax + aw + offset;
-            y = ay + (ah - th) / 2;
-        } else if (this._position === 'right') {
-            x = ax - tw - offset;
-            y = ay + (ah - th) / 2;
-        } else {
-            x = ax + (aw - tw) / 2;
-            y = ay - th - offset;
-        }
-
-        // Clamp inside the monitor so edge icons never clip tooltips off-screen
-        x = Math.max(m.x + pad, Math.min(x, m.x + m.width - tw - pad));
-        y = Math.max(m.y + pad, Math.min(y, m.y + m.height - th - pad));
-
-        this._tooltipBox.set_position(Math.round(x), Math.round(y));
+        this._tooltip?.show(anchor, text);
     }
 
     _hideTooltip() {
-        this._tooltipAnchor = null;
-        this._tooltipSize = null;
-        this._tooltipBox?.hide();
+        this._tooltip?.hide();
     }
 
     _disconnectPairs(pairs) {
@@ -2694,17 +2571,8 @@ export class ShelfDock {
         this._disconnectPairs(this._globalSignals);
         this._clearAppButtons();
 
-        if (this._tooltipArrow && this._tooltipArrowRepaintId) {
-            this._tooltipArrow.disconnect(this._tooltipArrowRepaintId);
-            this._tooltipArrowRepaintId = 0;
-        }
-        this._tooltipArrow = null;
-        this._tooltipAnchor = null;
-
-        if (this._tooltipBox) {
-            Main.layoutManager.uiGroup.remove_child(this._tooltipBox);
-            this._tooltipBox.destroy();
-            this._tooltipBox = null;
+        if (this._tooltip) {
+            this._tooltip.destroy();
             this._tooltip = null;
         }
 
