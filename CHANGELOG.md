@@ -4,6 +4,14 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.15.2] - 2027-01-01
+
+### Fixed
+- **Fractional HiDPI (`1.25×–1.75×`, e.g. `2880×1800 @ 1.5×`) crispness (`dock.js`)**: added `_getSurfaceScale(area)` / `_getRenderScale()` using actual Cairo surface pixel ratio (`get_surface_size() / height` and `get_resource_scale()` / `geometry_scale`) instead of integer-only `St.ThemeContext.scale_factor` — sharp hairlines, squircles, bevels, and matched `Shell.BlurEffect` radius on fractional HiDPI displays.
+
+### Improved
+- **Zero-layout, zero-allocation `120 Hz + VRR` hover hot loop (`dock.js`)**: cached tooltip preferred size inside `_showTooltip()` and button rest bounds `{x, y, w, h}` inside `_captureRestCenters()` so every `Clutter.Timeline` tick avoids `get_preferred_*`, `get_transformed_*`, and per-frame `Map`/array allocations; clamped `dt` to `33 ms` and ignored sub-`0.25 px` pointer jitter.
+
 ## [0.15.1] - 2027-01-01
 
 ### Improved

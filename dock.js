@@ -132,6 +132,7 @@ export class GnomeDock {
         this._tooltipArrow = null;
         this._tooltipArrowRepaintId = 0;
         this._tooltipAnchor = null;
+        this._tooltipSize = null;
 
         this._dockHidden = false;
         this._placed = false;
@@ -198,6 +199,24 @@ export class GnomeDock {
 
     _getScaleFactor() {
         return St.ThemeContext.get_for_stage(global.stage).scale_factor || 1;
+    }
+
+    _getRenderScale() {
+        // Prefer fractional resource_scale / monitor geometry_scale (e.g. 1.5x at 2880x1800)
+        // over St.ThemeContext.scale_factor which stays integer on Wayland fractional scaling.
+        const rs = this._actor?.get_resource_scale?.();
+        if (typeof rs === 'number' && Number.isFinite(rs) && rs > 0.5)
+            return rs;
+        const gs = this._monitor?.geometry_scale;
+        if (typeof gs === 'number' && Number.isFinite(gs) && gs > 0.5)
+            return gs;
+        return this._getScaleFactor();
+    }
+
+    _getSurfaceScale(area, surfH) {
+        if (area && area.height > 0 && surfH > 0)
+            return Math.max(0.5, surfH / area.height);
+        return this._getRenderScale();
     }
 
     getReservedOverviewHeight() {
@@ -589,7 +608,7 @@ export class GnomeDock {
         this._blurLayer.set_style(radiusRule);
 
         if (this._backgroundBlur && !this._isMinimal && !this._isShelf3D) {
-            const pxRadius = Math.max(4, Math.min(80, Math.round(this._blurRadius * this._getScaleFactor())));
+            const pxRadius = Math.max(4, Math.min(80, Math.round(this._blurRadius * this._getRenderScale())));
             if (!this._blurEffect) {
                 this._blurEffect = new Shell.BlurEffect({
                     mode: Shell.BlurMode.BACKGROUND,
@@ -633,7 +652,7 @@ export class GnomeDock {
             return;
         }
         const m = this._getLayoutMetrics();
-        drawSurface2D(cr, w, h, Math.max(0.15, Math.min(1, this._opacity / 100)), this._getScaleFactor(), {
+        drawSurface2D(cr, w, h, Math.max(0.15, Math.min(1, this._opacity / 100)), this._getSurfaceScale(area, h), {
             style: this._dockStyle,
             borderRadius: m.borderRadius,
             extendPanel: this._extendPanel,
@@ -691,7 +710,7 @@ export class GnomeDock {
         if (this._appsButton)
             extraButtons.push(this._appsButton);
 
-        drawShelf3D(cr, w, h, Math.max(0.15, Math.min(1, this._opacity / 100)), this._getScaleFactor(), {
+        drawShelf3D(cr, w, h, Math.max(0.15, Math.min(1, this._opacity / 100)), this._getSurfaceScale(area, h), {
             position: this._position,
             isDark: this._isShelfDark,
             isWood: this._isShelfWood,
@@ -1285,7 +1304,7 @@ export class GnomeDock {
     }
 
     _captureRestCenters(buttons) {
-        // Sample immutable layout rest centers from allocation boxes (never transformed
+        // Sample immutable layout rest bounds from allocation boxes (never transformed
         // position/size, which includes active scale/translation and caused oscillation).
         const entries = [];
         for (const btn of buttons) {
@@ -1294,9 +1313,23 @@ export class GnomeDock {
                 continue;
             const [px, py] = parent.get_transformed_position();
             const box = btn.get_allocation_box();
-            const cx = px + (box.x1 + box.x2) * 0.5;
-            const cy = py + (box.y1 + box.y2) * 0.5;
-            entries.push({btn, center: this._isVertical ? cy : cx});
+            const x = px + box.x1;
+            const y = py + box.y1;
+            const w = box.x2 - box.x1;
+            const h = box.y2 - box.y1;
+            entries.push({
+                btn,
+                x,
+                y,
+                w,
+                h,
+                center: this._isVertical ? y + h * 0.5 : x + w * 0.5,
+                factor: 0,
+                growth: 0,
+                tgtScale: 1.0,
+                tgtTx: 0,
+                tgtTy: 0,
+            });
         }
         this._restCenters = entries;
         return entries;
@@ -1305,7 +1338,7 @@ export class GnomeDock {
     _ensureWaveTicker() {
         if (this._waveTimeline || this._destroyed || !this._actor)
             return;
-        // Lock 1:1 to compositor VSync (60/120/144/165 Hz) with dt-normalized damping
+        // Lock 1:1 to compositor VSync (60/120/144/165/240 Hz) with dt-normalized damping
         this._waveLastTimeUs = GLib.get_monotonic_time();
         this._waveTimeline = new Clutter.Timeline({
             actor: this._actor,
@@ -1318,7 +1351,8 @@ export class GnomeDock {
                 return;
             }
             const nowUs = GLib.get_monotonic_time();
-            const dt = Math.min(0.05, Math.max(0.001, (nowUs - this._waveLastTimeUs) / 1e6));
+            // Clamp dt to 33ms so a transient GC pause never jumps on 120Hz+ VRR displays
+            const dt = Math.min(0.033, Math.max(0.001, (nowUs - this._waveLastTimeUs) / 1e6));
             this._waveLastTimeUs = nowUs;
             if (!this._stepFisheyeWave(dt))
                 this._stopWaveTicker();
@@ -1326,10 +1360,14 @@ export class GnomeDock {
         this._waveTimeline.start();
     }
 
-    _stepFisheyeWave(dt = 0.016) {
-        const buttons = this._getOrderedHoverButtons();
-        if (buttons.length === 0)
-            return false;
+    _stepFisheyeWave(dt = 0.0083) {
+        let entries = this._restCenters;
+        if (!entries || entries.length === 0) {
+            const buttons = this._getOrderedHoverButtons();
+            if (buttons.length === 0)
+                return false;
+            entries = this._captureRestCenters(buttons);
+        }
 
         const profile = HOVER_PROFILES[this._dockStyle] ?? HOVER_PROFILES.classic;
         const maxDelta = profile.scale - 1.0;
@@ -1338,61 +1376,67 @@ export class GnomeDock {
         // Frame-rate independent exponential damping (identical feel at 60–240 Hz)
         const speed = this._waveActive ? 22 : 16;
         const lerp = 1 - Math.exp(-speed * dt);
+        const count = entries.length;
 
-        const targets = new Map();
         if (this._waveActive && this._waveCursor !== null) {
-            const entries = this._restCenters && this._restCenters.length === buttons.length
-                ? this._restCenters
-                : this._captureRestCenters(buttons);
             const cursor = this._waveCursor;
-            const factors = [];
-            const growths = [];
-
-            for (let i = 0; i < entries.length; i++) {
-                const dist = Math.abs(cursor - entries[i].center);
-                const t = Math.min(1, dist / waveRadius);
+            for (let i = 0; i < count; i++) {
+                const e = entries[i];
+                const dist = Math.abs(cursor - e.center);
+                const t = dist >= waveRadius ? 1 : dist / waveRadius;
                 const factor = t >= 1 ? 0 : Math.pow(Math.cos(t * Math.PI * 0.5), 1.55);
-                factors.push(factor);
-                growths.push(slot * maxDelta * factor * 0.54);
+                e.factor = factor;
+                e.growth = slot * maxDelta * factor * 0.54;
             }
 
-            for (let i = 0; i < entries.length; i++) {
-                const factor = factors[i];
-                const scale = 1.0 + maxDelta * factor;
-                const lift = profile.lift * factor;
+            for (let i = 0; i < count; i++) {
+                const e = entries[i];
+                const scale = 1.0 + maxDelta * e.factor;
+                const lift = profile.lift * e.factor;
                 let spread = 0;
-                const signedDist = entries[i].center - cursor;
-                if (Math.abs(signedDist) > 1) {
+                const signedDist = e.center - cursor;
+                if (signedDist > 1 || signedDist < -1) {
                     const dir = signedDist > 0 ? 1 : -1;
-                    for (let j = 0; j < entries.length; j++) {
+                    for (let j = 0; j < count; j++) {
                         if (j === i)
                             continue;
-                        if ((dir > 0 && entries[j].center < entries[i].center && entries[j].center >= cursor) ||
-                            (dir < 0 && entries[j].center > entries[i].center && entries[j].center <= cursor)) {
-                            spread += growths[j];
+                        const ej = entries[j];
+                        if ((dir > 0 && ej.center < e.center && ej.center >= cursor) ||
+                            (dir < 0 && ej.center > e.center && ej.center <= cursor)) {
+                            spread += ej.growth;
                         }
                     }
-                    spread += growths[i] * 0.32;
+                    spread += e.growth * 0.32;
                     spread *= dir;
                 }
-
-                const tx = this._position === 'bottom' ? spread : (this._position === 'left' ? lift : -lift);
-                const ty = this._position === 'bottom' ? -lift : spread;
-                targets.set(entries[i].btn, {scale, tx, ty});
+                e.tgtScale = scale;
+                e.tgtTx = this._position === 'bottom' ? spread : (this._position === 'left' ? lift : -lift);
+                e.tgtTy = this._position === 'bottom' ? -lift : spread;
+            }
+        } else {
+            for (let i = 0; i < count; i++) {
+                const e = entries[i];
+                e.tgtScale = 1.0;
+                e.tgtTx = 0;
+                e.tgtTy = 0;
             }
         }
 
         let maxErr = 0;
-        for (const btn of buttons) {
-            const tgt = targets.get(btn) ?? {scale: 1.0, tx: 0, ty: 0};
+        let tooltipEntry = null;
+        let tooltipState = null;
+
+        for (let i = 0; i < count; i++) {
+            const e = entries[i];
+            const btn = e.btn;
             let st = this._waveState.get(btn);
             if (!st) {
                 st = {scale: 1.0, tx: 0, ty: 0};
                 this._waveState.set(btn, st);
             }
-            const ds = tgt.scale - st.scale;
-            const dx = tgt.tx - st.tx;
-            const dy = tgt.ty - st.ty;
+            const ds = e.tgtScale - st.scale;
+            const dx = e.tgtTx - st.tx;
+            const dy = e.tgtTy - st.ty;
             st.scale += ds * lerp;
             st.tx += dx * lerp;
             st.ty += dy * lerp;
@@ -1403,16 +1447,21 @@ export class GnomeDock {
 
             btn.set_scale(st.scale, st.scale);
             btn.set_translation(st.tx, st.ty, 0);
+
+            if (btn === this._tooltipAnchor) {
+                tooltipEntry = e;
+                tooltipState = st;
+            }
         }
 
-        // Keep floating tooltip smoothly locked above the magnified icon every frame
-        if (this._tooltipBox?.visible && this._tooltipAnchor)
-            this._positionTooltip(this._tooltipAnchor);
+        // Zero-layout live tooltip positioning straight from cached rest bounds + state
+        if (this._tooltipBox?.visible && tooltipEntry && tooltipState && this._tooltipSize)
+            this._positionTooltipFromRest(tooltipEntry, tooltipState);
 
         if (!this._waveActive && maxErr < 0.002) {
-            for (const btn of buttons) {
-                btn.set_scale(1.0, 1.0);
-                btn.set_translation(0, 0, 0);
+            for (let i = 0; i < count; i++) {
+                entries[i].btn.set_scale(1.0, 1.0);
+                entries[i].btn.set_translation(0, 0, 0);
             }
             this._waveState.clear();
             this._restCenters = null;
@@ -1432,8 +1481,11 @@ export class GnomeDock {
     _applyFisheyeAt(stageX, stageY) {
         if (!this._hoverAnimation || this._destroyed)
             return;
+        const next = this._isVertical ? stageY : stageX;
+        if (this._waveActive && this._waveCursor !== null && Math.abs(next - this._waveCursor) < 0.25)
+            return;
         this._waveActive = true;
-        this._waveCursor = this._isVertical ? stageY : stageX;
+        this._waveCursor = next;
         if (!this._restCenters)
             this._captureRestCenters(this._getOrderedHoverButtons());
         this._ensureWaveTicker();
@@ -2096,7 +2148,30 @@ export class GnomeDock {
         this._tooltipAnchor = anchor;
         this._tooltip.set_text(text);
         this._tooltipBox.show();
+        const [, tw] = this._tooltipBox.get_preferred_width(-1);
+        const [, th] = this._tooltipBox.get_preferred_height(-1);
+        this._tooltipSize = {w: tw, h: th};
         this._positionTooltip(anchor);
+    }
+
+    _positionTooltipFromRest(entry, st) {
+        if (!this._tooltipBox || !this._tooltipSize || this._dockHidden || this._destroyed)
+            return;
+        const aw = entry.w * st.scale;
+        const ah = entry.h * st.scale;
+        let ax;
+        let ay;
+        if (this._position === 'left') {
+            ax = entry.x + st.tx;
+            ay = entry.y + (entry.h - ah) * 0.5 + st.ty;
+        } else if (this._position === 'right') {
+            ax = entry.x + entry.w - aw + st.tx;
+            ay = entry.y + (entry.h - ah) * 0.5 + st.ty;
+        } else {
+            ax = entry.x + (entry.w - aw) * 0.5 + st.tx;
+            ay = entry.y + entry.h - ah + st.ty;
+        }
+        this._placeTooltipAt(ax, ay, aw, ah, this._tooltipSize.w, this._tooltipSize.h);
     }
 
     _positionTooltip(anchor) {
@@ -2105,8 +2180,15 @@ export class GnomeDock {
 
         const [ax, ay] = anchor.get_transformed_position();
         const [aw, ah] = anchor.get_transformed_size();
-        const [, tw] = this._tooltipBox.get_preferred_width(-1);
-        const [, th] = this._tooltipBox.get_preferred_height(-1);
+        if (!this._tooltipSize) {
+            const [, tw] = this._tooltipBox.get_preferred_width(-1);
+            const [, th] = this._tooltipBox.get_preferred_height(-1);
+            this._tooltipSize = {w: tw, h: th};
+        }
+        this._placeTooltipAt(ax, ay, aw, ah, this._tooltipSize.w, this._tooltipSize.h);
+    }
+
+    _placeTooltipAt(ax, ay, aw, ah, tw, th) {
         const scale = this._getScaleFactor();
         const offset = Math.round(TOOLTIP_OFFSET * scale);
         const pad = Math.round(6 * scale);
@@ -2135,6 +2217,7 @@ export class GnomeDock {
 
     _hideTooltip() {
         this._tooltipAnchor = null;
+        this._tooltipSize = null;
         this._tooltipBox?.hide();
     }
 
