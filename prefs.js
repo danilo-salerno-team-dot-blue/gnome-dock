@@ -4,23 +4,102 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+const THEME_GROUPS = [
+    {
+        title: '3D Perspective Shelves',
+        description: 'Leopard-inspired ~61° angled shelf with contact shadows and crosswalk separators.',
+        families: [
+            {
+                id: 'glass',
+                title: 'Glass Shelf',
+                subtitle: 'Reflective glass deck with specular bevel crease and glowing orbs',
+                dark: 'shelf-3d-dark',
+                light: 'shelf-3d',
+                swatches: {
+                    dark: [[0.24, 0.28, 0.35], [0.10, 0.12, 0.16]],
+                    light: [[0.86, 0.89, 0.93], [0.46, 0.50, 0.57]],
+                },
+                is3D: true,
+            },
+            {
+                id: 'wood',
+                title: 'Wooden Shelf',
+                subtitle: 'Procedural oiled walnut or honeyed oak grain with chamfered front edge',
+                dark: 'shelf-wood-dark',
+                light: 'shelf-wood',
+                swatches: {
+                    dark: [[0.34, 0.24, 0.16], [0.14, 0.09, 0.06]],
+                    light: [[0.85, 0.73, 0.55], [0.52, 0.36, 0.20]],
+                },
+                is3D: true,
+            },
+            {
+                id: 'matte',
+                title: 'Matte Adwaita',
+                subtitle: 'Flat Libadwaita charcoal or snow surface without glass glare or grain',
+                dark: 'shelf-adwaita-dark',
+                light: 'shelf-adwaita-light',
+                swatches: {
+                    dark: [[0.23, 0.23, 0.25], [0.14, 0.14, 0.16]],
+                    light: [[0.94, 0.94, 0.93], [0.78, 0.78, 0.77]],
+                },
+                is3D: true,
+            },
+        ],
+    },
+    {
+        title: 'Flat Dock Styles',
+        description: 'Minimal rounded pill bars matching modern vanilla GNOME.',
+        families: [
+            {
+                id: 'adwaita',
+                title: 'Adwaita',
+                subtitle: 'Clean native GNOME 51 #dash pill with crisp hairline border',
+                dark: 'classic',
+                light: 'adwaita-light',
+                swatches: {
+                    dark: [[0.22, 0.22, 0.23], [0.18, 0.18, 0.20]],
+                    light: [[0.96, 0.96, 0.95], [0.88, 0.88, 0.87]],
+                },
+                is3D: false,
+            },
+            {
+                id: 'frosted',
+                title: 'Frosted Glass',
+                subtitle: 'Translucent low-profile bar with soft gradient and light rim',
+                dark: 'frosted',
+                light: 'frosted-light',
+                swatches: {
+                    dark: [[0.26, 0.27, 0.32], [0.16, 0.17, 0.21]],
+                    light: [[0.95, 0.96, 0.98], [0.82, 0.84, 0.89]],
+                },
+                is3D: false,
+            },
+        ],
+    },
+];
+
+const ALL_FAMILIES = THEME_GROUPS.flatMap(g => g.families);
+
+function resolveStyle(nick) {
+    for (const fam of ALL_FAMILIES) {
+        if (fam.dark === nick)
+            return {family: fam, tone: 'dark'};
+        if (fam.light === nick)
+            return {family: fam, tone: 'light'};
+    }
+    return {family: ALL_FAMILIES[0], tone: 'dark'};
+}
+
 const POSITION_OPTIONS = [
-    {nick: 'bottom', label: 'Bottom (default)'},
     {nick: 'left', label: 'Left'},
+    {nick: 'bottom', label: 'Bottom'},
     {nick: 'right', label: 'Right'},
 ];
 
-const STYLE_OPTIONS = [
-    {nick: 'shelf-3d-dark', label: '3D Glass Shelf (Dark)'},
-    {nick: 'shelf-3d', label: '3D Glass Shelf (Light)'},
-    {nick: 'shelf-wood-dark', label: '3D Wooden Shelf (Dark Walnut)'},
-    {nick: 'shelf-wood', label: '3D Wooden Shelf (Light Oak)'},
-    {nick: 'shelf-adwaita-dark', label: '3D Matte Adwaita (Dark)'},
-    {nick: 'shelf-adwaita-light', label: '3D Matte Adwaita (Light)'},
-    {nick: 'classic', label: 'Adwaita Dark'},
-    {nick: 'adwaita-light', label: 'Adwaita Light'},
-    {nick: 'frosted', label: 'Frosted Glass (Dark)'},
-    {nick: 'frosted-light', label: 'Frosted Glass (Light)'},
+const MONITOR_OPTIONS = [
+    {nick: 'primary', label: 'Primary'},
+    {nick: 'all', label: 'All'},
 ];
 
 const CLICK_OPTIONS = [
@@ -29,38 +108,174 @@ const CLICK_OPTIONS = [
 ];
 
 const ACCENT_OPTIONS = [
-    {nick: 'system', label: 'System accent'},
-    {nick: 'neutral', label: 'Neutral White'},
-    {nick: 'blue', label: 'Blue'},
-    {nick: 'orange', label: 'Orange'},
+    {nick: 'system', label: 'System', rgb: null},
+    {nick: 'neutral', label: 'White', rgb: [0.95, 0.95, 0.96]},
+    {nick: 'blue', label: 'Blue', rgb: [0.21, 0.52, 0.89]},
+    {nick: 'orange', label: 'Orange', rgb: [0.93, 0.36, 0.0]},
 ];
 
-const MONITOR_OPTIONS = [
-    {nick: 'primary', label: 'Primary monitor only'},
-    {nick: 'all', label: 'All monitors'},
-];
+function createSwatch(getColors, is3D) {
+    const area = new Gtk.DrawingArea({
+        content_width: 44,
+        content_height: 28,
+        valign: Gtk.Align.CENTER,
+    });
+    area.set_draw_func((_a, cr, w, h) => {
+        const [top, bot] = getColors();
+        const r = 5;
+        if (is3D) {
+            cr.newPath();
+            cr.moveTo(6, 5);
+            cr.lineTo(w - 6, 5);
+            cr.lineTo(w - 1, h - 9);
+            cr.lineTo(1, h - 9);
+            cr.closePath();
+            cr.setSourceRGB(top[0], top[1], top[2]);
+            cr.fillPreserve();
+            cr.setSourceRGBA(1, 1, 1, 0.25);
+            cr.setLineWidth(1);
+            cr.stroke();
 
-function createEnumComboRow(title, subtitle, settings, key, options) {
-    const model = Gtk.StringList.new(options.map(opt => opt.label));
+            cr.rectangle(1, h - 9, w - 2, 6);
+            cr.setSourceRGB(bot[0], bot[1], bot[2]);
+            cr.fill();
+            cr.setSourceRGBA(1, 1, 1, 0.48);
+            cr.moveTo(1, h - 8.5);
+            cr.lineTo(w - 1, h - 8.5);
+            cr.stroke();
+        } else {
+            cr.newPath();
+            cr.arc(1 + r, 5 + r, r, Math.PI, Math.PI * 1.5);
+            cr.arc(w - 1 - r, 5 + r, r, Math.PI * 1.5, 0);
+            cr.arc(w - 1 - r, h - 5 - r, r, 0, Math.PI * 0.5);
+            cr.arc(1 + r, h - 5 - r, r, Math.PI * 0.5, Math.PI);
+            cr.closePath();
+            cr.setSourceRGB(top[0], top[1], top[2]);
+            cr.fillPreserve();
+            cr.setSourceRGBA(bot[0], bot[1], bot[2], 0.85);
+            cr.setLineWidth(1.5);
+            cr.stroke();
+        }
+    });
+    return area;
+}
+
+function createLinkedRow(title, subtitle, settings, key, options, withColorDot = false) {
+    const row = new Adw.ActionRow({title, subtitle});
+    const box = new Gtk.Box({
+        orientation: Gtk.Orientation.HORIZONTAL,
+        valign: Gtk.Align.CENTER,
+        css_classes: ['linked'],
+    });
+    const buttons = [];
+    let syncing = false;
+
+    options.forEach((opt, idx) => {
+        const btn = new Gtk.ToggleButton(
+            idx === 0 ? {} : {group: buttons[0]}
+        );
+        if (withColorDot && opt.rgb) {
+            const inner = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
+            const dot = new Gtk.DrawingArea({content_width: 10, content_height: 10, valign: Gtk.Align.CENTER});
+            dot.set_draw_func((_a, cr, w, h) => {
+                cr.arc(w / 2, h / 2, 4.5, 0, Math.PI * 2);
+                cr.setSourceRGB(opt.rgb[0], opt.rgb[1], opt.rgb[2]);
+                cr.fillPreserve();
+                cr.setSourceRGBA(0, 0, 0, 0.28);
+                cr.setLineWidth(1);
+                cr.stroke();
+            });
+            inner.append(dot);
+            inner.append(new Gtk.Label({label: opt.label}));
+            btn.set_child(inner);
+        } else {
+            btn.label = opt.label;
+        }
+        btn.connect('toggled', () => {
+            if (syncing || !btn.active)
+                return;
+            if (settings.get_string(key) !== opt.nick)
+                settings.set_string(key, opt.nick);
+        });
+        box.append(btn);
+        buttons.push(btn);
+    });
+
+    const sync = () => {
+        const cur = settings.get_string(key);
+        const idx = Math.max(0, options.findIndex(o => o.nick === cur));
+        syncing = true;
+        buttons[idx].active = true;
+        syncing = false;
+    };
+    sync();
+
+    const changedId = settings.connect(`changed::${key}`, sync);
+    row.connect('destroy', () => settings.disconnect(changedId));
+    row.add_suffix(box);
+    return row;
+}
+
+function createSliderRow(title, subtitle, settings, key, lower, upper, step, suffix) {
+    const row = new Adw.ActionRow({title, subtitle});
+    const wrap = new Gtk.Box({spacing: 10, valign: Gtk.Align.CENTER});
+    const adj = new Gtk.Adjustment({
+        lower,
+        upper,
+        step_increment: step,
+        page_increment: step * 2,
+        value: settings.get_int(key),
+    });
+    const scale = new Gtk.Scale({
+        orientation: Gtk.Orientation.HORIZONTAL,
+        adjustment: adj,
+        width_request: 150,
+        draw_value: false,
+        valign: Gtk.Align.CENTER,
+    });
+    scale.set_round_digits(0);
+    const valLabel = new Gtk.Label({
+        label: `${settings.get_int(key)}${suffix}`,
+        width_chars: 5,
+        xalign: 1,
+        css_classes: ['numeric', 'dim-label'],
+    });
+    adj.connect('value-changed', () => {
+        const v = Math.round(adj.get_value());
+        valLabel.label = `${v}${suffix}`;
+        if (settings.get_int(key) !== v)
+            settings.set_int(key, v);
+    });
+    const changedId = settings.connect(`changed::${key}`, () => {
+        const v = settings.get_int(key);
+        if (Math.round(adj.get_value()) !== v)
+            adj.set_value(v);
+        valLabel.label = `${v}${suffix}`;
+    });
+    row.connect('destroy', () => settings.disconnect(changedId));
+    wrap.append(scale);
+    wrap.append(valLabel);
+    row.add_suffix(wrap);
+    return row;
+}
+
+function createComboRow(title, subtitle, settings, key, options) {
     const row = new Adw.ComboRow({
         title,
         subtitle,
-        model,
+        model: Gtk.StringList.new(options.map(o => o.label)),
     });
-
     let syncing = false;
-    const syncFromSettings = () => {
-        const currentNick = settings.get_string(key);
-        const idx = Math.max(0, options.findIndex(opt => opt.nick === currentNick));
+    const sync = () => {
+        const cur = settings.get_string(key);
+        const idx = Math.max(0, options.findIndex(o => o.nick === cur));
         if (row.get_selected() === idx)
             return;
         syncing = true;
         row.set_selected(idx);
         syncing = false;
     };
-
-    syncFromSettings();
-
+    sync();
     row.connect('notify::selected', () => {
         if (syncing)
             return;
@@ -68,173 +283,257 @@ function createEnumComboRow(title, subtitle, settings, key, options) {
         if (chosen && settings.get_string(key) !== chosen.nick)
             settings.set_string(key, chosen.nick);
     });
-
-    const changedId = settings.connect(`changed::${key}`, syncFromSettings);
+    const changedId = settings.connect(`changed::${key}`, sync);
     row.connect('destroy', () => settings.disconnect(changedId));
+    return row;
+}
 
+function createSwitchRow(title, subtitle, settings, key) {
+    const row = new Adw.SwitchRow({title, subtitle});
+    settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
     return row;
 }
 
 export default class GnomeDockPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        window.set_default_size(560, 680);
+        window.set_default_size(600, 700);
+        window.search_enabled = true;
 
-        const page = new Adw.PreferencesPage({
-            title: 'GNOME Dock',
-            icon_name: 'view-app-grid-symbolic',
-        });
-        window.add(page);
-
-        // Layout & Position
-        const layoutGroup = new Adw.PreferencesGroup({
-            title: 'Position and Layout',
-            description: 'Configure where the dock sits and how it reserves screen space.',
-        });
-        page.add(layoutGroup);
-
-        layoutGroup.add(createEnumComboRow(
-            'Screen edge',
-            'Choose which side of the monitor holds the dock',
-            settings,
-            'dock-position',
-            POSITION_OPTIONS
-        ));
-
-        layoutGroup.add(createEnumComboRow(
-            'Multi-monitor display',
-            'Show the dock on the primary screen or every connected monitor',
-            settings,
-            'monitor-mode',
-            MONITOR_OPTIONS
-        ));
-
-        const extendRow = new Adw.SwitchRow({
-            title: 'Panel mode (extend to edge)',
-            subtitle: 'Stretch the dock along the full width or height of the screen edge',
-        });
-        settings.bind('extend-panel', extendRow, 'active', Gio.SettingsBindFlags.DEFAULT);
-        layoutGroup.add(extendRow);
-
-        const fixedRow = new Adw.SwitchRow({
-            title: 'Keep dock permanently visible',
-            subtitle: 'When disabled, intellihide tucks the dock away behind overlapping windows',
-        });
-        settings.bind('dock-fixed', fixedRow, 'active', Gio.SettingsBindFlags.DEFAULT);
-        layoutGroup.add(fixedRow);
-
-        // Appearance & Theme
-        const styleGroup = new Adw.PreferencesGroup({
+        // ---------- TAB 1: APPEARANCE ----------
+        const appearancePage = new Adw.PreferencesPage({
             title: 'Appearance',
-            description: 'Choose the dock surface theme, icon sizing, and running indicator style.',
+            icon_name: 'preferences-desktop-appearance-symbolic',
         });
-        page.add(styleGroup);
+        window.add(appearancePage);
 
-        styleGroup.add(createEnumComboRow(
-            'Dock theme',
-            'Surface geometry, glass depth, and indicator styling',
-            settings,
-            'dock-style',
-            STYLE_OPTIONS
+        const toneBox = new Gtk.Box({
+            orientation: Gtk.Orientation.HORIZONTAL,
+            valign: Gtk.Align.CENTER,
+            css_classes: ['linked'],
+        });
+        const darkBtn = new Gtk.ToggleButton({label: 'Dark'});
+        const lightBtn = new Gtk.ToggleButton({label: 'Light', group: darkBtn});
+        toneBox.append(darkBtn);
+        toneBox.append(lightBtn);
+
+        let syncingTheme = false;
+        const familyRadios = [];
+        const swatches = [];
+
+        const applyThemeSelection = (family, tone) => {
+            const nextNick = tone === 'light' ? family.light : family.dark;
+            if (settings.get_string('dock-style') !== nextNick)
+                settings.set_string('dock-style', nextNick);
+        };
+
+        const syncThemeUI = () => {
+            const {family, tone} = resolveStyle(settings.get_string('dock-style'));
+            syncingTheme = true;
+            darkBtn.active = tone === 'dark';
+            lightBtn.active = tone === 'light';
+            for (const entry of familyRadios)
+                entry.radio.active = entry.family.id === family.id;
+            syncingTheme = false;
+            for (const sw of swatches)
+                sw.queue_draw();
+        };
+
+        darkBtn.connect('toggled', () => {
+            if (syncingTheme || !darkBtn.active)
+                return;
+            applyThemeSelection(resolveStyle(settings.get_string('dock-style')).family, 'dark');
+        });
+        lightBtn.connect('toggled', () => {
+            if (syncingTheme || !lightBtn.active)
+                return;
+            applyThemeSelection(resolveStyle(settings.get_string('dock-style')).family, 'light');
+        });
+
+        THEME_GROUPS.forEach((groupDef, groupIdx) => {
+            const group = new Adw.PreferencesGroup({
+                title: groupDef.title,
+                description: groupDef.description,
+                ...(groupIdx === 0 ? {header_suffix: toneBox} : {}),
+            });
+            for (const family of groupDef.families) {
+                const row = new Adw.ActionRow({
+                    title: family.title,
+                    subtitle: family.subtitle,
+                    activatable: true,
+                });
+                const sw = createSwatch(
+                    () => family.swatches[resolveStyle(settings.get_string('dock-style')).tone],
+                    family.is3D
+                );
+                swatches.push(sw);
+                row.add_prefix(sw);
+
+                const radio = new Gtk.CheckButton({
+                    valign: Gtk.Align.CENTER,
+                    ...(familyRadios.length === 0 ? {} : {group: familyRadios[0].radio}),
+                });
+                radio.connect('toggled', () => {
+                    if (syncingTheme || !radio.active)
+                        return;
+                    applyThemeSelection(family, resolveStyle(settings.get_string('dock-style')).tone);
+                });
+                familyRadios.push({family, radio});
+                row.add_suffix(radio);
+                row.set_activatable_widget(radio);
+                group.add(row);
+            }
+            appearancePage.add(group);
+        });
+
+        syncThemeUI();
+        const styleChangedId = settings.connect('changed::dock-style', syncThemeUI);
+        appearancePage.connect('destroy', () => settings.disconnect(styleChangedId));
+
+        const tuningGroup = new Adw.PreferencesGroup({
+            title: 'Icons and Surface',
+        });
+        tuningGroup.add(createSliderRow(
+            'Preferred icon size',
+            'Auto-scales down when needed so every icon fits on screen',
+            settings, 'icon-size', 24, 64, 2, ' px'
         ));
-
-        const hoverRow = new Adw.SwitchRow({
-            title: 'Icon hover lift and zoom',
-            subtitle: 'Gently elevate and magnify icons when hovering over the dock',
-        });
-        settings.bind('hover-animation', hoverRow, 'active', Gio.SettingsBindFlags.DEFAULT);
-        styleGroup.add(hoverRow);
-
-        const iconSizeRow = new Adw.SpinRow({
-            title: 'Preferred icon size',
-            subtitle: 'Target pixel size (24–64); auto-scales down to fit all icons on screen',
-            adjustment: new Gtk.Adjustment({
-                lower: 24,
-                upper: 64,
-                step_increment: 2,
-                page_increment: 8,
-                value: settings.get_int('icon-size'),
-            }),
-        });
-        settings.bind('icon-size', iconSizeRow, 'value', Gio.SettingsBindFlags.DEFAULT);
-        styleGroup.add(iconSizeRow);
-
-        const opacityRow = new Adw.SpinRow({
-            title: 'Background opacity (%)',
-            subtitle: 'Transparency of the dock surface or 3D glass shelf (10–100)',
-            adjustment: new Gtk.Adjustment({
-                lower: 10,
-                upper: 100,
-                step_increment: 5,
-                page_increment: 10,
-                value: settings.get_int('background-opacity'),
-            }),
-        });
-        settings.bind('background-opacity', opacityRow, 'value', Gio.SettingsBindFlags.DEFAULT);
-        styleGroup.add(opacityRow);
-
-        styleGroup.add(createEnumComboRow(
-            'Indicator accent color',
-            'Color for running app dots and active focus highlights',
-            settings,
-            'accent-style',
-            ACCENT_OPTIONS
+        tuningGroup.add(createSliderRow(
+            'Background opacity',
+            'Surface or 3D shelf transparency',
+            settings, 'background-opacity', 10, 100, 5, '%'
         ));
+        tuningGroup.add(createLinkedRow(
+            'Indicator accent',
+            'Color for active focus highlights and running dots',
+            settings, 'accent-style', ACCENT_OPTIONS, true
+        ));
+        tuningGroup.add(createSwitchRow(
+            'Icon hover lift and zoom',
+            'Wave-magnify icons and nearby neighbors on hover',
+            settings, 'hover-animation'
+        ));
+        appearancePage.add(tuningGroup);
 
-        // Behavior & Items
-        const behaviorGroup = new Adw.PreferencesGroup({
-            title: 'Behavior and Shortcuts',
+        // ---------- TAB 2: LAYOUT ----------
+        const layoutPage = new Adw.PreferencesPage({
+            title: 'Layout',
+            icon_name: 'preferences-desktop-display-symbolic',
         });
-        page.add(behaviorGroup);
+        window.add(layoutPage);
 
-        behaviorGroup.add(createEnumComboRow(
+        const positionGroup = new Adw.PreferencesGroup({
+            title: 'Position',
+            description: 'Choose where the dock is anchored and which displays show it.',
+        });
+        positionGroup.add(createLinkedRow(
+            'Screen edge',
+            'Side of the monitor holding the dock',
+            settings, 'dock-position', POSITION_OPTIONS
+        ));
+        positionGroup.add(createLinkedRow(
+            'Monitors',
+            'Primary display or every connected monitor',
+            settings, 'monitor-mode', MONITOR_OPTIONS
+        ));
+        layoutPage.add(positionGroup);
+
+        const modeGroup = new Adw.PreferencesGroup({
+            title: 'Display Mode',
+        });
+        modeGroup.add(createSwitchRow(
+            'Panel mode (extend to edge)',
+            'Stretch the dock across the full width or height of the screen edge',
+            settings, 'extend-panel'
+        ));
+        modeGroup.add(createSwitchRow(
+            'Keep dock permanently visible',
+            'When disabled, intellihide tucks the dock behind overlapping windows',
+            settings, 'dock-fixed'
+        ));
+        layoutPage.add(modeGroup);
+
+        // ---------- TAB 3: BEHAVIOR ----------
+        const behaviorPage = new Adw.PreferencesPage({
+            title: 'Behavior',
+            icon_name: 'preferences-system-symbolic',
+        });
+        window.add(behaviorPage);
+
+        const interactionGroup = new Adw.PreferencesGroup({
+            title: 'Interaction',
+        });
+        interactionGroup.add(createComboRow(
             'Click action',
             'Behavior when clicking a running, focused application',
-            settings,
-            'click-action',
-            CLICK_OPTIONS
+            settings, 'click-action', CLICK_OPTIONS
         ));
+        interactionGroup.add(createSwitchRow(
+            'Start on desktop instead of Overview',
+            'Skip Activities Overview at login (takes effect on next login)',
+            settings, 'skip-startup-overview'
+        ));
+        behaviorPage.add(interactionGroup);
 
-        const trashRow = new Adw.SwitchRow({
-            title: 'Show Trash icon',
-            subtitle: 'Display a Trash shortcut with live empty/full status',
+        const itemsGroup = new Adw.PreferencesGroup({
+            title: 'Extra Dock Items',
         });
-        settings.bind('show-trash', trashRow, 'active', Gio.SettingsBindFlags.DEFAULT);
-        behaviorGroup.add(trashRow);
+        itemsGroup.add(createSwitchRow(
+            'Show Trash icon',
+            'Live empty/full Trash shortcut with Nautilus confirmation dialog',
+            settings, 'show-trash'
+        ));
+        itemsGroup.add(createSwitchRow(
+            'Show Applications button',
+            '9-dot application grid toggle (also acts as drag-to-unpin target)',
+            settings, 'show-apps-button'
+        ));
+        behaviorPage.add(itemsGroup);
 
-        const appsBtnRow = new Adw.SwitchRow({
-            title: 'Show Applications button',
-            subtitle: 'Display the 9-dot application grid toggle at the end of the dock',
+        const tipsGroup = new Adw.PreferencesGroup({
+            title: 'Shortcuts and Gestures',
         });
-        settings.bind('show-apps-button', appsBtnRow, 'active', Gio.SettingsBindFlags.DEFAULT);
-        behaviorGroup.add(appsBtnRow);
+        for (const [title, subtitle] of [
+            ['Super + 1–9 / Ctrl + Super + 1–9', 'Switch to pinned app or open a new window'],
+            ['Ctrl + Click / Middle-click', 'Open a new window of any app'],
+            ['Scroll over an icon', 'Cycle through the app’s open windows'],
+            ['Drag icons', 'Reorder favorites, drag from App Grid to pin, drop on Show Apps to unpin'],
+        ]) {
+            tipsGroup.add(new Adw.ActionRow({title, subtitle}));
+        }
+        behaviorPage.add(tipsGroup);
 
-        const skipOverviewRow = new Adw.SwitchRow({
-            title: 'Start on desktop instead of Overview',
-            subtitle: 'Skip the Activities Overview when logging in (takes effect on next login)',
-        });
-        settings.bind('skip-startup-overview', skipOverviewRow, 'active', Gio.SettingsBindFlags.DEFAULT);
-        behaviorGroup.add(skipOverviewRow);
-
-        // Reset
         const resetGroup = new Adw.PreferencesGroup();
-        page.add(resetGroup);
-
         const resetRow = new Adw.ActionRow({
             title: 'Reset to defaults',
-            subtitle: 'Restore all dock layout, theme, and behavior settings to their default values',
+            subtitle: 'Restore every layout, theme, and behavior setting',
         });
         const resetButton = new Gtk.Button({
-            label: 'Reset',
+            label: 'Reset…',
             valign: Gtk.Align.CENTER,
             css_classes: ['destructive-action'],
         });
         resetButton.connect('clicked', () => {
-            for (const key of settings.settings_schema.list_keys())
-                settings.reset(key);
-            window.add_toast(new Adw.Toast({title: 'Defaults restored'}));
+            const dialog = new Adw.AlertDialog({
+                heading: 'Reset GNOME Dock settings?',
+                body: 'All layout, theme, and behavior options will return to their defaults.',
+            });
+            dialog.add_response('cancel', 'Cancel');
+            dialog.add_response('reset', 'Reset');
+            dialog.set_response_appearance('reset', Adw.ResponseAppearance.DESTRUCTIVE);
+            dialog.set_default_response('cancel');
+            dialog.set_close_response('cancel');
+            dialog.connect('response', (_d, resp) => {
+                if (resp !== 'reset')
+                    return;
+                for (const key of settings.settings_schema.list_keys())
+                    settings.reset(key);
+                window.add_toast(new Adw.Toast({title: 'Defaults restored'}));
+            });
+            dialog.present(window);
         });
         resetRow.add_suffix(resetButton);
         resetGroup.add(resetRow);
+        behaviorPage.add(resetGroup);
     }
 }

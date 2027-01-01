@@ -4,6 +4,17 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.12.0] - 2027-01-01
+
+### Changed
+- Redesigned Libadwaita Preferences UI (`prefs.js`) into 3 searchable navigation tabs (**Appearance**, **Layout**, **Behavior**):
+  - Grouped all 10 themes cleanly into **3D Perspective Shelves** (`Glass Shelf`, `Wooden Shelf`, `Matte Adwaita`) and **Flat Dock Styles** (`Adwaita`, `Frosted Glass`) with live Cairo preview swatches and a one-click **Dark / Light** linked toggle that preserves the selected material.
+  - Upgraded **Icon size** and **Background opacity** to live horizontal sliders with numeric readouts.
+  - Upgraded **Indicator accent** to color-dot linked toggle buttons (`System`, `White`, `Blue`, `Orange`).
+  - Upgraded **Screen edge** and **Monitors** to one-click linked segmented buttons.
+  - Added a **Shortcuts and Gestures** reference group and an `Adw.AlertDialog` confirmation before resetting to defaults.
+- Updated `metadata.json` description to reflect all 10 themes, native AppMenu/DND parity, and unread badge counts.
+
 ## [0.11.2] - 2026-12-31
 
 ### Changed
