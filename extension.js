@@ -132,8 +132,10 @@ export default class GnomeDockExtension extends Extension {
                 dash.hide();
             }
 
-            if (dash.height !== targetHeight)
+            if (dash.height !== targetHeight) {
                 dash.set_height(targetHeight);
+                dash.queue_relayout();
+            }
         } finally {
             this._suppressingDash = false;
         }

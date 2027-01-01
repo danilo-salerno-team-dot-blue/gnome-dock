@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.12.2] - 2027-01-01
+
+### Fixed
+- Increased reserved Overview dash height (`+44 px` logical clearance) in `dock.js` and queued relayout on height updates in `extension.js` so `WindowPreview`'s hanging app icon and caption no longer slide behind the dock when pressing Super.
+
 ## [0.12.1] - 2027-01-01
 
 ### Added

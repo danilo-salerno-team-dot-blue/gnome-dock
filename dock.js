@@ -155,7 +155,10 @@ export class GnomeDock {
 
     getReservedOverviewHeight() {
         const scale = this._getScaleFactor();
-        return Math.round((this._getLayoutMetrics().thickness + this._getBottomMargin() + 6) * scale);
+        // Reserve extra clearance for WindowPreview's hanging app icon (64px * 0.7)
+        // and caption label so neither slips behind the dock in Overview.
+        const previewCaptionClearance = 44;
+        return Math.round((this._getLayoutMetrics().thickness + this._getBottomMargin() + previewCaptionClearance) * scale);
     }
 
     _getLayoutMetrics(iconSize = this._effectiveIconSize) {
