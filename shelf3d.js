@@ -260,16 +260,16 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
             contactStrength: 0.52,
             flare: [0.76, 0.88, 1.0],
             rung: [0.84, 0.90, 0.98, 1.0],
-            outerStroke: [0.0, 0.0, 0.0, 0.46],
-            innerRim: [0.80, 0.88, 0.98, 0.30],
+            outerStroke: [0.0, 0.0, 0.0, 0.52],
+            innerRim: [0.84, 0.91, 1.0, 0.38],
             lipStops: [
-                [0.00, 0.40, 0.45, 0.54, 0.82],
-                [0.24, 0.18, 0.20, 0.25, 0.90],
-                [0.78, 0.08, 0.09, 0.12, 0.95],
-                [1.00, 0.03, 0.04, 0.06, 0.98],
+                [0.00, 0.48, 0.54, 0.64, 0.90],
+                [0.26, 0.24, 0.28, 0.35, 0.92],
+                [0.78, 0.12, 0.14, 0.19, 0.96],
+                [1.00, 0.07, 0.08, 0.12, 0.98],
             ],
-            crease: [0.80, 0.88, 1.0, 0.44],
-            bottomEdge: [0.0, 0.0, 0.0, 0.48],
+            crease: [0.86, 0.93, 1.0, 0.64],
+            bottomEdge: [0.0, 0.0, 0.0, 0.52],
             shadowAlpha: 0.66,
             sideDeck: [
                 [0.00, 0.30, 0.33, 0.39, 0.74],
@@ -277,9 +277,9 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
                 [1.00, 0.34, 0.39, 0.48, 0.90],
             ],
             sideLip: [
-                [0.00, 0.03, 0.04, 0.06, 0.98],
-                [0.72, 0.18, 0.20, 0.25, 0.90],
-                [1.00, 0.40, 0.45, 0.54, 0.82],
+                [0.00, 0.07, 0.08, 0.12, 0.98],
+                [0.74, 0.24, 0.28, 0.35, 0.92],
+                [1.00, 0.48, 0.54, 0.64, 0.90],
             ],
         };
     }
@@ -406,14 +406,14 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     const {isDark, isWood, isMatte, isMetal, extendPanel, rootActor, appItems, extraButtons, separator, runningSeparator} = ctx;
     const pal = getShelfPalette(isDark, isWood, isMatte, isMetal);
     const shadowH = Math.max(2, Math.round(2 * scale));
-    const lipH = Math.max(Math.round(6 * scale), Math.min(Math.round(8 * scale), Math.round(h * 0.095)));
+    const lipH = Math.max(Math.round(8 * scale), Math.min(Math.round(10 * scale), Math.round(h * 0.11)));
     const bottomY = h - shadowH;
     const frontY = bottomY - lipH;
-    // Lower rear edge (~42% of icon on glass deck, ~58% rising above)
-    const shelfTop = Math.round(h * 0.50);
+    // Lower rear edge with generous visible glass deck in front of the icons
+    const shelfTop = Math.round(h * 0.44);
     const deckH = frontY - shelfTop;
-    // Sleek ~54° angled bevel from horizontal (wider, lower glass tray profile)
-    const inset = extendPanel ? 0 : Math.min(Math.round(deckH * 0.72), Math.round(w * 0.05));
+    // Wide ~51° angled bevel so trapezoid perspective stays clear even on wide docks
+    const inset = extendPanel ? 0 : Math.min(Math.round(deckH * 0.80), Math.round(w * 0.06));
     const cornerR = extendPanel ? 0 : Math.max(1, Math.round(1.5 * scale));
 
     const shadowGrad = new Cairo.LinearGradient(0, bottomY, 0, h);
@@ -493,7 +493,7 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
             const isFocused = item.button.has_style_class_name('gd-focused');
             const fx = Math.max(8 * scale, info.w * (isFocused ? 0.32 : 0.24));
             const fy = Math.max(2.5 * scale, deckH * 0.16);
-            const flareAlpha = (isFocused ? 0.34 : 0.20) * alpha;
+            const flareAlpha = (isFocused ? 0.46 : 0.28) * alpha;
             const [fr, fg_, fb] = pal.flare;
             cr.save();
             cr.translate(info.cx, frontY - fy * 0.35);
@@ -592,13 +592,13 @@ function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
     const {isDark, isWood, isMatte, isMetal, extendPanel} = ctx;
     const pal = getShelfPalette(isDark, isWood, isMatte, isMetal);
     const shadowW = Math.max(2, Math.round(2 * scale));
-    const lipW = Math.max(Math.round(6 * scale), Math.min(Math.round(8 * scale), Math.round(w * 0.095)));
+    const lipW = Math.max(Math.round(8 * scale), Math.min(Math.round(10 * scale), Math.round(w * 0.11)));
 
     const outerX = isLeft ? shadowW : w - shadowW;
     const innerFrontX = isLeft ? outerX + lipW : outerX - lipW;
-    const backX = isLeft ? Math.round(w * 0.50) : Math.round(w * 0.50);
+    const backX = isLeft ? w - Math.round(w * 0.44) : Math.round(w * 0.44);
     const deckW = Math.abs(backX - innerFrontX);
-    const inset = extendPanel ? 0 : Math.min(Math.round(deckW * 0.72), Math.round(h * 0.05));
+    const inset = extendPanel ? 0 : Math.min(Math.round(deckW * 0.80), Math.round(h * 0.06));
 
     const shadowGrad = isLeft
         ? new Cairo.LinearGradient(outerX, 0, 0, 0)

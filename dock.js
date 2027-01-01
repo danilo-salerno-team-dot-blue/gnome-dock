@@ -309,8 +309,8 @@ export class ShelfDock {
         const slotSize = iconSize + btnPad * 2;
 
         // Dedicated indicator lane outside the button (prevents overlap at any icon size)
-        // On 3D shelves, keep the deck compact and sleek like an angled glass tray
-        const dotLane = is3D ? (compact ? 10 : 12) : 7;
+        // On 3D shelves, leave generous visible glass deck depth in front of icons
+        const dotLane = is3D ? (compact ? 14 : 20) : 7;
 
         let borderStart = 0;
         let borderEnd = 0;
@@ -320,11 +320,11 @@ export class ShelfDock {
         let borderRadius = 0;
 
         if (is3D) {
-            // Keep outer icons hugging the ~54° angled trapezoid bevel
-            padMain = this._extendPanel ? 16 : (compact ? 14 : 18);
+            // Leave visible angled trapezoid side bevels even on wide docks
+            padMain = this._extendPanel ? 16 : (compact ? 16 : 22);
             padCrossStart = compact ? 6 : 8;
-            // Anchor the sleek front lip cleanly flush to the monitor edge
-            padCrossEnd = compact ? 2 : 3;
+            // Anchor the front lip cleanly flush to the monitor edge
+            padCrossEnd = compact ? 3 : 4;
         } else if (this._dockStyle.startsWith('minimal')) {
             borderStart = 0;
             borderEnd = 0;
@@ -1599,6 +1599,36 @@ export class ShelfDock {
         });
     }
 
+    _createShelfReflection(iconActor, iconSize) {
+        if (!this._isShelf3D || this._isVertical || this._dockStyle.startsWith('shelf-matte'))
+            return null;
+        if (!iconActor || iconSize <= 0)
+            return null;
+
+        const m = this._getLayoutMetrics();
+        const shadowH = 2;
+        const lipH = Math.max(8, Math.min(10, Math.round(m.thickness * 0.11)));
+        const gapFront = m.btnPad + m.dotLane + m.padCrossEnd - shadowH - lipH;
+        const maxRefl = Math.max(0, gapFront - 2);
+        if (maxRefl < 4)
+            return null;
+
+        const scaleY = Math.min(0.32, maxRefl / iconSize);
+        const clone = new Clutter.Clone({
+            source: iconActor,
+            reactive: false,
+            opacity: this._isLightStyle() ? 78 : 72,
+            width: iconSize,
+            height: iconSize,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.END,
+        });
+        clone.set_pivot_point(0.5, 1.0);
+        clone.scale_y = -scaleY;
+        clone.translation_y = 1;
+        return clone;
+    }
+
     _createDotLaneBox() {
         const m = this._getLayoutMetrics();
         const box = new St.BoxLayout({
@@ -1612,14 +1642,14 @@ export class ShelfDock {
             y_expand: this._isVertical,
         });
         if (this._isShelf3D) {
-            // Seat glowing orbs dead-center on the sleek 6-8px front bevel lip face
-            const lipShift = m.compact ? 4 : 6;
+            // Center glowing orbs cleanly on the 8-10px front lip face
+            const lipPad = 1;
             if (this._position === 'left')
-                box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-right: ${lipShift}px;`);
+                box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-left: ${lipPad}px;`);
             else if (this._position === 'right')
-                box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-left: ${lipShift}px;`);
+                box.set_style(`width: ${m.dotLane}px; min-width: ${m.dotLane}px; padding-right: ${lipPad}px;`);
             else
-                box.set_style(`height: ${m.dotLane}px; min-height: ${m.dotLane}px; padding-top: ${lipShift}px;`);
+                box.set_style(`height: ${m.dotLane}px; min-height: ${m.dotLane}px; padding-bottom: ${lipPad}px;`);
         } else {
             box.set_style(
                 this._isVertical
@@ -2001,6 +2031,9 @@ export class ShelfDock {
             x_expand: true,
             y_expand: true,
         });
+        const reflection = this._createShelfReflection(iconActor, this._effectiveIconSize);
+        if (reflection)
+            iconWrap.add_child(reflection);
         iconWrap.add_child(iconActor);
         iconWrap.add_child(progressTrack);
         iconWrap.add_child(badgeLabel);
