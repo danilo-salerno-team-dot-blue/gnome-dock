@@ -133,6 +133,9 @@ export class GnomeDock {
         this._tooltipArrowRepaintId = 0;
         this._tooltipAnchor = null;
         this._tooltipSize = null;
+        this._dropIndicator = null;
+        this._dropInsertIdx = -1;
+        this._draggedItem = null;
 
         this._dockHidden = false;
         this._placed = false;
@@ -539,6 +542,13 @@ export class GnomeDock {
         }
         Main.layoutManager.uiGroup.add_child(this._tooltipBox);
 
+        this._dropIndicator = new St.Widget({
+            style_class: `gd-drop-indicator ${accentClass}`,
+            reactive: false,
+            visible: false,
+        });
+        Main.layoutManager.uiGroup.add_child(this._dropIndicator);
+
         // Keep dock mounted above both desktop and Overview; hides on fullscreen
         Main.layoutManager.addChrome(this._actor, {
             affectsStruts: this._dockFixed,
@@ -548,8 +558,12 @@ export class GnomeDock {
         this._actorSignals.push(
             [this._actor, this._actor.connect('notify::hover', () => {
                 this._pointerInside = this._actor.hover;
-                if (!this._actor.hover && this._hoverAnimation)
-                    this._settleFisheyeWave();
+                if (!this._actor.hover) {
+                    if (this._hoverAnimation)
+                        this._settleFisheyeWave();
+                    if (this._dropInsertIdx >= 0)
+                        this._clearDropVisuals();
+                }
                 if (!this._dockFixed)
                     this._updateVisibility();
             })],
@@ -586,11 +600,14 @@ export class GnomeDock {
         const newAccent = this._settings.get_string('accent-style');
         if (newAccent !== this._accentStyle) {
             const oldClass = ACCENT_CLASSES[this._accentStyle];
-            if (oldClass)
+            if (oldClass) {
                 this._actor.remove_style_class_name(oldClass);
+                this._dropIndicator?.remove_style_class_name(oldClass);
+            }
             this._accentStyle = newAccent;
             const newClass = ACCENT_CLASSES[this._accentStyle] ?? ACCENT_CLASSES.system;
             this._actor.add_style_class_name(newClass);
+            this._dropIndicator?.add_style_class_name(newClass);
         }
 
         this._syncBlurEffect();
@@ -1594,6 +1611,112 @@ export class GnomeDock {
         this._dropTargetButton?.remove_style_class_name('gd-drop-target');
         this._dropTargetButton = button;
         this._dropTargetButton?.add_style_class_name('gd-drop-target');
+        if (!button)
+            this._clearDropVisuals();
+    }
+
+    _clearDropVisuals() {
+        this._dropInsertIdx = -1;
+        this._dropIndicator?.hide();
+        if (this._draggedItem) {
+            this._draggedItem.container?.set_opacity(255);
+            this._draggedItem = null;
+        }
+        for (const item of this._appButtons.values()) {
+            const c = item.container;
+            if (!c)
+                continue;
+            c.remove_all_transitions();
+            c.ease({
+                translation_x: 0,
+                translation_y: 0,
+                opacity: 255,
+                duration: 120,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            });
+        }
+    }
+
+    _applyDropVisuals(favorites, insertIdx, draggedId) {
+        if (!this._dropIndicator || this._destroyed || favorites.length === 0) {
+            this._clearDropVisuals();
+            return;
+        }
+
+        const slot = this._getLayoutMetrics().slotSize;
+        const partPx = Math.max(8, Math.round(slot * 0.24));
+        const appFavorites = AppFavorites.getAppFavorites();
+        const draggedItem = draggedId ? this._appButtons.get(draggedId) : null;
+        this._draggedItem = draggedItem ?? null;
+
+        // Smoothly part favorite icons around insertIdx to make room visually
+        if (this._dropInsertIdx !== insertIdx) {
+            this._dropInsertIdx = insertIdx;
+            for (let i = 0; i < favorites.length; i++) {
+                const {id, item} = favorites[i];
+                const c = item.container;
+                if (!c)
+                    continue;
+                const shift = i < insertIdx ? -partPx : partPx;
+                const tx = this._isVertical ? 0 : shift;
+                const ty = this._isVertical ? shift : 0;
+                const op = id === draggedId ? 115 : 255;
+                c.remove_all_transitions();
+                c.ease({
+                    translation_x: tx,
+                    translation_y: ty,
+                    opacity: op,
+                    duration: 120,
+                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                });
+            }
+            // Dim non-favorite slots aren't shifted; ensure any unpinned items sit clean
+            for (const item of this._appButtons.values()) {
+                if (!appFavorites.isFavorite(item.app.get_id()) && item.container) {
+                    const tx = this._isVertical ? 0 : (insertIdx === favorites.length ? partPx : 0);
+                    const ty = this._isVertical ? (insertIdx === favorites.length ? partPx : 0) : 0;
+                    item.container.remove_all_transitions();
+                    item.container.ease({
+                        translation_x: tx,
+                        translation_y: ty,
+                        duration: 120,
+                        mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    });
+                }
+            }
+        }
+
+        // Position crisp glowing insertion bar dead-center inside the parted seam
+        const scale = this._getScaleFactor();
+        const barThick = Math.max(3, Math.round(3 * scale));
+        const barLen = Math.max(24, Math.round(this._effectiveIconSize * 0.88 * scale));
+        const [boxX, boxY] = this._appsBox.get_transformed_position();
+
+        let seamX;
+        let seamY;
+        const refEntry = insertIdx < favorites.length
+            ? favorites[insertIdx].item
+            : favorites[favorites.length - 1].item;
+        const refBox = refEntry.container.get_allocation_box();
+
+        if (this._isVertical) {
+            const refStart = boxY + refBox.y1;
+            const refEnd = boxY + refBox.y2;
+            const seamMain = insertIdx < favorites.length ? refStart : refEnd;
+            seamX = boxX + (refBox.x1 + refBox.x2 - barLen) * 0.5;
+            seamY = seamMain - barThick * 0.5;
+            this._dropIndicator.set_size(barLen, barThick);
+        } else {
+            const refStart = boxX + refBox.x1;
+            const refEnd = boxX + refBox.x2;
+            const seamMain = insertIdx < favorites.length ? refStart : refEnd;
+            seamX = seamMain - barThick * 0.5;
+            seamY = boxY + (refBox.y1 + refBox.y2 - barLen) * 0.5;
+            this._dropIndicator.set_size(barThick, barLen);
+        }
+
+        this._dropIndicator.set_position(Math.round(seamX), Math.round(seamY));
+        this._dropIndicator.show();
     }
 
     _findFavoriteDropInfo(x, y) {
@@ -1605,19 +1728,22 @@ export class GnomeDock {
                 favorites.push({id, item});
         }
         if (favorites.length === 0)
-            return {favorites, targetIdx: 0, highlightItem: null};
+            return {favorites, insertIdx: 0, targetIdx: 0};
 
+        // Split every favorite slot at its midpoint so drops can land before [0] OR after [last]
         const coord = this._isVertical ? y : x;
         for (let i = 0; i < favorites.length; i++) {
             const box = favorites[i].item.container.get_allocation_box();
-            const end = this._isVertical ? box.y2 : box.x2;
-            if (coord < end)
-                return {favorites, targetIdx: i, highlightItem: favorites[i].item};
+            const mid = this._isVertical
+                ? (box.y1 + box.y2) * 0.5
+                : (box.x1 + box.x2) * 0.5;
+            if (coord < mid)
+                return {favorites, insertIdx: i, targetIdx: i};
         }
         return {
             favorites,
-            targetIdx: favorites.length - 1,
-            highlightItem: favorites[favorites.length - 1].item,
+            insertIdx: favorites.length,
+            targetIdx: favorites.length,
         };
     }
 
@@ -1640,13 +1766,17 @@ export class GnomeDock {
 
         if (this._dropTargetButton === this._appsButton)
             this._hideTooltip();
-        const {highlightItem} = this._findFavoriteDropInfo(x, y);
-        this._setDropHighlight(highlightItem?.button ?? null);
+        this._dropTargetButton?.remove_style_class_name('gd-drop-target');
+        this._dropTargetButton = null;
+
+        const {favorites, insertIdx} = this._findFavoriteDropInfo(x, y);
+        this._applyDropVisuals(favorites, insertIdx, app.get_id());
         return DND.DragMotionResult.MOVE_DROP;
     }
 
     _acceptDrop(source, _actor, x, y) {
         const app = this._getAppFromDragSource(source);
+        this._clearDropVisuals();
         this._setDropHighlight(null);
         if (!this._canModifyFavorites(app))
             return false;
@@ -1655,17 +1785,19 @@ export class GnomeDock {
         const appFavorites = AppFavorites.getAppFavorites();
         const favIds = appFavorites.getFavorites().map(a => a.get_id());
         const oldIdx = favIds.indexOf(appId);
-        const {targetIdx} = this._findFavoriteDropInfo(x, y);
+        const {insertIdx} = this._findFavoriteDropInfo(x, y);
 
         if (oldIdx >= 0) {
-            const clamped = Math.max(0, Math.min(targetIdx, favIds.length - 1));
+            // Adjust rightward moves since removing oldIdx shifts subsequent indices down by 1
+            const adjusted = oldIdx < insertIdx ? insertIdx - 1 : insertIdx;
+            const clamped = Math.max(0, Math.min(adjusted, favIds.length - 1));
             if (clamped !== oldIdx)
                 appFavorites.moveFavoriteToPos(appId, clamped);
             return true;
         }
 
-        // Pin unpinned running app or Overview App Grid item at the dropped slot
-        const insertPos = Math.max(0, Math.min(targetIdx, favIds.length));
+        // Pin unpinned running app or Overview App Grid item at the dropped seam
+        const insertPos = Math.max(0, Math.min(insertIdx, favIds.length));
         appFavorites.addFavoriteAtPos(appId, insertPos);
         return true;
     }
@@ -1761,6 +1893,7 @@ export class GnomeDock {
             });
             const endDrag = () => {
                 this._isDragging = false;
+                this._clearDropVisuals();
                 this._setDropHighlight(null);
                 this._hideTooltip();
                 this._updateVisibility();
@@ -2294,6 +2427,13 @@ export class GnomeDock {
             this._tooltipBox = null;
             this._tooltip = null;
         }
+
+        if (this._dropIndicator) {
+            Main.layoutManager.uiGroup.remove_child(this._dropIndicator);
+            this._dropIndicator.destroy();
+            this._dropIndicator = null;
+        }
+        this._draggedItem = null;
 
         if (this._edgeTrigger) {
             Main.layoutManager.removeChrome(this._edgeTrigger);

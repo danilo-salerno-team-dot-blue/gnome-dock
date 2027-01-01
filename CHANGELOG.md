@@ -4,6 +4,14 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [0.15.3] - 2027-01-01
+
+### Added
+- **Live drag-and-drop parting & glowing insertion indicator (`dock.js`, `stylesheet.css`)**: dragging an app over the dock now smoothly parts neighboring icons to make room (`EASE_OUT_QUAD` GPU `translation`) and displays a crisp accent-colored rounded insertion bar centered in the target gap.
+
+### Fixed
+- **Midpoint-based favorite drop slot math (`dock.js`)**: `_findFavoriteDropInfo()` now splits each slot at its midpoint (allowing drops *after* the last favorite) and adjusts `moveFavoriteToPos()` when moving rightward so apps always land exactly where the indicator points.
+
 ## [0.15.2] - 2027-01-01
 
 ### Fixed

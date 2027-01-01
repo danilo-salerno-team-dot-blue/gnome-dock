@@ -336,6 +336,27 @@
     background-color: rgba(255, 255, 255, 0.22);
 }
 
+.gd-drop-indicator {
+    background-color: -st-accent-color;
+    border-radius: 999px;
+    box-shadow: 0 0 8px st-transparentize(-st-accent-color, 0.2);
+}
+
+.gd-drop-indicator.gd-accent-neutral {
+    background-color: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+}
+
+.gd-drop-indicator.gd-accent-blue {
+    background-color: #3584e4;
+    box-shadow: 0 0 8px rgba(53, 132, 228, 0.78);
+}
+
+.gd-drop-indicator.gd-accent-orange {
+    background-color: #ed5b00;
+    box-shadow: 0 0 8px rgba(237, 91, 0, 0.78);
+}
+
 .gd-menu-section-label {
     font-size: 0.82em;
     font-weight: 700;
