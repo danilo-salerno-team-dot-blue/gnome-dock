@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.3.5] - 2027-01-02
+
+### Fixed
+- **Neutral indicator dot contrast on Light themes (`stylesheet.css`)**: switched `accent-style: neutral` dots from near-invisible white to crisp Adwaita charcoal (`#1c1e24` focused with soft white halo) across all Light 3D and 2D dock themes.
+
 ## [1.3.4] - 2027-01-02
 
 ### Changed

@@ -284,6 +284,33 @@
     box-shadow: 0 0 6px rgba(255, 255, 255, 0.95);
 }
 
+/* Ensure neutral indicator dots stay crisp and legible on every Light theme (3D & 2D) */
+.gd-style-shelf-3d:not(.gd-style-shelf-3d-dark).gd-accent-neutral .gd-dot,
+.gd-style-classic-light.gd-accent-neutral .gd-dot,
+.gd-style-frosted-light.gd-accent-neutral .gd-dot,
+.gd-style-sharp-light.gd-accent-neutral .gd-dot,
+.gd-style-acrylic-light.gd-accent-neutral .gd-dot,
+.gd-style-neutral-light.gd-accent-neutral .gd-dot,
+.gd-style-liquid-light.gd-accent-neutral .gd-dot,
+.gd-style-slate-light.gd-accent-neutral .gd-dot,
+.gd-style-minimal-light.gd-accent-neutral .gd-dot {
+    background-color: rgba(36, 39, 46, 0.72);
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.70);
+}
+
+.gd-style-shelf-3d:not(.gd-style-shelf-3d-dark).gd-accent-neutral .gd-dot.gd-dot-focused,
+.gd-style-classic-light.gd-accent-neutral .gd-dot.gd-dot-focused,
+.gd-style-frosted-light.gd-accent-neutral .gd-dot.gd-dot-focused,
+.gd-style-sharp-light.gd-accent-neutral .gd-dot.gd-dot-focused,
+.gd-style-acrylic-light.gd-accent-neutral .gd-dot.gd-dot-focused,
+.gd-style-neutral-light.gd-accent-neutral .gd-dot.gd-dot-focused,
+.gd-style-liquid-light.gd-accent-neutral .gd-dot.gd-dot-focused,
+.gd-style-slate-light.gd-accent-neutral .gd-dot.gd-dot-focused,
+.gd-style-minimal-light.gd-accent-neutral .gd-dot.gd-dot-focused {
+    background-color: #1c1e24;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.85);
+}
+
 .gd-style-shelf-3d.gd-accent-blue .gd-dot.gd-dot-focused {
     width: 6px;
     height: 6px;
