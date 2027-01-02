@@ -236,6 +236,7 @@ export class ShelfDock {
                         this._actor?.add_style_class_name('gd-high-contrast');
                     else
                         this._actor?.remove_style_class_name('gd-high-contrast');
+                    this._tooltip?.setHighContrast(this._highContrast);
                     this._surfaceCanvas?.queue_repaint();
                     this._queueShelfRepaint(true);
                 });
@@ -634,6 +635,7 @@ export class ShelfDock {
             scale: this._getScaleFactor(),
             monitor: this._monitor,
         }));
+        this._tooltip.setHighContrast(this._highContrast);
 
         this._dropIndicator = new St.Widget({
             style_class: `gd-drop-indicator ${accentClass}`,

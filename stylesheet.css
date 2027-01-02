@@ -347,48 +347,60 @@
 }
 
 /* Lightweight Adwaita-style multi-window preview popup */
+.gd-popup-menu .popup-menu-content {
+    border-radius: 14px;
+    padding: 6px;
+}
+
 .gd-preview-menu-item {
-    padding: 6px 8px;
+    padding: 8px 10px;
 }
 
 .gd-preview-row {
-    spacing: 8px;
+    spacing: 10px;
 }
 
 .gd-preview-card {
-    spacing: 4px;
+    spacing: 5px;
 }
 
 .gd-preview-thumb-btn {
     padding: 4px;
-    border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
 .gd-preview-thumb-btn:hover,
 .gd-preview-thumb-btn:focus {
-    background-color: st-transparentize(-st-accent-color, 0.72);
+    background-color: st-transparentize(-st-accent-color, 0.74);
     border-color: -st-accent-color;
 }
 
+.gd-high-contrast .gd-preview-thumb-btn:focus {
+    border: 2px solid #ffffff;
+}
+
 .gd-preview-frame {
-    border-radius: 7px;
-    background-color: rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    background-color: rgba(24, 24, 28, 0.55);
 }
 
 .gd-preview-header {
     spacing: 4px;
     max-width: 176px;
+    padding: 0 2px;
 }
 
 .gd-preview-title {
     font-size: 9.5pt;
+    font-weight: 500;
     max-width: 148px;
 }
 
 .gd-preview-close {
-    padding: 2px;
+    padding: 3px;
     border-radius: 999px;
     background-color: transparent;
 }
@@ -919,13 +931,19 @@
 }
 
 .gd-tooltip {
-    background-color: rgba(0, 0, 0, 0.90);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    background-color: rgba(28, 28, 32, 0.94);
+    color: #f6f5f4;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     padding: 6px 12px;
     font-size: 0.91em;
     font-weight: 500;
     text-align: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+}
+
+.gd-high-contrast .gd-tooltip {
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid #ffffff;
 }

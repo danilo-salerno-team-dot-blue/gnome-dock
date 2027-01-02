@@ -121,6 +121,15 @@ export class DockTooltip {
         this._box?.hide();
     }
 
+    setHighContrast(enabled) {
+        if (!this._box)
+            return;
+        if (enabled)
+            this._box.add_style_class_name('gd-high-contrast');
+        else
+            this._box.remove_style_class_name('gd-high-contrast');
+    }
+
     destroy() {
         this._anchor = null;
         this._size = null;

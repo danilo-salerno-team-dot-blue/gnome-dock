@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.2.1] - 2027-01-02
+
+### Changed
+- **Adwaita / GNOME 51 popover & tooltip polish**: aligned `.gd-tooltip`, `.gd-popup-menu`, and `.gd-preview-*` cards to the GNOME 51 charcoal popover palette, rounded corners, diffused shadows, and crisp typography.
+- **High-contrast tooltip sync**: mirrors `gd-high-contrast` onto `DockTooltip` so high-contrast tooltip styling takes effect live (including on startup).
+
 ## [1.2.0] - 2027-01-01
 
 ### Added
