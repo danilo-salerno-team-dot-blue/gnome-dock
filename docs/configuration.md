@@ -39,6 +39,7 @@ Schema: `org.gnome.shell.extensions.shelf-dock` (open Preferences with `make pre
 - **Reduced Motion**: honors `org.gnome.desktop.interface` `enable-animations` (disables wave magnification and `urgent` hop).
 - **High Contrast**: honors `org.gnome.desktop.a11y.interface` `high-contrast` on both `surface2d.js` and `shelf3d.js`.
 - **Blur constraint**: Mutter's `Shell.BlurEffect` (`BACKGROUND` mode) ignores CSS `border-radius`, so blur is intentionally enabled only in straight-edged `extend-panel` mode to prevent rectangular corner bleed.
+- **Notification badges without `libunity`**: on Fedora / Wayland setups where `libunity` is not installed, apps like Slack and Thunderbird do not emit `com.canonical.Unity.LauncherEntry` counts. Shelf Dock falls back to GNOME's `Main.messageTray` unread notification sources (reflecting active notifications in the top clock panel).
 
 ## Modules
 
