@@ -841,7 +841,7 @@ export class ShelfDock {
                 ? Clutter.ActorAlign.FILL
                 : Clutter.ActorAlign.START,
         });
-        this._resizeHandle.set_style(isVert ? 'width: 10px;' : 'height: 10px;');
+        this._resizeHandle.set_style(isVert ? 'width: 5px;' : 'height: 5px;');
 
         this._resizeGrip = new St.Widget({
             style_class: 'gd-resize-grip',
@@ -850,10 +850,14 @@ export class ShelfDock {
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._resizeGrip.set_style(isVert
-            ? 'width: 4px; height: 44px;'
-            : 'width: 44px; height: 4px;');
+            ? 'width: 2px; height: 32px;'
+            : 'width: 32px; height: 2px;');
         this._resizeHandle.add_child(this._resizeGrip);
-        this._actor.add_child(this._resizeHandle);
+        // Keep the resize handle BELOW app icons so it never overlaps icons or steals clicks
+        if (this._contentBox && typeof this._actor.insert_child_below === 'function')
+            this._actor.insert_child_below(this._resizeHandle, this._contentBox);
+        else
+            this._actor.add_child(this._resizeHandle);
 
         this._attachResizeBehavior(this._resizeHandle);
     }

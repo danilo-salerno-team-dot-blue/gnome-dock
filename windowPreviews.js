@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -158,9 +159,16 @@ export function showWindowPreviewMenu({
             onClosed?.();
             if (!hoverMode && menuManager)
                 menuManager.removeMenu(menu);
-            if (menu.actor.get_parent() === Main.uiGroup)
-                Main.uiGroup.remove_child(menu.actor);
-            menu.destroy();
+            // Defer destruction until after PopupMenu/BoxPointer finish closing on-stage
+            // to avoid st_widget_get_theme_node warnings on a detached actor.
+            GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                try {
+                    menu.destroy();
+                } catch {
+                    // Menu may already be destroyed on shell shutdown
+                }
+                return GLib.SOURCE_REMOVE;
+            });
         }
     });
 

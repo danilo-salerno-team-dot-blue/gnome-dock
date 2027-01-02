@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.5.1] - 2027-01-02
+
+### Fixed
+- **Resize handle overlapping dock icons (`dock.js`, `stylesheet.css`)**: placed `_resizeHandle` below `_contentBox` (`insert_child_below`) with a slim `5 px` hit edge and hidden-at-rest `2×32 px` grip so it never renders a white bar across icons or steals clicks. Dragging any dock separator also continues to resize cleanly.
+- **`st_widget_get_theme_node` warnings on preview close (`windowPreviews.js`)**: stopped detaching `menu.actor` from `Main.uiGroup` before `menu.destroy()` and deferred destruction via `GLib.idle_add` so `PopupMenu`/`BoxPointer` finish closing while still on-stage.
+
 ## [1.5.0] - 2027-01-02
 
 ### Added
