@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.3.7] - 2027-01-02
+
+### Fixed
+- **Exact vanishing-point alignment for 3D shelf separators (`shelf3d.js`, `stylesheet.css`)**: matched bottom separator slope to the exact trapezoid edge skew (`inset - 1`, centered at `anchorFrac = 0.50`) instead of `deckH * 0.48`, and added matching perspective etched groove seams to vertical (`Left` / `Right`) 3D shelves while keeping 2D separators crisp and orthogonal.
+
 ## [1.3.6] - 2027-01-02
 
 ### Fixed

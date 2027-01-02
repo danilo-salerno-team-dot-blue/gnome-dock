@@ -115,21 +115,9 @@
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
+/* All 3D shelves draw continuous perspective etched seams in Cairo */
 .gd-style-shelf-3d .gd-separator,
 .gd-style-shelf-3d .gd-running-separator {
-    background-color: rgba(0, 0, 0, 0.28);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.56);
-}
-
-.gd-style-shelf-3d-dark .gd-separator,
-.gd-style-shelf-3d-dark .gd-running-separator {
-    background-color: rgba(0, 0, 0, 0.44);
-    box-shadow: 0 1px 0 rgba(195, 215, 245, 0.22);
-}
-
-/* Bottom 3D shelves draw the continuous perspective etched seam in Cairo */
-.gd-style-shelf-3d.gd-pos-bottom .gd-separator,
-.gd-style-shelf-3d.gd-pos-bottom .gd-running-separator {
     background-color: transparent;
     box-shadow: none;
 }

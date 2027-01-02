@@ -537,10 +537,10 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
             return;
         const halfW = w / 2;
         const u = halfW > 0 ? Math.max(-1, Math.min(1, (sepInfo.cx - halfW) / halfW)) : 0;
-        // Converge toward the shelf vanishing point while staying centered inside the icon gap
-        const maxSkew = Math.min(inset, Math.round(deckH * 0.48));
+        // Match the exact trapezoid edge vanishing point (inset - 1 across deckH)
+        const maxSkew = Math.max(0, inset - 1);
         const skew = u * maxSkew;
-        const anchorFrac = 0.56;
+        const anchorFrac = 0.50;
         const rxAt = f => sepInfo.cx - skew * (anchorFrac - f);
         // Unified continuous etched groove seam across all 3D shelves (no dashed crosswalk)
         const xTop = rxAt(0.0);
@@ -631,7 +631,7 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
 }
 
 function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
-    const {isDark, isWood, isMatte, isMetal, extendPanel} = ctx;
+    const {isDark, isWood, isMatte, isMetal, extendPanel, rootActor} = ctx;
     const pal = getShelfPalette(isDark, isWood, isMatte, isMetal);
     const shadowW = Math.max(2, Math.round(2 * scale));
     const lipW = Math.max(Math.round(5 * scale), Math.min(Math.round(8 * scale), Math.round(w * 0.11)));
@@ -693,6 +693,51 @@ function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
         cr.rectangle(Math.min(backX, innerFrontX), 0, deckW, h);
         cr.fill();
     }
+
+    const drawSidePerspectiveSeparator = sepActor => {
+        if (!sepActor || !sepActor.visible)
+            return;
+        const sepInfo = getActorCenterRelativeTo(sepActor, rootActor);
+        if (!sepInfo)
+            return;
+        const halfH = h / 2;
+        const u = halfH > 0 ? Math.max(-1, Math.min(1, (sepInfo.cy - halfH) / halfH)) : 0;
+        const maxSkew = Math.max(0, inset - 1);
+        const skew = u * maxSkew;
+        const anchorFrac = 0.50;
+        const ryAt = f => sepInfo.cy - skew * (anchorFrac - f);
+        const yBack = ryAt(0.0);
+        const yFront = ryAt(1.0);
+        const lw = Math.max(1, Math.round(scale * 0.9));
+        const grooveDark = isWood
+            ? [0.08, 0.04, 0.02, isDark ? 0.52 : 0.34]
+            : isMetal
+                ? [0.0, 0.0, 0.0, isDark ? 0.50 : 0.30]
+                : isMatte
+                    ? [0.0, 0.0, 0.0, isDark ? 0.42 : 0.26]
+                    : [0.04, 0.05, 0.08, isDark ? 0.46 : 0.28];
+        const grooveLight = isWood
+            ? [1.0, 0.92, 0.80, isDark ? 0.20 : 0.52]
+            : isMetal
+                ? [0.96, 0.98, 1.0, isDark ? 0.24 : 0.78]
+                : isMatte
+                    ? [1.0, 1.0, 1.0, isDark ? 0.14 : 0.62]
+                    : [0.88, 0.93, 1.0, isDark ? 0.22 : 0.72];
+
+        cr.setLineWidth(lw);
+        cr.setSourceRGBA(grooveDark[0], grooveDark[1], grooveDark[2], grooveDark[3] * alpha);
+        cr.moveTo(backX, yBack - lw * 0.5);
+        cr.lineTo(innerFrontX, yFront - lw * 0.5);
+        cr.stroke();
+
+        cr.setSourceRGBA(grooveLight[0], grooveLight[1], grooveLight[2], grooveLight[3] * alpha);
+        cr.moveTo(backX, yBack + lw * 0.5);
+        cr.lineTo(innerFrontX, yFront + lw * 0.5);
+        cr.stroke();
+    };
+    drawSidePerspectiveSeparator(ctx.runningSeparator);
+    drawSidePerspectiveSeparator(ctx.separator);
+
     cr.restore();
 
     cr.setLineWidth(Math.max(1, scale));
