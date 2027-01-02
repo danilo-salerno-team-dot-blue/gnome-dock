@@ -193,6 +193,7 @@ const MONITOR_OPTIONS = [
 const CLICK_OPTIONS = [
     {nick: 'focus-or-cycle', label: 'Focus or cycle windows'},
     {nick: 'focus-or-minimize', label: 'Focus or minimize'},
+    {nick: 'focus-or-previews', label: 'Focus or show previews'},
 ];
 
 const ACCENT_OPTIONS = [
@@ -458,12 +459,21 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
 
         const syncThemeUI = () => {
             const {family, tone} = resolveStyle(settings.get_string('dock-style'));
+            const follow = settings.get_boolean('follow-color-scheme');
             syncingTheme = true;
             darkBtn.active = tone === 'dark';
             lightBtn.active = tone === 'light';
+            toneBox.sensitive = !follow;
+            toneBox.tooltip_text = follow
+                ? 'Controlled by Follow system Light / Dark'
+                : 'Choose Dark or Light theme variant';
             for (const entry of familyRadios)
                 entry.radio.active = entry.family.id === family.id;
             syncingTheme = false;
+            if (firstThemeGroup && firstThemeGroupBaseDesc) {
+                const toneLabel = tone === 'light' ? 'Light' : 'Dark';
+                firstThemeGroup.description = `${firstThemeGroupBaseDesc} Active: ${family.title} · ${toneLabel}.`;
+            }
             for (const sw of swatches)
                 sw.queue_draw();
         };
@@ -479,12 +489,18 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             applyThemeSelection(resolveStyle(settings.get_string('dock-style')).family, 'light');
         });
 
+        let firstThemeGroup = null;
+        let firstThemeGroupBaseDesc = '';
         THEME_GROUPS.forEach((groupDef, groupIdx) => {
             const group = new Adw.PreferencesGroup({
                 title: groupDef.title,
                 description: groupDef.description,
                 ...(groupIdx === 0 ? {header_suffix: toneBox} : {}),
             });
+            if (groupIdx === 0) {
+                firstThemeGroup = group;
+                firstThemeGroupBaseDesc = groupDef.description;
+            }
             for (const family of groupDef.families) {
                 const row = new Adw.ActionRow({
                     title: family.title,
@@ -522,7 +538,11 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
 
         syncThemeUI();
         const styleChangedId = settings.connect('changed::dock-style', syncThemeUI);
-        appearancePage.connect('destroy', () => settings.disconnect(styleChangedId));
+        const followChangedId = settings.connect('changed::follow-color-scheme', syncThemeUI);
+        appearancePage.connect('destroy', () => {
+            settings.disconnect(styleChangedId);
+            settings.disconnect(followChangedId);
+        });
 
         const tuningGroup = new Adw.PreferencesGroup({
             title: 'Icons and Surface',
@@ -565,12 +585,12 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
         const syncBlurSensitivity = () => {
             const {family} = resolveStyle(settings.get_string('dock-style'));
             const supported = settings.get_boolean('extend-panel') && !family.is3D && !family.isMinimal;
-            blurRow.sensitive = supported;
-            blurRadiusRow.sensitive = supported && settings.get_boolean('background-blur');
+            blurRow.visible = supported;
+            blurRadiusRow.visible = supported && settings.get_boolean('background-blur');
             const effect = settings.get_string('shelf-icon-effect');
             const isMatte = settings.get_string('dock-style').startsWith('shelf-matte');
-            shelfEffectRow.sensitive = family.is3D;
-            reflectionOpacityRow.sensitive = family.is3D && !isMatte && (effect === 'both' || effect === 'reflection');
+            shelfEffectRow.visible = family.is3D;
+            reflectionOpacityRow.visible = family.is3D && !isMatte && (effect === 'both' || effect === 'reflection');
         };
         syncBlurSensitivity();
         const blurSigIds = [
@@ -672,9 +692,9 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             syncingEdge = true;
             const val = settings.get_int('edge-margin');
             const isFloating = !settings.get_boolean('extend-panel');
-            customEdgeRow.sensitive = isFloating;
+            customEdgeRow.visible = isFloating;
             customEdgeRow.active = val >= 0;
-            edgeMarginRow.sensitive = isFloating && val >= 0;
+            edgeMarginRow.visible = isFloating && val >= 0;
             if (val >= 0) {
                 edgeAdj.value = val;
                 edgeValLabel.label = `${val} px`;
@@ -733,6 +753,16 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             settings, 'click-action', CLICK_OPTIONS
         ));
         interactionGroup.add(createSwitchRow(
+            'Isolate workspaces',
+            'Show indicator dots and focus windows from the active workspace first',
+            settings, 'isolate-workspaces'
+        ));
+        interactionGroup.add(createSwitchRow(
+            'Scroll dock surface to switch workspace',
+            'Scroll on empty dock space to move between adjacent workspaces',
+            settings, 'scroll-workspace'
+        ));
+        interactionGroup.add(createSwitchRow(
             'Start on desktop instead of Overview',
             'Skip Activities Overview at login (takes effect on next login)',
             settings, 'skip-startup-overview'
@@ -752,6 +782,16 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             '9-dot application grid toggle (also acts as drag-to-unpin target)',
             settings, 'show-apps-button'
         ));
+        itemsGroup.add(createSwitchRow(
+            'Show removable drives',
+            'Display mounted removable volumes before Trash with open and eject actions',
+            settings, 'show-mounts'
+        ));
+        itemsGroup.add(createSwitchRow(
+            'Use system theme icons',
+            'Use icon theme icons (Adwaita, Papirus, etc.) for Trash and Show Applications',
+            settings, 'use-system-icons'
+        ));
         behaviorPage.add(itemsGroup);
 
         const tipsGroup = new Adw.PreferencesGroup({
@@ -760,7 +800,7 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
         for (const [title, subtitle] of [
             ['Super + 1–9 / Ctrl + Super + 1–9', 'Switch to pinned app or open a new window'],
             ['Ctrl + Click / Middle-click', 'Open a new window of any app'],
-            ['Scroll over an icon', 'Cycle through the app’s open windows'],
+            ['Scroll over an icon / dock', 'Cycle an app’s open windows, or switch workspaces on empty dock space'],
             ['Drag icons', 'Reorder favorites, drag from App Grid to pin, drop on Show Apps to unpin'],
         ]) {
             tipsGroup.add(new Adw.ActionRow({title, subtitle}));

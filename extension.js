@@ -37,6 +37,8 @@ const LIVE_KEYS = [
     'click-action',
     'shelf-icon-effect',
     'shelf-reflection-opacity',
+    'isolate-workspaces',
+    'scroll-workspace',
 ];
 
 const REBUILD_KEYS = [
@@ -47,6 +49,8 @@ const REBUILD_KEYS = [
     'icon-size',
     'show-trash',
     'show-apps-button',
+    'use-system-icons',
+    'show-mounts',
     'monitor-mode',
 ];
 

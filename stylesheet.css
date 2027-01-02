@@ -340,6 +340,63 @@
     box-shadow: 0 0 7px rgba(237, 91, 0, 0.96);
 }
 
+/* High-contrast keyboard focus ring */
+.gd-high-contrast .gd-app-button:focus {
+    outline: 2px solid #ffffff;
+    box-shadow: inset 0 0 0 2px #000000, 0 0 0 2px #ffffff;
+}
+
+/* Lightweight Adwaita-style multi-window preview popup */
+.gd-preview-menu-item {
+    padding: 6px 8px;
+}
+
+.gd-preview-row {
+    spacing: 8px;
+}
+
+.gd-preview-card {
+    spacing: 4px;
+}
+
+.gd-preview-thumb-btn {
+    padding: 4px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.gd-preview-thumb-btn:hover,
+.gd-preview-thumb-btn:focus {
+    background-color: st-transparentize(-st-accent-color, 0.72);
+    border-color: -st-accent-color;
+}
+
+.gd-preview-frame {
+    border-radius: 7px;
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+.gd-preview-header {
+    spacing: 4px;
+    max-width: 176px;
+}
+
+.gd-preview-title {
+    font-size: 9.5pt;
+    max-width: 148px;
+}
+
+.gd-preview-close {
+    padding: 2px;
+    border-radius: 999px;
+    background-color: transparent;
+}
+
+.gd-preview-close:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
 .gd-progress-track {
     height: 3px;
     margin: 0 5px 1px 5px;

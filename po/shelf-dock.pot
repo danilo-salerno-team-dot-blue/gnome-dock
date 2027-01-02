@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Translation template for Shelf Dock (gettext-domain: shelf-dock)
+msgid ""
+msgstr ""
+"Project-Id-Version: shelf-dock\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: dock.js
+msgid "Applications"
+msgstr ""
+
+#: dock.js
+msgid "Trash"
+msgstr ""
+
+#: dock.js
+msgid "Show Applications"
+msgstr ""
+
+#: dock.js
+msgid "Dock Settings"
+msgstr ""
+
+#: dock.js
+msgid "Open"
+msgstr ""
+
+#: dock.js
+msgid "Empty Trash"
+msgstr ""
+
+#: dock.js
+msgid "Eject"
+msgstr ""
+
+#: dock.js
+msgid "Unmount"
+msgstr ""

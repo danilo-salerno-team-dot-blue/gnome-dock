@@ -37,6 +37,7 @@
   <enum id="org.gnome.shell.extensions.shelf-dock.click-action">
     <value value="0" nick="focus-or-cycle"/>
     <value value="1" nick="focus-or-minimize"/>
+    <value value="2" nick="focus-or-previews"/>
   </enum>
 
   <enum id="org.gnome.shell.extensions.shelf-dock.accent-style">
@@ -178,6 +179,30 @@
       <default>35</default>
       <summary>3D shelf reflection intensity</summary>
       <description>Peak opacity percentage of mirrored icon reflections on glossy 3D perspective shelves (10–80).</description>
+    </key>
+
+    <key name="isolate-workspaces" type="b">
+      <default>false</default>
+      <summary>Isolate workspaces</summary>
+      <description>Show running dots and prefer click focus only for windows on the active workspace.</description>
+    </key>
+
+    <key name="scroll-workspace" type="b">
+      <default>true</default>
+      <summary>Scroll on dock surface to switch workspace</summary>
+      <description>Scroll over empty space on the dock to switch between adjacent workspaces.</description>
+    </key>
+
+    <key name="use-system-icons" type="b">
+      <default>false</default>
+      <summary>Use system theme icons for Trash and Show Applications</summary>
+      <description>Render standard icon theme icons instead of custom Shelf Dock drawings for Trash and Show Applications.</description>
+    </key>
+
+    <key name="show-mounts" type="b">
+      <default>false</default>
+      <summary>Show mounted removable drives</summary>
+      <description>Display removable mounted volumes before Trash with quick open and eject/unmount actions.</description>
     </key>
 
   </schema>

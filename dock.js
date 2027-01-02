@@ -39,6 +39,8 @@ import {drawShelf3D} from './shelf3d.js';
 import {drawSurface2D} from './surface2d.js';
 import {DockTooltip} from './tooltip.js';
 import {TrashMonitor} from './trash.js';
+import {MountMonitor} from './volumes.js';
+import {showWindowPreviewMenu} from './windowPreviews.js';
 
 const ANIMATION_TIME_MS = 180;
 const HOVER_ANIMATION_MS = 135;
@@ -136,6 +138,35 @@ export class ShelfDock {
         this._accentStyle = settings.get_string('accent-style');
         this._shelfIconEffect = settings.get_string('shelf-icon-effect');
         this._shelfReflectionOpacity = settings.get_int('shelf-reflection-opacity');
+        this._isolateWorkspaces = settings.get_boolean('isolate-workspaces');
+        this._scrollWorkspace = settings.get_boolean('scroll-workspace');
+        this._useSystemIcons = settings.get_boolean('use-system-icons');
+        this._showMounts = settings.get_boolean('show-mounts');
+        this._lastShelfRepaintSig = '';
+        this._lastWsScrollMs = 0;
+        this._mountMonitor = null;
+        this._mountWrappers = [];
+        this._mountSignals = [];
+        this._mountMenus = [];
+        this._appsMenu = null;
+        this._activePreviewMenu = null;
+        this._powerProfileMonitor = null;
+        this._powerProfileId = 0;
+        this._powerSaverEnabled = false;
+        try {
+            if (typeof Gio.PowerProfileMonitor?.dup_default === 'function') {
+                this._powerProfileMonitor = Gio.PowerProfileMonitor.dup_default();
+                this._powerSaverEnabled = Boolean(this._powerProfileMonitor.power_saver_enabled);
+                this._powerProfileId = this._powerProfileMonitor.connect('notify::power-saver-enabled', () => {
+                    if (this._destroyed)
+                        return;
+                    this._powerSaverEnabled = Boolean(this._powerProfileMonitor.power_saver_enabled);
+                    this._updateAppStates();
+                });
+            }
+        } catch {
+            this._powerProfileMonitor = null;
+        }
 
         this._isVertical = this._position === 'left' || this._position === 'right';
         this._isMinimal = this._dockStyle.startsWith('minimal');
@@ -176,7 +207,8 @@ export class ShelfDock {
                     if (this._destroyed || this._accentStyle !== 'system')
                         return;
                     this._surfaceCanvas?.queue_repaint();
-                    this._appsIcon?.queue_repaint();
+                    if (!this._useSystemIcons)
+                        this._appsIcon?.queue_repaint?.();
                 });
             }
             if (this._interfaceSettings.settings_schema?.has_key('enable-animations')) {
@@ -200,7 +232,12 @@ export class ShelfDock {
                     if (this._destroyed)
                         return;
                     this._highContrast = this._a11ySettings.get_boolean('high-contrast');
+                    if (this._highContrast)
+                        this._actor?.add_style_class_name('gd-high-contrast');
+                    else
+                        this._actor?.remove_style_class_name('gd-high-contrast');
                     this._surfaceCanvas?.queue_repaint();
+                    this._queueShelfRepaint(true);
                 });
             }
         } catch {
@@ -436,7 +473,9 @@ export class ShelfDock {
     }
 
     _computeEffectiveIconSize(appCount, hasRunningSep = false) {
-        const footerCount = (this._showTrash ? 1 : 0) + (this._showAppsButton ? 1 : 0);
+        const footerCount = (this._mountWrappers?.length ?? 0) +
+            (this._showTrash ? 1 : 0) +
+            (this._showAppsButton ? 1 : 0);
         const totalItems = appCount + footerCount;
         if (totalItems <= 0)
             return this._preferredIconSize;
@@ -480,7 +519,7 @@ export class ShelfDock {
 
         this._actor = new St.Widget({
             name: 'shelf-dock',
-            style_class: `gd-dock gd-pos-${this._position} ${modeClass} ${styleClass} ${accentClass}`,
+            style_class: `gd-dock gd-pos-${this._position} ${modeClass} ${styleClass} ${accentClass}${this._highContrast ? ' gd-high-contrast' : ''}`,
             layout_manager: new Clutter.BinLayout(),
             reactive: false,
             opacity: 0,
@@ -558,8 +597,8 @@ export class ShelfDock {
         };
         this._contentBox.add_child(this._appsBox);
 
-        // Optional trailing section (Separator + Trash + Show Applications button)
-        if (this._showTrash || this._showAppsButton) {
+        // Optional trailing section (Separator + Mounts + Trash + Show Applications button)
+        if (this._showMounts || this._showTrash || this._showAppsButton) {
             this._separator = new St.Widget({
                 style_class: 'gd-separator',
                 x_align: Clutter.ActorAlign.CENTER,
@@ -573,6 +612,9 @@ export class ShelfDock {
                 x_align: Clutter.ActorAlign.CENTER,
                 y_align: this._isVertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
             });
+
+            if (this._showMounts)
+                this._initMountSection();
 
             if (this._showTrash)
                 this._addTrashButton();
@@ -618,12 +660,16 @@ export class ShelfDock {
                 if (!this._dockFixed)
                     this._updateVisibility();
             })],
-            // Continuous cursor-tracking capsule fisheye magnification (propagates all events)
+            // Continuous cursor-tracking capsule fisheye magnification + workspace scroll
             [this._actor, this._actor.connect('captured-event', (_a, event) => {
+                const type = event.type();
                 if (this._hoverAnimation && !this._isDragging && this._menuOpenCount === 0 &&
-                    event.type() === Clutter.EventType.MOTION) {
+                    type === Clutter.EventType.MOTION) {
                     const [stageX, stageY] = event.get_coords();
                     this._applyFisheyeAt(stageX, stageY);
+                } else if (this._scrollWorkspace && !this._isDragging && this._menuOpenCount === 0 &&
+                    type === Clutter.EventType.SCROLL) {
+                    return this._handleDockScroll(event);
                 }
                 return Clutter.EVENT_PROPAGATE;
             })],
@@ -650,6 +696,12 @@ export class ShelfDock {
             this._resetHoverTransforms();
         this._hoverAnimation = nextHover;
         this._clickAction = this._settings.get_string('click-action');
+        this._scrollWorkspace = this._settings.get_boolean('scroll-workspace');
+        const nextIsolate = this._settings.get_boolean('isolate-workspaces');
+        if (nextIsolate !== this._isolateWorkspaces) {
+            this._isolateWorkspaces = nextIsolate;
+            this._updateAppStates();
+        }
 
         const nextShelfEffect = this._settings.get_string('shelf-icon-effect');
         const nextReflOpacity = this._settings.get_int('shelf-reflection-opacity');
@@ -680,9 +732,10 @@ export class ShelfDock {
         this._applySurfaceStyle();
         if (edgeMarginChanged)
             this._updateGeometry();
-        this._shelfCanvas?.queue_repaint();
+        this._queueShelfRepaint(true);
         this._surfaceCanvas?.queue_repaint();
-        this._appsIcon?.queue_repaint();
+        if (!this._useSystemIcons)
+            this._appsIcon?.queue_repaint?.();
     }
 
     _syncBlurEffect() {
@@ -950,7 +1003,7 @@ export class ShelfDock {
         }
 
         this._positionEdgeTrigger();
-        this._shelfCanvas?.queue_repaint();
+        this._queueShelfRepaint();
         this._surfaceCanvas?.queue_repaint();
 
         if (!this._placed) {
@@ -1011,6 +1064,10 @@ export class ShelfDock {
             [windowTracker, windowTracker.connect('notify::focus-app', () => this._updateAppStates())],
             [global.display, global.display.connect('window-demands-attention', () => this._updateAppStates())],
             [global.display, global.display.connect('window-marked-urgent', () => this._updateAppStates())],
+            [global.workspace_manager, global.workspace_manager.connect('active-workspace-changed', () => {
+                if (this._isolateWorkspaces)
+                    this._updateAppStates();
+            })],
             [Main.overview, Main.overview.connect('showing', () => this._onOverviewShowing())],
             [Main.overview, Main.overview.connect('hidden', () => this._onOverviewHidden())]
         );
@@ -1048,7 +1105,8 @@ export class ShelfDock {
             this._appsButton.add_style_class_name('gd-show-apps-active');
         else
             this._appsButton.remove_style_class_name('gd-show-apps-active');
-        this._appsIcon?.queue_repaint();
+        if (!this._useSystemIcons)
+            this._appsIcon?.queue_repaint?.();
     }
 
     _onScaleFactorChanged() {
@@ -1266,8 +1324,12 @@ export class ShelfDock {
 
         if (this._trashIcon && this._trashButton) {
             const size = Math.min(m.slotSize, Math.max(18, Math.round(this._effectiveIconSize)));
-            this._trashIcon.set_size(size, size);
-            this._trashIcon.queue_repaint();
+            if (this._useSystemIcons) {
+                this._trashIcon.icon_size = size;
+            } else {
+                this._trashIcon.set_size(size, size);
+                this._trashIcon.queue_repaint?.();
+            }
             this._updateShelfReflectionGeometry(this._trashReflection, size);
             this._trashButton.set_style(btnStyle);
             this._trashSpacer?.set_style(laneStyle);
@@ -1275,8 +1337,12 @@ export class ShelfDock {
 
         if (this._appsIcon && this._appsButton) {
             const tileSize = Math.min(m.slotSize, Math.max(20, Math.round(this._effectiveIconSize)));
-            this._appsIcon.set_size(tileSize, tileSize);
-            this._appsIcon.queue_repaint();
+            if (this._useSystemIcons) {
+                this._appsIcon.icon_size = Math.round(tileSize * 0.72);
+            } else {
+                this._appsIcon.set_size(tileSize, tileSize);
+                this._appsIcon.queue_repaint?.();
+            }
             this._updateShelfReflectionGeometry(this._appsReflection, tileSize);
             this._appsButton.set_style(btnStyle);
             this._appsSpacer?.set_style(laneStyle);
@@ -2182,11 +2248,88 @@ export class ShelfDock {
             return;
         }
 
+        if (windows.length > 1 && this._clickAction === 'focus-or-previews') {
+            this._hideTooltip();
+            if (this._activePreviewMenu) {
+                this._activePreviewMenu.close();
+                this._activePreviewMenu = null;
+                return;
+            }
+            this._activePreviewMenu = showWindowPreviewMenu({
+                sourceActor: button ?? this._actor,
+                side: this._getMenuSide(),
+                windows,
+                menuManager: this._menuManager,
+                onClosed: () => {
+                    this._activePreviewMenu = null;
+                    if (this._destroyed)
+                        return;
+                    this._menuOpenCount = Math.max(0, this._menuOpenCount - 1);
+                    this._updateVisibility();
+                },
+            });
+            this._menuOpenCount += 1;
+            return;
+        }
+
         if (Main.overview.visible)
             Main.overview.hide();
         const idx = windows.indexOf(focusWin);
         const nextWin = windows[(idx + 1) % windows.length];
         Main.activateWindow(nextWin);
+    }
+
+    _handleDockScroll(event) {
+        const dir = event.get_scroll_direction();
+        if (dir !== Clutter.ScrollDirection.UP && dir !== Clutter.ScrollDirection.DOWN)
+            return Clutter.EVENT_PROPAGATE;
+
+        // If cursor is over a multi-window app button, let _handleAppScroll cycle windows
+        const target = event.get_source?.();
+        if (target) {
+            for (const item of this._appButtons.values()) {
+                if ((target === item.button || item.button.contains?.(target)) &&
+                    this._getAppWindows(item.app).length > 1) {
+                    return Clutter.EVENT_PROPAGATE;
+                }
+            }
+        }
+
+        const nowMs = GLib.get_monotonic_time() / 1000;
+        if (nowMs - this._lastWsScrollMs < 180)
+            return Clutter.EVENT_STOP;
+        this._lastWsScrollMs = nowMs;
+
+        const wsMgr = global.workspace_manager;
+        const activeIdx = wsMgr.get_active_workspace_index();
+        const count = wsMgr.get_n_workspaces();
+        const delta = dir === Clutter.ScrollDirection.UP ? -1 : 1;
+        const nextIdx = activeIdx + delta;
+        if (nextIdx >= 0 && nextIdx < count) {
+            const ws = wsMgr.get_workspace_by_index(nextIdx);
+            ws?.activate(global.get_current_time());
+        }
+        return Clutter.EVENT_STOP;
+    }
+
+    _queueShelfRepaint(force = false) {
+        if (!this._shelfCanvas || this._destroyed)
+            return;
+        if (force) {
+            this._lastShelfRepaintSig = '';
+            this._shelfCanvas.queue_repaint();
+            return;
+        }
+        const [w, h] = this._shelfCanvas.get_size();
+        const focusApp = Shell.WindowTracker.get_default().focus_app;
+        const stateSig = Array.from(this._appButtons.values())
+            .map(item => `${item.app.get_id()}:${this._getAppWindowsAll(item.app).length > 0 ? 1 : 0}:${focusApp === item.app ? 1 : 0}`)
+            .join(',');
+        const sig = `${Math.round(w)}x${Math.round(h)}|${this._dockStyle}|${this._accentStyle}|${this._opacity}|${this._highContrast ? 1 : 0}|${stateSig}`;
+        if (sig === this._lastShelfRepaintSig)
+            return;
+        this._lastShelfRepaintSig = sig;
+        this._shelfCanvas.queue_repaint();
     }
 
     _handleAppScroll(app, event) {
@@ -2241,9 +2384,15 @@ export class ShelfDock {
             return;
 
         const focusApp = Shell.WindowTracker.get_default().focus_app;
+        const activeWs = this._isolateWorkspaces
+            ? global.workspace_manager.get_active_workspace()
+            : null;
 
         for (const item of this._appButtons.values()) {
-            const windows = this._getAppWindowsAll(item.app);
+            const allWindows = this._getAppWindowsAll(item.app);
+            const windows = activeWs
+                ? allWindows.filter(w => w.located_on_workspace(activeWs))
+                : allWindows;
             const count = Math.min(windows.length, MAX_INDICATOR_DOTS);
             const isFocused = focusApp === item.app && count > 0;
             const isUrgent = !isFocused && windows.some(w => Boolean(w.demands_attention || w.urgent));
@@ -2275,7 +2424,7 @@ export class ShelfDock {
                     x_align: dotXAlign,
                     y_align: dotYAlign,
                 });
-                if (isUrgent && this._enableAnimations) {
+                if (isUrgent && this._enableAnimations && !this._powerSaverEnabled) {
                     dot.ease({
                         opacity: 110,
                         duration: 720,
@@ -2288,8 +2437,124 @@ export class ShelfDock {
             }
         }
 
-        // Refresh 3D glass deck LED reflection flares whenever running/focus states change
-        this._shelfCanvas?.queue_repaint();
+        // Refresh 3D glass deck LED reflection flares only when signature actually changes
+        this._queueShelfRepaint();
+    }
+
+    _initMountSection() {
+        this._mountMonitor = new MountMonitor(() => {
+            if (!this._destroyed)
+                this._rebuildMountButtons();
+        });
+        this._rebuildMountButtons();
+    }
+
+    _clearMountButtons() {
+        this._disconnectPairs(this._mountSignals);
+        for (const menu of this._mountMenus) {
+            this._disconnectMenu(menu);
+            this._menuManager?.removeMenu(menu);
+            menu.destroy();
+        }
+        this._mountMenus.length = 0;
+        for (const wrapper of this._mountWrappers) {
+            wrapper.get_parent()?.remove_child(wrapper);
+            wrapper.destroy();
+        }
+        this._mountWrappers.length = 0;
+    }
+
+    _rebuildMountButtons() {
+        if (!this._footerBox || !this._mountMonitor || this._destroyed)
+            return;
+        this._clearMountButtons();
+
+        const m = this._getLayoutMetrics();
+        const iconSize = Math.min(m.slotSize, Math.max(18, Math.round(this._effectiveIconSize)));
+        const mounts = this._mountMonitor.getMounts();
+
+        let insertIdx = 0;
+        for (const mount of mounts) {
+            const wrapper = this._createItemContainer();
+            const label = mount.get_name?.() || 'Drive';
+            const btn = new St.Button({
+                style_class: 'gd-app-button gd-utility-button',
+                reactive: true,
+                can_focus: true,
+                track_hover: true,
+                accessible_name: label,
+                accessible_role: Atk.Role.PUSH_BUTTON,
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            btn.set_style(
+                `padding: ${m.btnPad}px; width: ${m.slotSize}px; height: ${m.slotSize}px; border-radius: ${m.btnRadius}px;`
+            );
+            this._configureHoverPivot(btn);
+
+            const gicon = mount.get_icon?.();
+            const icon = new St.Icon({
+                gicon: gicon ?? undefined,
+                icon_name: gicon ? undefined : 'drive-removable-media',
+                icon_size: iconSize,
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            btn.set_child(icon);
+
+            const spacer = this._createDotLaneBox();
+            this._packItem(wrapper, btn, spacer);
+            this._footerBox.insert_child_at_index(wrapper, insertIdx++);
+            this._mountWrappers.push(wrapper);
+
+            const menu = new PopupMenu.PopupMenu(btn, 0.5, this._getMenuSide());
+            menu.actor.add_style_class_name('gd-popup-menu');
+            Main.uiGroup.add_child(menu.actor);
+            menu.actor.hide();
+            const openId = menu.connect('open-state-changed', (_m, isOpen) => {
+                if (this._destroyed)
+                    return;
+                this._menuOpenCount = Math.max(0, this._menuOpenCount + (isOpen ? 1 : -1));
+                if (!isOpen)
+                    this._updateVisibility();
+            });
+            this._menuSignals.set(menu, openId);
+            this._menuManager.addMenu(menu);
+            this._mountMenus.push(menu);
+
+            const openItem = new PopupMenu.PopupMenuItem('Open');
+            openItem.connect('activate', () => this._mountMonitor?.open(mount));
+            menu.addMenuItem(openItem);
+
+            const ejectLabel = mount.can_eject?.() ? 'Eject' : 'Unmount';
+            const ejectItem = new PopupMenu.PopupMenuItem(ejectLabel);
+            ejectItem.connect('activate', () => this._mountMonitor?.ejectOrUnmount(mount));
+            menu.addMenuItem(ejectItem);
+
+            this._mountSignals.push(
+                [btn, btn.connect('clicked', (_b, btnNum) => {
+                    if (btnNum === Clutter.BUTTON_PRIMARY || btnNum === undefined)
+                        this._mountMonitor?.open(mount);
+                })],
+                [btn, btn.connect('button-press-event', (_b, event) => {
+                    if (event.get_button() === Clutter.BUTTON_SECONDARY) {
+                        this._hideTooltip();
+                        menu.toggle();
+                        return Clutter.EVENT_STOP;
+                    }
+                    return Clutter.EVENT_PROPAGATE;
+                })],
+                [btn, btn.connect('notify::hover', () => {
+                    const hovered = btn.hover && !menu.isOpen;
+                    this._animateHover(btn, hovered);
+                    if (hovered)
+                        this._showTooltip(btn, label);
+                    else
+                        this._hideTooltip();
+                })]
+            );
+        }
+        this._scheduleLayoutUpdate();
     }
 
     _addTrashButton() {
@@ -2310,21 +2575,30 @@ export class ShelfDock {
         });
         this._configureHoverPivot(this._trashButton);
 
-        this._trashIcon = new St.DrawingArea({
-            width: iconSize,
-            height: iconSize,
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this._trashIconRepaintId = this._trashIcon.connect('repaint', area => {
-            const cr = area.get_context();
-            const [w, h] = area.get_surface_size();
-            drawTrashIcon(cr, w, h, {
-                isEmpty: this._trashMonitor ? this._trashMonitor.isEmpty : true,
-                isLight: this._isLightStyle(),
+        if (this._useSystemIcons) {
+            this._trashIcon = new St.Icon({
+                icon_name: 'user-trash',
+                icon_size: iconSize,
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
             });
-            cr.$dispose();
-        });
+        } else {
+            this._trashIcon = new St.DrawingArea({
+                width: iconSize,
+                height: iconSize,
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            this._trashIconRepaintId = this._trashIcon.connect('repaint', area => {
+                const cr = area.get_context();
+                const [w, h] = area.get_surface_size();
+                drawTrashIcon(cr, w, h, {
+                    isEmpty: this._trashMonitor ? this._trashMonitor.isEmpty : true,
+                    isLight: this._isLightStyle(),
+                });
+                cr.$dispose();
+            });
+        }
         const trashWrap = new St.Widget({
             layout_manager: new Clutter.BinLayout(),
             x_expand: true,
@@ -2340,9 +2614,15 @@ export class ShelfDock {
         this._footerBox.add_child(this._trashWrapper);
 
         this._trashMonitor = new TrashMonitor(() => {
-            if (this._trashIcon && !this._destroyed)
+            if (!this._trashIcon || this._destroyed)
+                return;
+            if (this._useSystemIcons)
+                this._trashIcon.icon_name = this._trashMonitor.iconName;
+            else
                 this._trashIcon.queue_repaint();
         });
+        if (this._useSystemIcons && this._trashIcon)
+            this._trashIcon.icon_name = this._trashMonitor.iconName;
 
         const menu = new PopupMenu.PopupMenu(this._trashButton, 0.5, this._getMenuSide());
         menu.actor.add_style_class_name('gd-popup-menu');
@@ -2412,23 +2692,32 @@ export class ShelfDock {
         });
         this._configureHoverPivot(this._appsButton);
 
-        this._appsIcon = new St.DrawingArea({
-            width: tileSize,
-            height: tileSize,
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this._appsIconRepaintId = this._appsIcon.connect('repaint', area => {
-            const cr = area.get_context();
-            const [w, h] = area.get_surface_size();
-            const active = Main.overview.visible && Boolean(Main.overview.dash?.showAppsButton?.checked);
-            drawLaunchpadIcon(cr, w, h, {
-                isLight: this._isLightStyle(),
-                active,
-                accentRgb: this._getAccentRgb(),
+        if (this._useSystemIcons) {
+            this._appsIcon = new St.Icon({
+                icon_name: 'view-app-grid-symbolic',
+                icon_size: Math.round(tileSize * 0.72),
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
             });
-            cr.$dispose();
-        });
+        } else {
+            this._appsIcon = new St.DrawingArea({
+                width: tileSize,
+                height: tileSize,
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            this._appsIconRepaintId = this._appsIcon.connect('repaint', area => {
+                const cr = area.get_context();
+                const [w, h] = area.get_surface_size();
+                const active = Main.overview.visible && Boolean(Main.overview.dash?.showAppsButton?.checked);
+                drawLaunchpadIcon(cr, w, h, {
+                    isLight: this._isLightStyle(),
+                    active,
+                    accentRgb: this._getAccentRgb(),
+                });
+                cr.$dispose();
+            });
+        }
         this._appsTile = null;
         const appsWrap = new St.Widget({
             layout_manager: new Clutter.BinLayout(),
@@ -2468,8 +2757,29 @@ export class ShelfDock {
         this._footerBox.add_child(this._appsWrapper);
         this._syncShowAppsState();
 
+        const appsMenu = new PopupMenu.PopupMenu(this._appsButton, 0.5, this._getMenuSide());
+        appsMenu.actor.add_style_class_name('gd-popup-menu');
+        Main.uiGroup.add_child(appsMenu.actor);
+        appsMenu.actor.hide();
+        const appsMenuOpenId = appsMenu.connect('open-state-changed', (_m, isOpen) => {
+            if (this._destroyed)
+                return;
+            this._menuOpenCount = Math.max(0, this._menuOpenCount + (isOpen ? 1 : -1));
+            if (!isOpen)
+                this._updateVisibility();
+        });
+        this._menuSignals.set(appsMenu, appsMenuOpenId);
+        this._menuManager.addMenu(appsMenu);
+        this._appsMenu = appsMenu;
+
+        const prefsItem = new PopupMenu.PopupMenuItem('Dock Settings');
+        prefsItem.connect('activate', () => this._openPrefs());
+        appsMenu.addMenuItem(prefsItem);
+
         this._appsBtnSignals.push(
-            [this._appsButton, this._appsButton.connect('clicked', () => {
+            [this._appsButton, this._appsButton.connect('clicked', (_btn, btnNum) => {
+                if (btnNum !== Clutter.BUTTON_PRIMARY && btnNum !== undefined)
+                    return;
                 this._hideTooltip();
                 const showAppsBtn = Main.overview.dash?.showAppsButton;
                 const appGridVisible = Main.overview.visible && showAppsBtn?.checked;
@@ -2484,8 +2794,17 @@ export class ShelfDock {
                         showAppsBtn.checked = true;
                 }
             })],
+            [this._appsButton, this._appsButton.connect('button-press-event', (_btn, event) => {
+                if (event.get_button() === Clutter.BUTTON_SECONDARY) {
+                    this._hideTooltip();
+                    this._animateHover(this._appsButton, false);
+                    appsMenu.toggle();
+                    return Clutter.EVENT_STOP;
+                }
+                return Clutter.EVENT_PROPAGATE;
+            })],
             [this._appsButton, this._appsButton.connect('notify::hover', () => {
-                const hovered = this._appsButton.hover && !this._isDragging;
+                const hovered = this._appsButton.hover && !appsMenu.isOpen && !this._isDragging;
                 this._animateHover(this._appsButton, hovered);
                 if (hovered)
                     this._showTooltip(this._appsButton, 'Show Applications');
@@ -2561,6 +2880,24 @@ export class ShelfDock {
         this._disconnectPairs(this._appsBtnSignals);
         this._disconnectPairs(this._edgeTriggerSignals);
 
+        if (this._activePreviewMenu) {
+            this._activePreviewMenu.close();
+            this._activePreviewMenu = null;
+        }
+
+        if (this._mountMonitor) {
+            this._mountMonitor.destroy();
+            this._mountMonitor = null;
+        }
+        this._clearMountButtons();
+
+        if (this._appsMenu) {
+            this._disconnectMenu(this._appsMenu);
+            this._menuManager.removeMenu(this._appsMenu);
+            this._appsMenu.destroy();
+            this._appsMenu = null;
+        }
+
         if (this._trashMenu) {
             this._disconnectMenu(this._trashMenu);
             this._menuManager.removeMenu(this._trashMenu);
@@ -2601,6 +2938,14 @@ export class ShelfDock {
                 this._a11yHcId = 0;
             }
             this._a11ySettings = null;
+        }
+
+        if (this._powerProfileMonitor) {
+            if (this._powerProfileId) {
+                this._powerProfileMonitor.disconnect(this._powerProfileId);
+                this._powerProfileId = 0;
+            }
+            this._powerProfileMonitor = null;
         }
 
         if (this._edgeTrigger) {

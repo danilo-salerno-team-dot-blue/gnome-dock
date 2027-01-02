@@ -10,5 +10,6 @@
     "51"
   ],
   "settings-schema": "org.gnome.shell.extensions.shelf-dock",
+  "gettext-domain": "shelf-dock",
   "url": "https://github.com/danilo-salerno-team-dot-blue/shelf-dock"
 }

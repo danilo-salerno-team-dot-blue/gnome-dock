@@ -2,7 +2,7 @@ UUID := shelf-dock@danilo-salerno.github.io
 INSTALL_DIR := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 BUNDLE := dist/$(UUID).shell-extension.zip
 
-JS_FILES := extension.js dock.js shelf3d.js surface2d.js reflections.js tooltip.js icons.js badges.js intellihide.js trash.js prefs.js
+JS_FILES := extension.js dock.js shelf3d.js surface2d.js reflections.js tooltip.js windowPreviews.js volumes.js icons.js badges.js intellihide.js trash.js prefs.js
 SCHEMA_DIR := schemas
 SCHEMA_XML := $(SCHEMA_DIR)/org.gnome.shell.extensions.shelf-dock.gschema.xml
 SCHEMA_COMPILED := $(SCHEMA_DIR)/gschemas.compiled
@@ -29,6 +29,7 @@ check: schemas
 			node --input-type=module --check < "$$f" && echo "JS syntax OK: $$f"; \
 		done; \
 		node scripts/check-geometry.mjs; \
+		node scripts/test-units.mjs; \
 		node scripts/sync-docs.mjs --check; \
 	else \
 		echo "node not found; skipping ESM syntax and geometry checks"; \
