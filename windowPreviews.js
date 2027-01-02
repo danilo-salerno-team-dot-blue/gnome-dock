@@ -11,22 +11,38 @@ const THUMB_H = 104;
 
 /**
  * Lightweight Adwaita-style popup menu displaying live Clutter.Clone
- * thumbnails for an app with multiple open windows.
+ * thumbnails for an app's open windows (click mode or non-grabbing hover mode).
  */
-export function showWindowPreviewMenu({sourceActor, side, windows, onClosed, menuManager}) {
+export function showWindowPreviewMenu({
+    sourceActor,
+    side,
+    windows,
+    onClosed,
+    menuManager,
+    hoverMode = false,
+    onHoverChange = null,
+}) {
     const menu = new PopupMenu.PopupMenu(sourceActor, 0.5, side);
     menu.actor.add_style_class_name('gd-popup-menu');
     menu.actor.add_style_class_name('gd-preview-menu');
 
+    let hoverSigId = 0;
+    if (hoverMode) {
+        menu.actor.reactive = true;
+        menu.actor.track_hover = true;
+        if (onHoverChange)
+            hoverSigId = menu.actor.connect('notify::hover', () => onHoverChange(menu.actor.hover));
+    }
+
     const row = new St.BoxLayout({
         style_class: 'gd-preview-row',
-        vertical: false,
+        orientation: Clutter.Orientation.HORIZONTAL,
     });
 
     for (const win of windows) {
         const card = new St.BoxLayout({
             style_class: 'gd-preview-card',
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             x_align: Clutter.ActorAlign.CENTER,
         });
 
@@ -48,11 +64,9 @@ export function showWindowPreviewMenu({sourceActor, side, windows, onClosed, men
         });
 
         const winActor = win.get_compositor_private?.();
-        if (winActor) {
-            const [aw, ah] = winActor.get_size();
-            const scale = (aw > 0 && ah > 0)
-                ? Math.min(THUMB_W / aw, THUMB_H / ah)
-                : 1;
+        const [aw, ah] = winActor ? winActor.get_size() : [0, 0];
+        if (winActor && aw > 0 && ah > 0) {
+            const scale = Math.min(THUMB_W / aw, THUMB_H / ah);
             const clone = new Clutter.Clone({
                 source: winActor,
                 width: Math.max(1, Math.round(aw * scale)),
@@ -81,7 +95,7 @@ export function showWindowPreviewMenu({sourceActor, side, windows, onClosed, men
 
         const header = new St.BoxLayout({
             style_class: 'gd-preview-header',
-            vertical: false,
+            orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
         const title = new St.Label({
@@ -126,13 +140,26 @@ export function showWindowPreviewMenu({sourceActor, side, windows, onClosed, men
     menu.addMenuItem(section);
 
     Main.uiGroup.add_child(menu.actor);
-    menuManager.addMenu(menu);
+    if (!hoverMode && menuManager)
+        menuManager.addMenu(menu);
 
+    let destroyed = false;
     menu.connect('open-state-changed', (_m, isOpen) => {
-        if (!isOpen) {
+        if (!isOpen && !destroyed) {
+            destroyed = true;
+            if (hoverSigId) {
+                try {
+                    menu.actor.disconnect(hoverSigId);
+                } catch {
+                    // Actor may already be disposed
+                }
+                hoverSigId = 0;
+            }
             onClosed?.();
-            menuManager.removeMenu(menu);
-            Main.uiGroup.remove_child(menu.actor);
+            if (!hoverMode && menuManager)
+                menuManager.removeMenu(menu);
+            if (menu.actor.get_parent() === Main.uiGroup)
+                Main.uiGroup.remove_child(menu.actor);
             menu.destroy();
         }
     });

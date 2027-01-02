@@ -4,6 +4,14 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.5.0] - 2027-01-02
+
+### Added
+- **Live window previews on hover (`windowPreviews.js`, `dock.js`)**: hovering any running app (including single-window apps) now shows a non-grabbing live `Clutter.Clone` thumbnail preview after a short `280 ms` delay, with a `220 ms` grace period so you can move into the card to focus or close the window seamlessly. Moving to another icon swaps previews smoothly, and click behavior remains unchanged.
+
+### Fixed
+- **GNOME 48–51 `St.BoxLayout` compatibility (`windowPreviews.js`)**: replaced deprecated `vertical: true/false` flags with `orientation: Clutter.Orientation.VERTICAL / HORIZONTAL`, guarded minimized/zero-size window actors with a clean fallback icon, and prevented duplicate cleanup on menu destroy.
+
 ## [1.4.1] - 2027-01-02
 
 ### Fixed

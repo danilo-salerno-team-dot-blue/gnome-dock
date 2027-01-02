@@ -135,6 +135,11 @@ export class ShelfDock {
         this._mountMenus = [];
         this._appsMenu = null;
         this._activePreviewMenu = null;
+        this._hoverPreviewMenu = null;
+        this._previewShowTimerId = 0;
+        this._previewHideTimerId = 0;
+        this._previewAnchor = null;
+        this._previewHovered = false;
         this._powerProfileMonitor = null;
         this._powerProfileId = 0;
         this._powerSaverEnabled = false;
@@ -1320,7 +1325,7 @@ export class ShelfDock {
         this._cancelHideDelay();
         this._hideDelayId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 260, () => {
             this._hideDelayId = 0;
-            if (!this._destroyed && !this._pointerInside && !this._edgeHovered &&
+            if (!this._destroyed && !this._pointerInside && !this._edgeHovered && !this._previewHovered &&
                 this._menuOpenCount === 0 && !this._isDragging && !this._dockFixed &&
                 !Main.overview.visible && this._intellihide?.overlapped)
                 this._hideDock();
@@ -1350,6 +1355,7 @@ export class ShelfDock {
             return;
 
         this._hideTooltip();
+        this._closeHoverPreview();
         this._dockHidden = true;
 
         let targetX = this._lastRect.x;
@@ -1397,6 +1403,7 @@ export class ShelfDock {
     }
 
     _clearAppButtons() {
+        this._closeHoverPreview();
         this._setDropHighlight(null);
         this._isDragging = false;
 
@@ -2318,12 +2325,25 @@ export class ShelfDock {
                 return this._handleAppScroll(app, event);
             })],
             [button, button.connect('notify::hover', () => {
-                const hovered = button.hover && !menu.isOpen && !this._isDragging;
+                const hovered = button.hover && !menu.isOpen && !this._isDragging && !this._isResizing;
                 this._animateHover(button, hovered);
-                if (hovered)
-                    this._showTooltip(button, app.get_name());
-                else
+                if (hovered) {
+                    const wins = this._getAppWindows(app);
+                    if (wins.length > 0 && !this._activePreviewMenu) {
+                        this._cancelPreviewHide();
+                        if (this._previewAnchor !== button || !this._hoverPreviewMenu)
+                            this._showTooltip(button, app.get_name());
+                        this._scheduleHoverPreview(button, app);
+                    } else {
+                        this._closeHoverPreview();
+                        this._showTooltip(button, app.get_name());
+                    }
+                } else {
                     this._hideTooltip();
+                    this._cancelPreviewShow();
+                    if (this._previewAnchor === button)
+                        this._schedulePreviewHide();
+                }
             })]
         );
 
@@ -2357,6 +2377,7 @@ export class ShelfDock {
     }
 
     _activateApp(app, button = null) {
+        this._closeHoverPreview();
         const windows = this._getAppWindows(app);
         if (windows.length === 0) {
             if (Main.overview.visible)
@@ -2959,6 +2980,87 @@ export class ShelfDock {
         this._tooltip?.hide();
     }
 
+    _cancelPreviewShow() {
+        if (this._previewShowTimerId) {
+            GLib.source_remove(this._previewShowTimerId);
+            this._previewShowTimerId = 0;
+        }
+    }
+
+    _cancelPreviewHide() {
+        if (this._previewHideTimerId) {
+            GLib.source_remove(this._previewHideTimerId);
+            this._previewHideTimerId = 0;
+        }
+    }
+
+    _closeHoverPreview() {
+        this._cancelPreviewShow();
+        this._cancelPreviewHide();
+        this._previewHovered = false;
+        this._previewAnchor = null;
+        if (this._hoverPreviewMenu) {
+            const m = this._hoverPreviewMenu;
+            this._hoverPreviewMenu = null;
+            m.close();
+        }
+    }
+
+    _schedulePreviewHide() {
+        this._cancelPreviewHide();
+        if (this._destroyed || !this._hoverPreviewMenu)
+            return;
+        this._previewHideTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 220, () => {
+            this._previewHideTimerId = 0;
+            if (!this._destroyed && !this._previewHovered && !this._previewAnchor?.hover)
+                this._closeHoverPreview();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _scheduleHoverPreview(button, app) {
+        this._cancelPreviewShow();
+        if (this._destroyed || this._activePreviewMenu || this._isDragging || this._isResizing || this._menuOpenCount > 0)
+            return;
+        if (this._previewAnchor === button && this._hoverPreviewMenu)
+            return;
+        this._previewShowTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 280, () => {
+            this._previewShowTimerId = 0;
+            if (this._destroyed || !button?.hover || this._isDragging || this._isResizing ||
+                this._menuOpenCount > 0 || this._activePreviewMenu)
+                return GLib.SOURCE_REMOVE;
+            const wins = this._getAppWindows(app);
+            if (wins.length === 0)
+                return GLib.SOURCE_REMOVE;
+            this._closeHoverPreview();
+            this._hideTooltip();
+            this._previewAnchor = button;
+            this._hoverPreviewMenu = showWindowPreviewMenu({
+                sourceActor: button,
+                side: this._getMenuSide(),
+                windows: wins,
+                hoverMode: true,
+                onHoverChange: hovered => {
+                    this._previewHovered = hovered;
+                    if (hovered) {
+                        this._cancelPreviewHide();
+                        this._cancelHideDelay();
+                    } else {
+                        this._schedulePreviewHide();
+                        if (!this._pointerInside)
+                            this._scheduleHide();
+                    }
+                },
+                onClosed: () => {
+                    this._hoverPreviewMenu = null;
+                    this._previewHovered = false;
+                    this._previewAnchor = null;
+                },
+            });
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     _disconnectPairs(pairs) {
         for (const [obj, id] of pairs) {
             try {
@@ -2973,6 +3075,7 @@ export class ShelfDock {
     destroy() {
         this._destroyed = true;
         this._cancelHideDelay();
+        this._closeHoverPreview();
 
         if (this._layoutIdleId) {
             GLib.source_remove(this._layoutIdleId);
