@@ -33,6 +33,7 @@ const LIVE_KEYS = [
     'click-action',
     'shelf-icon-effect',
     'shelf-reflection-opacity',
+    'shelf-angle',
     'isolate-workspaces',
     'scroll-workspace',
 ];

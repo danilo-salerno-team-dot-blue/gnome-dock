@@ -23,6 +23,7 @@ Schema: `org.gnome.shell.extensions.shelf-dock` (open Preferences with `make pre
 | `accent-style` | `'system'` | `'system'` (live `org.gnome.desktop.interface` `accent-color` / `-st-accent-color`), `'neutral'`, `'blue'`, or `'orange'` |
 | `monitor-mode` | `'primary'` | `'primary'` or `'all'` |
 | `skip-startup-overview` | `true` | Open directly to the desktop instead of Overview on login |
+| `shelf-angle` | `61` | Side bevel perspective angle in degrees for 3D shelves (`35`–`85`, live) |
 
 ## Shortcuts & Mouse Interactions
 
@@ -84,7 +85,7 @@ journalctl -f -o cat /usr/bin/gnome-shell
 Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because EGO manages the integer submission version).
 
 1. Bump `version-name` in `metadata.json` and update `CHANGELOG.md`.
-2. Commit and push to `main`, then create and push a matching tag (e.g. `v1.5.5`).
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v1.6.0`).
 3. GitHub Actions validates the tag, runs `make check && make build`, publishes a GitHub Release with the `.zip`, and uploads the bundle to extensions.gnome.org (when `EGO_USERNAME` and `EGO_PASSWORD` repository secrets are set).
 
 > **Note on EGO page content:** extensions.gnome.org reads only `name`, `description`, `shell-version`, `url`, and `version-name` from `metadata.json`. Long-form description text and screenshots (e.g. `assets/ego-hero-dark.png`) must be updated manually in the EGO web editor.

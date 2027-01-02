@@ -438,8 +438,9 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     // Lower rear edge with generous visible glass deck in front of the icons
     const shelfTop = Math.round(h * 0.44);
     const deckH = frontY - shelfTop;
-    // ~61° angled bevel matching classic 3D shelf perspective and docs
-    const inset = extendPanel ? 0 : Math.min(Math.round(deckH * 0.55), Math.round(w * 0.06));
+    const angleDeg = Math.max(35, Math.min(85, Number(ctx.angleDeg ?? 61)));
+    const slope = 1 / Math.tan((angleDeg * Math.PI) / 180);
+    const inset = extendPanel ? 0 : Math.min(Math.round(deckH * slope), Math.round(w * 0.08));
     const cornerR = extendPanel ? 0 : Math.max(1, Math.round(1.5 * scale));
 
     const shadowGrad = new Cairo.LinearGradient(0, bottomY, 0, h);
@@ -655,7 +656,9 @@ function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
     // matching the bottom shelf proportion so icons never hang off the glass edge.
     const backX = isLeft ? Math.round(w * 0.78) : Math.round(w * 0.22);
     const deckW = Math.abs(backX - innerFrontX);
-    const inset = extendPanel ? 0 : Math.min(Math.round(deckW * 0.42), Math.round(h * 0.024));
+    const angleDeg = Math.max(35, Math.min(85, Number(ctx.angleDeg ?? 61)));
+    const slope = (1 / Math.tan((angleDeg * Math.PI) / 180)) * 0.76;
+    const inset = extendPanel ? 0 : Math.min(Math.round(deckW * slope), Math.round(h * 0.04));
 
     const shadowGrad = isLeft
         ? new Cairo.LinearGradient(outerX, 0, 0, 0)

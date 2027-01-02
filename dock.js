@@ -123,6 +123,7 @@ export class ShelfDock {
         this._accentStyle = settings.get_string('accent-style');
         this._shelfIconEffect = settings.get_string('shelf-icon-effect');
         this._shelfReflectionOpacity = settings.get_int('shelf-reflection-opacity');
+        this._shelfAngle = settings.get_int('shelf-angle');
         this._isolateWorkspaces = settings.get_boolean('isolate-workspaces');
         this._scrollWorkspace = settings.get_boolean('scroll-workspace');
         this._useSystemIcons = settings.get_boolean('use-system-icons');
@@ -689,6 +690,7 @@ export class ShelfDock {
 
         const nextShelfEffect = this._settings.get_string('shelf-icon-effect');
         const nextReflOpacity = this._settings.get_int('shelf-reflection-opacity');
+        this._shelfAngle = this._settings.get_int('shelf-angle');
         if (nextShelfEffect !== this._shelfIconEffect || nextReflOpacity !== this._shelfReflectionOpacity) {
             this._shelfIconEffect = nextShelfEffect;
             this._shelfReflectionOpacity = nextReflOpacity;
@@ -1004,6 +1006,7 @@ export class ShelfDock {
             separator: this._separator,
             runningSeparator: this._runningSep,
             showShadow: this._shelfIconEffect === 'both' || this._shelfIconEffect === 'shadow',
+            angleDeg: this._shelfAngle,
         });
 
         cr.$dispose();

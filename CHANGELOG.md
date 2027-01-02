@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.6.0] - 2027-01-02
+
+### Added
+- **Live 3D shelf perspective angle slider (`shelf-angle`)**: adjust the 3D shelf bevel angle directly from *Preferences → Appearance* (`35°–85°`, default `61°`) with instant live updates in Cairo (`shelf3d.js`, `dock.js`, `extension.js`, `prefs.js`, GSettings schema). Etched seam separators automatically track the exact vanishing point across the entire range.
+
 ## [1.5.5] - 2027-01-02
 
 ### Changed

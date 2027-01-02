@@ -532,6 +532,11 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             'Peak opacity of mirrored icon reflections on glossy 3D shelves',
             settings, 'shelf-reflection-opacity', 10, 80, 5, '%'
         );
+        const shelfAngleRow = createSliderRow(
+            'Shelf perspective angle',
+            'Side bevel slope of 3D shelves (35° wide — 85° steep, default 61°)',
+            settings, 'shelf-angle', 35, 85, 1, '°'
+        );
         const syncBlurSensitivity = () => {
             const {family} = resolveStyle(settings.get_string('dock-style'));
             const supported = settings.get_boolean('extend-panel') && !family.is3D && !family.isMinimal;
@@ -540,6 +545,7 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             const effect = settings.get_string('shelf-icon-effect');
             shelfEffectRow.visible = family.is3D;
             reflectionOpacityRow.visible = family.is3D && (effect === 'both' || effect === 'reflection');
+            shelfAngleRow.visible = family.is3D;
         };
         syncBlurSensitivity();
         const blurSigIds = [
@@ -552,6 +558,7 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
         tuningGroup.add(blurRadiusRow);
         tuningGroup.add(shelfEffectRow);
         tuningGroup.add(reflectionOpacityRow);
+        tuningGroup.add(shelfAngleRow);
         window.connect('close-request', () => {
             for (const id of blurSigIds)
                 settings.disconnect(id);

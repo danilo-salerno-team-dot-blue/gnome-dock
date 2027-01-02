@@ -173,6 +173,13 @@
       <description>Peak opacity percentage of mirrored icon reflections on glossy 3D perspective shelves (10–80).</description>
     </key>
 
+    <key name="shelf-angle" type="i">
+      <range min="35" max="85"/>
+      <default>61</default>
+      <summary>3D shelf perspective angle</summary>
+      <description>Side bevel angle in degrees for 3D perspective shelves (35–85, default 61).</description>
+    </key>
+
     <key name="isolate-workspaces" type="b">
       <default>false</default>
       <summary>Isolate workspaces</summary>
