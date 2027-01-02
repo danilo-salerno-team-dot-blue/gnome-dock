@@ -28,7 +28,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {BadgeMonitor, normalizeDesktopId} from './badges.js';
-import {drawLaunchpadIcon, drawTrashIcon} from './icons.js';
+import {drawAppGridIcon, drawTrashIcon} from './icons.js';
 import {Intellihide} from './intellihide.js';
 import {
     createShelfReflection,
@@ -2863,7 +2863,7 @@ export class ShelfDock {
                 const cr = area.get_context();
                 const [w, h] = area.get_surface_size();
                 const active = Main.overview.visible && Boolean(Main.overview.dash?.showAppsButton?.checked);
-                drawLaunchpadIcon(cr, w, h, {
+                drawAppGridIcon(cr, w, h, {
                     isLight: this._isLightStyle(),
                     active,
                     accentRgb: this._getAccentRgb(),

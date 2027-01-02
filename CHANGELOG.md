@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.5.3] - 2027-01-02
+
+### Changed
+- **Trademark-clean runtime polish (`icons.js`, `dock.js`, `stylesheet.css`)**: renamed internal helper `drawLaunchpadIcon` to `drawAppGridIcon` and reworded the remaining resize handle CSS comment so runtime code, CSS, metadata, and docs are free of third-party product references.
+
 ## [1.5.2] - 2027-01-02
 
 ### Changed

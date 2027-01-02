@@ -771,7 +771,7 @@
     border: 1px solid #ffffff;
 }
 
-/* ---------- INTERACTIVE RESIZE HANDLE (macOS-style edge grip) ---------- */
+/* ---------- INTERACTIVE RESIZE HANDLE (subtle edge grip) ---------- */
 
 .gd-resize-handle {
     background-color: transparent;

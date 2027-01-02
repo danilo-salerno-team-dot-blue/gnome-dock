@@ -7,7 +7,7 @@ import {squirclePath} from './surface2d.js';
  * Render a crisp native GNOME / shell-styled Show Applications squircle icon
  * (translucent subtle bevel + clean 3x3 rounded dot grid honoring active accentRgb).
  */
-export function drawLaunchpadIcon(cr, w, h, opts = {}) {
+export function drawAppGridIcon(cr, w, h, opts = {}) {
     const isLight = Boolean(opts.isLight);
     const active = Boolean(opts.active);
     const acc = opts.accentRgb ?? [0.21, 0.52, 0.89];
