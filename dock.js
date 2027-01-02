@@ -471,6 +471,13 @@ export class ShelfDock {
         };
     }
 
+    _getButtonStyle(m = this._getLayoutMetrics()) {
+        // St CSS uses content-box sizing: width/height must exclude btnPad so
+        // the allocated button (inner + btnPad * 2) equals m.slotSize exactly.
+        const inner = Math.max(1, m.slotSize - m.btnPad * 2);
+        return `padding: ${m.btnPad}px; width: ${inner}px; height: ${inner}px; border-radius: ${m.btnRadius}px;`;
+    }
+
     _getBottomMargin() {
         if (this._extendPanel)
             return 0;
@@ -875,7 +882,7 @@ export class ShelfDock {
                 ? Clutter.ActorAlign.FILL
                 : Clutter.ActorAlign.START,
         });
-        this._resizeHandle.set_style(isVert ? 'width: 8px;' : 'height: 8px;');
+        this._resizeHandle.set_style(isVert ? 'width: 10px;' : 'height: 10px;');
 
         this._resizeGrip = new St.Widget({
             style_class: 'gd-resize-grip',
@@ -884,8 +891,8 @@ export class ShelfDock {
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._resizeGrip.set_style(isVert
-            ? 'width: 3px; height: 34px;'
-            : 'width: 34px; height: 3px;');
+            ? 'width: 4px; height: 44px;'
+            : 'width: 44px; height: 4px;');
         this._resizeHandle.add_child(this._resizeGrip);
         this._actor.add_child(this._resizeHandle);
 
@@ -977,7 +984,7 @@ export class ShelfDock {
             Boolean(this._runningSep)
         );
         const m = this._getLayoutMetrics();
-        const btnStyle = `padding: ${m.btnPad}px; width: ${m.slotSize}px; height: ${m.slotSize}px; border-radius: ${m.btnRadius}px;`;
+        const btnStyle = this._getButtonStyle(m);
         const laneStyle = this._isVertical
             ? `width: ${m.dotLane}px;`
             : `height: ${m.dotLane}px;`;
@@ -1285,7 +1292,7 @@ export class ShelfDock {
         const m = this._getLayoutMetrics();
         this._appsBox?.set_style(`spacing: ${m.spacing}px;`);
         this._footerBox?.set_style(`spacing: ${m.spacing}px;`);
-        const btnStyle = `padding: ${m.btnPad}px; width: ${m.slotSize}px; height: ${m.slotSize}px; border-radius: ${m.btnRadius}px;`;
+        const btnStyle = this._getButtonStyle(m);
         for (const item of this._appButtons.values())
             item.button.set_style(btnStyle);
         this._applySurfaceStyle();
@@ -1482,7 +1489,7 @@ export class ShelfDock {
 
     _syncFooterIconSizes() {
         const m = this._getLayoutMetrics();
-        const btnStyle = `padding: ${m.btnPad}px; width: ${m.slotSize}px; height: ${m.slotSize}px; border-radius: ${m.btnRadius}px;`;
+        const btnStyle = this._getButtonStyle(m);
         const laneStyle = this._isVertical
             ? `width: ${m.dotLane}px; min-width: ${m.dotLane}px;`
             : `height: ${m.dotLane}px; min-height: ${m.dotLane}px;`;
@@ -2241,9 +2248,7 @@ export class ShelfDock {
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
-        button.set_style(
-            `padding: ${m.btnPad}px; width: ${m.slotSize}px; height: ${m.slotSize}px; border-radius: ${m.btnRadius}px;`
-        );
+        button.set_style(this._getButtonStyle(m));
         this._configureHoverPivot(button);
 
         // Let GNOME Shell handle scale_factor natively instead of forcing unscaled set_size()
@@ -2659,9 +2664,7 @@ export class ShelfDock {
                 x_align: Clutter.ActorAlign.CENTER,
                 y_align: Clutter.ActorAlign.CENTER,
             });
-            btn.set_style(
-                `padding: ${m.btnPad}px; width: ${m.slotSize}px; height: ${m.slotSize}px; border-radius: ${m.btnRadius}px;`
-            );
+            btn.set_style(this._getButtonStyle(m));
             this._configureHoverPivot(btn);
 
             const gicon = mount.get_icon?.();

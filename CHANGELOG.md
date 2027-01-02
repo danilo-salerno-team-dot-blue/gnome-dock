@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.3.6] - 2027-01-02
+
+### Fixed
+- **St `content-box` button overflow on dense vertical docks (`dock.js`)**: `button.set_style()` previously set `width`/`height` to `m.slotSize` (`iconSize + btnPad * 2`) while also applying `padding: m.btnPad`, making every St.Button `btnPad * 2` px larger than calculated (+108 px on 27 icons at 1.5× fractional scaling), pushing the last icon past both 2D pill and 3D shelf backgrounds. Centralized sizing in `_getButtonStyle()` with `inner = slotSize - btnPad * 2` so actual allocated boxes match `_computeEffectiveIconSize()` exactly.
+- **Visible resize grip at rest (`dock.js`, `stylesheet.css`)**: widened the drag handle hit zone (`8px → 10px`), sized the grip capsule to `4×44px`, and gave it a subtle resting opacity (`0.22`) that brightens on hover/drag (`0.64` dark / `0.58` light) so it is easy to discover and grab.
+
 ## [1.3.5] - 2027-01-02
 
 ### Fixed
