@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.3.2] - 2027-01-02
+
+### Changed
+- **Machined seam separator on Matte 3D shelves (`shelf3d.js`)**: replaced dashed perspective rungs with a clean continuous etched groove (recessed dark line + adjacent light bevel) on *Matte Shelf* Dark and Light.
+- **Cool anodized Matte palette & softer satin reflection (`shelf3d.js`, `dock.js`)**: shifted *Matte Light* toward cool satin silver-grey and *Matte Dark* toward cool slate-graphite with a crisper front crease and gentler satin reflections (`38%` of slider intensity).
+
 ## [1.3.1] - 2027-01-02
 
 ### Changed

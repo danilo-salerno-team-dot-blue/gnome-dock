@@ -1855,9 +1855,9 @@ export class ShelfDock {
     }
 
     _getEffectiveReflectionOpacity() {
-        // Matte shelves use a soft satin reflection (45% of the glossy intensity slider).
+        // Matte shelves use a soft satin reflection (38% of the glossy intensity slider).
         return this._isShelfMatte
-            ? Math.max(4, Math.round(this._shelfReflectionOpacity * 0.45))
+            ? Math.max(4, Math.round(this._shelfReflectionOpacity * 0.38))
             : this._shelfReflectionOpacity;
     }
 
