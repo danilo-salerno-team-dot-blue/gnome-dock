@@ -84,13 +84,13 @@ function getPalette(style, alpha) {
         };
     case 'frosted':
         return {
-            top: [0.24, 0.26, 0.31, alpha * 0.56],
-            bot: [0.14, 0.15, 0.20, alpha * 0.70],
-            sheen: 0.16,
-            outer: [0.0, 0.0, 0.0, 0.36],
-            fresnelTop: [1.0, 1.0, 1.0, 0.36],
-            fresnelMid: [1.0, 1.0, 1.0, 0.16],
-            fresnelBot: [1.0, 1.0, 1.0, 0.20],
+            top: [0.16, 0.18, 0.23, alpha * 0.54],
+            bot: [0.10, 0.11, 0.16, alpha * 0.68],
+            sheen: 0.09,
+            outer: [0.0, 0.0, 0.0, 0.38],
+            fresnelTop: [1.0, 1.0, 1.0, 0.24],
+            fresnelMid: [1.0, 1.0, 1.0, 0.11],
+            fresnelBot: [1.0, 1.0, 1.0, 0.14],
         };
     case 'frosted-light':
         return {
@@ -161,7 +161,7 @@ export function drawSurface2D(cr, w, h, alpha, scale, opts) {
     if (isGlassLike && !highContrast) {
         const causticH = Math.max(6, h * 0.28);
         const caustic = new Cairo.LinearGradient(pad, pad, w - pad, pad);
-        const cAlpha = style.endsWith('-light') ? 0.08 : 0.10;
+        const cAlpha = style.endsWith('-light') ? 0.08 : (style === 'frosted' ? 0.05 : 0.10);
         caustic.addColorStopRGBA(0.00, 1, 1, 1, 0.0);
         caustic.addColorStopRGBA(0.28, 1, 1, 1, cAlpha * 0.45);
         caustic.addColorStopRGBA(0.50, 1, 1, 1, cAlpha);

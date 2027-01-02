@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.6.2] - 2027-01-02
+
+### Changed
+- **Refined *Frosted Glass Dark* (`surface2d.js`)**: deepened the upper smoked-glass tint (`0.16, 0.18, 0.23 → 0.10, 0.11, 0.16`) and toned down its combined top `sheen` (`0.09`), `caustic` (`0.05`), and `fresnelTop` (`0.24`) highlights so it sits cleanly alongside *Liquid Glass Dark* without a bright milky upper band. All other 15 themes remain unchanged.
+
 ## [1.6.1] - 2027-01-02
 
 ### Changed
