@@ -104,23 +104,34 @@
 
 .gd-separator,
 .gd-running-separator {
-    background-color: rgba(250, 250, 251, 0.16);
+    background-color: rgba(0, 0, 0, 0.34);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.gd-pos-left .gd-separator,
+.gd-pos-left .gd-running-separator,
+.gd-pos-right .gd-separator,
+.gd-pos-right .gd-running-separator {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .gd-style-shelf-3d .gd-separator,
 .gd-style-shelf-3d .gd-running-separator {
-    background-color: rgba(255, 255, 255, 0.42);
+    background-color: rgba(0, 0, 0, 0.28);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.56);
 }
 
 .gd-style-shelf-3d-dark .gd-separator,
 .gd-style-shelf-3d-dark .gd-running-separator {
-    background-color: rgba(190, 210, 240, 0.28);
+    background-color: rgba(0, 0, 0, 0.44);
+    box-shadow: 0 1px 0 rgba(195, 215, 245, 0.22);
 }
 
-/* Bottom 3D shelves draw the perspective dashed separator in Cairo */
+/* Bottom 3D shelves draw the continuous perspective etched seam in Cairo */
 .gd-style-shelf-3d.gd-pos-bottom .gd-separator,
 .gd-style-shelf-3d.gd-pos-bottom .gd-running-separator {
     background-color: transparent;
+    box-shadow: none;
 }
 
 .gd-app-item {
@@ -537,7 +548,19 @@
 .gd-style-frosted-light .gd-separator,
 .gd-style-classic-light .gd-running-separator,
 .gd-style-frosted-light .gd-running-separator {
-    background-color: rgba(0, 0, 0, 0.16);
+    background-color: rgba(0, 0, 0, 0.18);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.62);
+}
+
+.gd-style-classic-light.gd-pos-left .gd-separator,
+.gd-style-frosted-light.gd-pos-left .gd-separator,
+.gd-style-classic-light.gd-pos-right .gd-separator,
+.gd-style-frosted-light.gd-pos-right .gd-separator,
+.gd-style-classic-light.gd-pos-left .gd-running-separator,
+.gd-style-frosted-light.gd-pos-left .gd-running-separator,
+.gd-style-classic-light.gd-pos-right .gd-running-separator,
+.gd-style-frosted-light.gd-pos-right .gd-running-separator {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.62);
 }
 
 .gd-style-classic-light .gd-dot,

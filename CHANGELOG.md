@@ -4,6 +4,13 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.3.3] - 2027-01-02
+
+### Changed
+- **Unified continuous etched seam separators across 3D and 2D themes (`shelf3d.js`, `stylesheet.css`)**: removed dashed crosswalk rungs from all 3D shelves (Glass, Wood, Metal, Matte) in favor of a continuous perspective etched groove tuned per material, and matched 2D Dark & Light dock separators with a crisp 1 px recessed line plus adjacent bevel highlight (horizontal on Left/Right, vertical on Bottom).
+- **Refined 2D Dark & Light palettes (`surface2d.js`)**: tuned *Classic*, *Frosted*, and *Neutral* Dark/Light docks toward cooler slate-charcoal and silver-paper tones with sharper top specular rims and balanced outer borders.
+- **Updated theme descriptions (`prefs.js`, `docs/themes.md`)**: replaced legacy "dashed separator" wording with etched seam descriptions.
+
 ## [1.3.2] - 2027-01-02
 
 ### Changed

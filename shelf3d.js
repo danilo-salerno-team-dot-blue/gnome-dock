@@ -533,45 +533,35 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
         const skew = u * maxSkew;
         const anchorFrac = 0.56;
         const rxAt = f => sepInfo.cx - skew * (anchorFrac - f);
-        if (isMatte) {
-            // Smooth machined seam groove matching satin anodized shelf style
-            const xTop = rxAt(0.0);
-            const xBot = rxAt(1.0);
-            const lw = Math.max(1, Math.round(scale * 0.9));
-            cr.setLineWidth(lw);
-            // Dark recessed side
-            cr.setSourceRGBA(0.0, 0.0, 0.0, (isDark ? 0.42 : 0.26) * alpha);
-            cr.moveTo(xTop - lw * 0.5, shelfTop);
-            cr.lineTo(xBot - lw * 0.5, frontY);
-            cr.stroke();
-            // Subtle light bevel edge right beside the groove
-            cr.setSourceRGBA(1.0, 1.0, 1.0, (isDark ? 0.14 : 0.62) * alpha);
-            cr.moveTo(xTop + lw * 0.5, shelfTop);
-            cr.lineTo(xBot + lw * 0.5, frontY);
-            cr.stroke();
-            return;
-        }
-        const [rr, rg, rb, rScale] = pal.rung;
-        const rungs = 5;
-        for (let i = 0; i < rungs; i++) {
-            const f0 = 0.14 + (i / rungs) * 0.72;
-            const f1 = f0 + (0.055 + f0 * 0.035);
-            const x0 = rxAt(f0);
-            const x1 = rxAt(f1);
-            const y0 = shelfTop + deckH * f0;
-            const y1 = shelfTop + deckH * f1;
-            const hw0 = (1.6 + f0 * 2.2) * scale;
-            const hw1 = (1.6 + f1 * 2.2) * scale;
-            const rungAlpha = Math.min(0.90, (0.35 + f0 * 0.48) * rScale * alpha);
-            cr.newPath();
-            cr.moveTo(x0 - hw0, y0);
-            cr.lineTo(x0 + hw0, y0);
-            cr.lineTo(x1 + hw1, y1);
-            cr.lineTo(x1 - hw1, y1);
-            cr.closePath();
-            cr.setSourceRGBA(rr, rg, rb, rungAlpha);
-            cr.fill();
-        }
+        // Unified continuous etched groove seam across all 3D shelves (no dashed crosswalk)
+        const xTop = rxAt(0.0);
+        const xBot = rxAt(1.0);
+        const lw = Math.max(1, Math.round(scale * 0.9));
+        const grooveDark = isWood
+            ? [0.08, 0.04, 0.02, isDark ? 0.52 : 0.34]
+            : isMetal
+                ? [0.0, 0.0, 0.0, isDark ? 0.50 : 0.30]
+                : isMatte
+                    ? [0.0, 0.0, 0.0, isDark ? 0.42 : 0.26]
+                    : [0.04, 0.05, 0.08, isDark ? 0.46 : 0.28];
+        const grooveLight = isWood
+            ? [1.0, 0.92, 0.80, isDark ? 0.20 : 0.52]
+            : isMetal
+                ? [0.96, 0.98, 1.0, isDark ? 0.24 : 0.78]
+                : isMatte
+                    ? [1.0, 1.0, 1.0, isDark ? 0.14 : 0.62]
+                    : [0.88, 0.93, 1.0, isDark ? 0.22 : 0.72];
+
+        cr.setLineWidth(lw);
+        cr.setSourceRGBA(grooveDark[0], grooveDark[1], grooveDark[2], grooveDark[3] * alpha);
+        cr.moveTo(xTop - lw * 0.5, shelfTop);
+        cr.lineTo(xBot - lw * 0.5, frontY);
+        cr.stroke();
+
+        cr.setSourceRGBA(grooveLight[0], grooveLight[1], grooveLight[2], grooveLight[3] * alpha);
+        cr.moveTo(xTop + lw * 0.5, shelfTop);
+        cr.lineTo(xBot + lw * 0.5, frontY);
+        cr.stroke();
     };
     drawPerspectiveSeparator(runningSeparator);
     drawPerspectiveSeparator(separator);

@@ -85,22 +85,22 @@ function getPalette(style, alpha, accentRgb) {
         };
     case 'neutral-dark':
         return {
-            top: [0.14, 0.14, 0.14, alpha * 0.88],
-            bot: [0.11, 0.11, 0.11, alpha * 0.92],
-            sheen: 0.02,
+            top: [0.16, 0.17, 0.19, alpha * 0.88],
+            bot: [0.11, 0.12, 0.14, alpha * 0.92],
+            sheen: 0.03,
             outer: [0.0, 0.0, 0.0, 0.48],
-            fresnelTop: [1.0, 1.0, 1.0, 0.10],
-            fresnelMid: [1.0, 1.0, 1.0, 0.06],
+            fresnelTop: [1.0, 1.0, 1.0, 0.14],
+            fresnelMid: [1.0, 1.0, 1.0, 0.07],
             fresnelBot: [1.0, 1.0, 1.0, 0.06],
         };
     case 'neutral-light':
         return {
-            top: [0.97, 0.97, 0.97, alpha * 0.94],
-            bot: [0.92, 0.92, 0.92, alpha * 0.96],
-            sheen: 0.04,
-            outer: [0.0, 0.0, 0.0, 0.14],
-            fresnelTop: [1.0, 1.0, 1.0, 0.65],
-            fresnelMid: [1.0, 1.0, 1.0, 0.25],
+            top: [0.95, 0.96, 0.98, alpha * 0.92],
+            bot: [0.89, 0.90, 0.93, alpha * 0.95],
+            sheen: 0.06,
+            outer: [0.10, 0.12, 0.16, 0.18],
+            fresnelTop: [1.0, 1.0, 1.0, 0.74],
+            fresnelMid: [1.0, 1.0, 1.0, 0.30],
             fresnelBot: [0.0, 0.0, 0.0, 0.06],
         };
     case 'slate-dark':
@@ -165,42 +165,42 @@ function getPalette(style, alpha, accentRgb) {
         };
     case 'frosted':
         return {
-            top: [0.23, 0.23, 0.26, alpha * 0.62],
-            bot: [0.14, 0.14, 0.17, alpha * 0.76],
-            sheen: 0.12,
-            outer: [0.0, 0.0, 0.0, 0.36],
-            fresnelTop: [1.0, 1.0, 1.0, 0.28],
+            top: [0.24, 0.25, 0.29, alpha * 0.64],
+            bot: [0.15, 0.16, 0.20, alpha * 0.78],
+            sheen: 0.13,
+            outer: [0.0, 0.0, 0.0, 0.38],
+            fresnelTop: [1.0, 1.0, 1.0, 0.30],
             fresnelMid: [1.0, 1.0, 1.0, 0.14],
-            fresnelBot: [1.0, 1.0, 1.0, 0.16],
+            fresnelBot: [1.0, 1.0, 1.0, 0.18],
         };
     case 'frosted-light':
         return {
-            top: [0.96, 0.97, 0.99, alpha * 0.70],
-            bot: [0.89, 0.90, 0.93, alpha * 0.82],
-            sheen: 0.24,
-            outer: [0.12, 0.14, 0.18, 0.18],
-            fresnelTop: [1.0, 1.0, 1.0, 0.80],
-            fresnelMid: [1.0, 1.0, 1.0, 0.46],
-            fresnelBot: [1.0, 1.0, 1.0, 0.56],
+            top: [0.95, 0.96, 0.98, alpha * 0.74],
+            bot: [0.87, 0.89, 0.92, alpha * 0.84],
+            sheen: 0.22,
+            outer: [0.14, 0.16, 0.21, 0.20],
+            fresnelTop: [1.0, 1.0, 1.0, 0.84],
+            fresnelMid: [1.0, 1.0, 1.0, 0.44],
+            fresnelBot: [1.0, 1.0, 1.0, 0.54],
         };
     case 'classic-light':
         return {
-            top: [0.96, 0.96, 0.95, alpha * 0.94],
-            bot: [0.93, 0.93, 0.92, alpha * 0.96],
-            sheen: 0.08,
-            outer: [0.0, 0.0, 0.0, 0.15],
-            fresnelTop: [1.0, 1.0, 1.0, 0.68],
-            fresnelMid: [1.0, 1.0, 1.0, 0.28],
-            fresnelBot: [1.0, 1.0, 1.0, 0.32],
+            top: [0.95, 0.96, 0.97, alpha * 0.92],
+            bot: [0.89, 0.90, 0.92, alpha * 0.95],
+            sheen: 0.09,
+            outer: [0.12, 0.14, 0.18, 0.18],
+            fresnelTop: [1.0, 1.0, 1.0, 0.78],
+            fresnelMid: [1.0, 1.0, 1.0, 0.32],
+            fresnelBot: [1.0, 1.0, 1.0, 0.36],
         };
     default: // classic (Classic Dark)
         return {
-            top: [0.22, 0.22, 0.23, alpha * 0.94],
-            bot: [0.19, 0.19, 0.20, alpha * 0.96],
-            sheen: 0.05,
-            outer: [0.0, 0.0, 0.0, 0.42],
-            fresnelTop: [1.0, 1.0, 1.0, 0.14],
-            fresnelMid: [1.0, 1.0, 1.0, 0.08],
+            top: [0.21, 0.22, 0.25, alpha * 0.92],
+            bot: [0.16, 0.17, 0.20, alpha * 0.95],
+            sheen: 0.06,
+            outer: [0.0, 0.0, 0.0, 0.44],
+            fresnelTop: [1.0, 1.0, 1.0, 0.18],
+            fresnelMid: [1.0, 1.0, 1.0, 0.09],
             fresnelBot: [1.0, 1.0, 1.0, 0.08],
         };
     }

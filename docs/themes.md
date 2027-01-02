@@ -6,7 +6,7 @@ Shelf Dock ships **24 themes across 12 paired Dark & Light families**. When **Fo
 
 | Group | Family | Dark Nick | Light Nick | Character |
 | --- | --- | --- | --- | --- |
-| 3D Shelves | **3D Glass Shelf** *(default)* | `shelf-3d-dark` | `shelf-3d` | `~61°` angled perspective glass with contact shadows, light flares, dashed separator, and glowing lip orbs |
+| 3D Shelves | **3D Glass Shelf** *(default)* | `shelf-3d-dark` | `shelf-3d` | `~61°` angled perspective glass with contact shadows, light flares, etched seam separator, and glowing lip orbs |
 | 3D Shelves | **3D Wooden Shelf** | `shelf-wood-dark` | `shelf-wood` | Dark Walnut & Light Oak planks with procedural wood grain |
 | 3D Shelves | **3D Brushed Metal** | `shelf-metal-dark` | `shelf-metal-light` | Dark Slate & Silver Aluminum procedural striations |
 | 3D Shelves | **3D Matte Shelf** | `shelf-matte-dark` | `shelf-matte-light` | Same `~61°` shelf silhouette with a clean matte finish |

@@ -10,7 +10,7 @@ import {drawSurface2D} from './surface2d.js';
 const THEME_GROUPS = [
     {
         title: '3D Perspective Shelves',
-        description: 'Angled ~61° perspective shelf with contact shadows and dashed separators.',
+        description: 'Angled ~61° perspective shelf with contact shadows and continuous etched seams.',
         families: [
             {
                 id: 'glass',
