@@ -74,13 +74,13 @@ function getPalette(style, alpha) {
         };
     case 'liquid-light':
         return {
-            top: [0.96, 0.97, 1.00, alpha * 0.34],
-            bot: [0.85, 0.88, 0.94, alpha * 0.44],
-            sheen: 0.34,
-            outer: [0.18, 0.22, 0.28, 0.20],
-            fresnelTop: [1.0, 1.0, 1.0, 0.92],
-            fresnelMid: [1.0, 1.0, 1.0, 0.52],
-            fresnelBot: [1.0, 1.0, 1.0, 0.66],
+            top: [0.76, 0.80, 0.86, alpha * 0.24],
+            bot: [0.58, 0.63, 0.71, alpha * 0.34],
+            sheen: 0.18,
+            outer: [0.14, 0.18, 0.24, 0.24],
+            fresnelTop: [0.94, 0.97, 1.0, 0.58],
+            fresnelMid: [0.94, 0.97, 1.0, 0.28],
+            fresnelBot: [0.94, 0.97, 1.0, 0.38],
         };
     case 'frosted':
         return {
@@ -94,23 +94,23 @@ function getPalette(style, alpha) {
         };
     case 'frosted-light':
         return {
-            top: [0.96, 0.97, 0.99, alpha * 0.62],
-            bot: [0.87, 0.89, 0.93, alpha * 0.74],
-            sheen: 0.28,
-            outer: [0.14, 0.16, 0.21, 0.18],
-            fresnelTop: [1.0, 1.0, 1.0, 0.90],
-            fresnelMid: [1.0, 1.0, 1.0, 0.48],
-            fresnelBot: [1.0, 1.0, 1.0, 0.60],
+            top: [0.78, 0.81, 0.86, alpha * 0.38],
+            bot: [0.62, 0.66, 0.73, alpha * 0.52],
+            sheen: 0.15,
+            outer: [0.12, 0.15, 0.20, 0.22],
+            fresnelTop: [0.94, 0.96, 1.0, 0.56],
+            fresnelMid: [0.94, 0.96, 1.0, 0.26],
+            fresnelBot: [0.94, 0.96, 1.0, 0.36],
         };
     case 'classic-light':
         return {
-            top: [0.95, 0.96, 0.98, alpha * 0.86],
-            bot: [0.88, 0.90, 0.92, alpha * 0.91],
-            sheen: 0.12,
-            outer: [0.12, 0.14, 0.18, 0.18],
-            fresnelTop: [1.0, 1.0, 1.0, 0.84],
-            fresnelMid: [1.0, 1.0, 1.0, 0.34],
-            fresnelBot: [1.0, 1.0, 1.0, 0.40],
+            top: [0.78, 0.80, 0.84, alpha * 0.72],
+            bot: [0.66, 0.69, 0.74, alpha * 0.80],
+            sheen: 0.07,
+            outer: [0.12, 0.14, 0.18, 0.22],
+            fresnelTop: [0.94, 0.96, 1.0, 0.52],
+            fresnelMid: [0.94, 0.96, 1.0, 0.20],
+            fresnelBot: [0.94, 0.96, 1.0, 0.26],
         };
     default: // classic (Classic Dark)
         return {
@@ -161,7 +161,7 @@ export function drawSurface2D(cr, w, h, alpha, scale, opts) {
     if (isGlassLike && !highContrast) {
         const causticH = Math.max(6, h * 0.28);
         const caustic = new Cairo.LinearGradient(pad, pad, w - pad, pad);
-        const cAlpha = style.endsWith('-light') ? 0.16 : 0.10;
+        const cAlpha = style.endsWith('-light') ? 0.08 : 0.10;
         caustic.addColorStopRGBA(0.00, 1, 1, 1, 0.0);
         caustic.addColorStopRGBA(0.28, 1, 1, 1, cAlpha * 0.45);
         caustic.addColorStopRGBA(0.50, 1, 1, 1, cAlpha);

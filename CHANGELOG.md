@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.6.1] - 2027-01-02
+
+### Changed
+- **Refined all Light themes to cool satin silver / slate glass (`shelf3d.js`, `surface2d.js`)**: eliminated milky, blinding near-white fills (`0.90–1.00`) and harsh creases across *3D Glass Light*, *3D Metal Light*, *3D Matte Light*, *3D Wood Light*, *Liquid Light*, *Frosted Light*, and *Classic Light*. Lowered surface luminance into balanced silver-slate tones with gentler Fresnel rims and airier translucency so every Light theme looks refined and comfortable even over dark wallpapers.
+
 ## [1.6.0] - 2027-01-02
 
 ### Added
