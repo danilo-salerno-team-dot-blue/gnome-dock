@@ -217,7 +217,6 @@ function createSwatch(getColors, is3D, isMinimal = false, getStyleNick = null) {
                 style: nick,
                 borderRadius: 8,
                 extendPanel: false,
-                accentRgb: [0.21, 0.52, 0.89],
             });
             cr.restore();
             // Tiny representative running dot inside the mini-dock preview

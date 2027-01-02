@@ -40,7 +40,7 @@ import {drawSurface2D} from './surface2d.js';
 import {DockTooltip} from './tooltip.js';
 import {TrashMonitor} from './trash.js';
 import {MountMonitor} from './volumes.js';
-import {showWindowPreviewMenu} from './windowPreviews.js';
+import {flushPendingPreviewDestroys, showWindowPreviewMenu} from './windowPreviews.js';
 
 const ANIMATION_TIME_MS = 180;
 const HOVER_ANIMATION_MS = 135;
@@ -786,7 +786,6 @@ export class ShelfDock {
             style: this._dockStyle,
             borderRadius: m.borderRadius,
             extendPanel: this._extendPanel,
-            accentRgb: this._getAccentRgb(),
             highContrast: this._highContrast,
         });
         cr.$dispose();
@@ -3125,6 +3124,7 @@ export class ShelfDock {
             this._activePreviewMenu.close();
             this._activePreviewMenu = null;
         }
+        flushPendingPreviewDestroys();
 
         if (this._mountMonitor) {
             this._mountMonitor.destroy();

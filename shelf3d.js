@@ -40,6 +40,31 @@ function getActorCenterRelativeTo(actor, rootActor) {
     return {cx: x + w / 2, cy: y + h / 2, w, h};
 }
 
+function getGrooveColors(isDark, isWood, isMatte, isMetal) {
+    if (isWood) {
+        return {
+            dark: [0.08, 0.04, 0.02, isDark ? 0.52 : 0.34],
+            light: [1.0, 0.92, 0.80, isDark ? 0.20 : 0.52],
+        };
+    }
+    if (isMetal) {
+        return {
+            dark: [0.0, 0.0, 0.0, isDark ? 0.50 : 0.30],
+            light: [0.96, 0.98, 1.0, isDark ? 0.24 : 0.78],
+        };
+    }
+    if (isMatte) {
+        return {
+            dark: [0.0, 0.0, 0.0, isDark ? 0.42 : 0.26],
+            light: [1.0, 1.0, 1.0, isDark ? 0.14 : 0.62],
+        };
+    }
+    return {
+        dark: [0.04, 0.05, 0.08, isDark ? 0.46 : 0.28],
+        light: [0.88, 0.93, 1.0, isDark ? 0.22 : 0.72],
+    };
+}
+
 function getShelfPalette(isDark, isWood, isMatte, isMetal) {
     if (isMetal && isDark) {
         return {
@@ -53,7 +78,6 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
             sheen: [0.92, 0.95, 1.0, 0.11],
             contactStrength: 0.56,
             flare: [0.80, 0.88, 0.98],
-            rung: [0.90, 0.93, 0.98, 0.82],
             outerStroke: [0.02, 0.03, 0.04, 0.62],
             innerRim: [0.88, 0.91, 0.96, 0.28],
             lipStops: [
@@ -89,7 +113,6 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
             sheen: [1.0, 1.0, 1.0, 0.22],
             contactStrength: 0.32,
             flare: [1.0, 1.0, 1.0],
-            rung: [0.24, 0.27, 0.32, 0.70],
             outerStroke: [0.22, 0.25, 0.30, 0.38],
             innerRim: [1.0, 1.0, 1.0, 0.74],
             lipStops: [
@@ -124,7 +147,6 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
             sheen: [0.94, 0.96, 1.0, 0.04],
             contactStrength: 0.46,
             flare: [0, 0, 0],
-            rung: [0.96, 0.97, 1.0, 0.60],
             outerStroke: [0.02, 0.02, 0.04, 0.50],
             innerRim: [0.94, 0.96, 1.0, 0.16],
             lipStops: [
@@ -158,7 +180,6 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
             sheen: [1.0, 1.0, 1.0, 0.08],
             contactStrength: 0.30,
             flare: [0, 0, 0],
-            rung: [0.22, 0.25, 0.30, 0.60],
             outerStroke: [0.16, 0.19, 0.24, 0.24],
             innerRim: [1.0, 1.0, 1.0, 0.78],
             lipStops: [
@@ -194,7 +215,6 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
             sheen: [0.98, 0.88, 0.74, 0.10],
             contactStrength: 0.56,
             flare: [0.98, 0.82, 0.58],
-            rung: [0.95, 0.86, 0.72, 1.0],
             outerStroke: [0.06, 0.03, 0.01, 0.58],
             innerRim: [0.94, 0.80, 0.62, 0.28],
             lipStops: [
@@ -231,7 +251,6 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
             sheen: [1.0, 0.95, 0.86, 0.18],
             contactStrength: 0.36,
             flare: [1.0, 0.94, 0.80],
-            rung: [1.0, 0.97, 0.90, 1.25],
             outerStroke: [0.30, 0.19, 0.09, 0.42],
             innerRim: [1.0, 0.96, 0.88, 0.58],
             lipStops: [
@@ -268,7 +287,6 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
             sheen: [0.94, 0.96, 1.0, 0.08],
             contactStrength: 0.52,
             flare: [0.76, 0.88, 1.0],
-            rung: [0.84, 0.90, 0.98, 1.0],
             outerStroke: [0.0, 0.0, 0.0, 0.52],
             innerRim: [0.84, 0.91, 1.0, 0.38],
             lipStops: [
@@ -304,7 +322,6 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
         sheen: [0.94, 0.96, 1.0, 0.17],
         contactStrength: 0.34,
         flare: [1.0, 1.0, 1.0],
-        rung: [1.0, 1.0, 1.0, 1.25],
         outerStroke: [0.16, 0.20, 0.27, 0.36],
         innerRim: [1.0, 1.0, 1.0, 0.68],
         lipStops: [
@@ -546,20 +563,7 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
         const xTop = rxAt(0.0);
         const xBot = rxAt(1.0);
         const lw = Math.max(1, Math.round(scale * 0.9));
-        const grooveDark = isWood
-            ? [0.08, 0.04, 0.02, isDark ? 0.52 : 0.34]
-            : isMetal
-                ? [0.0, 0.0, 0.0, isDark ? 0.50 : 0.30]
-                : isMatte
-                    ? [0.0, 0.0, 0.0, isDark ? 0.42 : 0.26]
-                    : [0.04, 0.05, 0.08, isDark ? 0.46 : 0.28];
-        const grooveLight = isWood
-            ? [1.0, 0.92, 0.80, isDark ? 0.20 : 0.52]
-            : isMetal
-                ? [0.96, 0.98, 1.0, isDark ? 0.24 : 0.78]
-                : isMatte
-                    ? [1.0, 1.0, 1.0, isDark ? 0.14 : 0.62]
-                    : [0.88, 0.93, 1.0, isDark ? 0.22 : 0.72];
+        const {dark: grooveDark, light: grooveLight} = getGrooveColors(isDark, isWood, isMatte, isMetal);
 
         cr.setLineWidth(lw);
         cr.setSourceRGBA(grooveDark[0], grooveDark[1], grooveDark[2], grooveDark[3] * alpha);
@@ -709,20 +713,7 @@ function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
         const yBack = ryAt(0.0);
         const yFront = ryAt(1.0);
         const lw = Math.max(1, Math.round(scale * 0.9));
-        const grooveDark = isWood
-            ? [0.08, 0.04, 0.02, isDark ? 0.52 : 0.34]
-            : isMetal
-                ? [0.0, 0.0, 0.0, isDark ? 0.50 : 0.30]
-                : isMatte
-                    ? [0.0, 0.0, 0.0, isDark ? 0.42 : 0.26]
-                    : [0.04, 0.05, 0.08, isDark ? 0.46 : 0.28];
-        const grooveLight = isWood
-            ? [1.0, 0.92, 0.80, isDark ? 0.20 : 0.52]
-            : isMetal
-                ? [0.96, 0.98, 1.0, isDark ? 0.24 : 0.78]
-                : isMatte
-                    ? [1.0, 1.0, 1.0, isDark ? 0.14 : 0.62]
-                    : [0.88, 0.93, 1.0, isDark ? 0.22 : 0.72];
+        const {dark: grooveDark, light: grooveLight} = getGrooveColors(isDark, isWood, isMatte, isMetal);
 
         cr.setLineWidth(lw);
         cr.setSourceRGBA(grooveDark[0], grooveDark[1], grooveDark[2], grooveDark[3] * alpha);

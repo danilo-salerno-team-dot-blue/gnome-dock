@@ -60,8 +60,7 @@ export function squirclePath(cr, x, y, w, h, r) {
     cr.closePath();
 }
 
-function getPalette(style, alpha, accentRgb) {
-    const acc = accentRgb ?? [0.21, 0.52, 0.89];
+function getPalette(style, alpha) {
     switch (style) {
     case 'liquid-dark':
         return {
@@ -127,11 +126,11 @@ function getPalette(style, alpha, accentRgb) {
 }
 
 export function drawSurface2D(cr, w, h, alpha, scale, opts) {
-    const {style, borderRadius, extendPanel, accentRgb, highContrast} = opts;
+    const {style, borderRadius, extendPanel, highContrast} = opts;
     if (w < 4 || h < 4 || style.startsWith('minimal') || style.startsWith('shelf-'))
         return;
 
-    const pal = getPalette(style, Math.max(0.15, Math.min(1, alpha)), accentRgb);
+    const pal = getPalette(style, Math.max(0.15, Math.min(1, alpha)));
     const pad = Math.max(0.5, scale * 0.5);
     const r = extendPanel ? 0 : borderRadius * scale;
 

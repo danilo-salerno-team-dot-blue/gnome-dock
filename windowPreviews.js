@@ -10,6 +10,23 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 const THUMB_W = 168;
 const THUMB_H = 104;
 
+const pendingDestroys = new Map();
+
+/**
+ * Cancel pending deferred preview destruction idle callbacks and destroy their menus immediately.
+ */
+export function flushPendingPreviewDestroys() {
+    for (const [id, destroyMenu] of pendingDestroys) {
+        try {
+            GLib.source_remove(id);
+        } catch {
+            // Source may already be removed
+        }
+        destroyMenu();
+    }
+    pendingDestroys.clear();
+}
+
 /**
  * Lightweight Adwaita-style popup menu displaying live Clutter.Clone
  * thumbnails for an app's open windows (click mode or non-grabbing hover mode).
@@ -161,14 +178,19 @@ export function showWindowPreviewMenu({
                 menuManager.removeMenu(menu);
             // Defer destruction until after PopupMenu/BoxPointer finish closing on-stage
             // to avoid st_widget_get_theme_node warnings on a detached actor.
-            GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            const destroyMenu = () => {
                 try {
                     menu.destroy();
                 } catch {
                     // Menu may already be destroyed on shell shutdown
                 }
+            };
+            const destroyId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                pendingDestroys.delete(destroyId);
+                destroyMenu();
                 return GLib.SOURCE_REMOVE;
             });
+            pendingDestroys.set(destroyId, destroyMenu);
         }
     });
 

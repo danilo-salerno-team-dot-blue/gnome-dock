@@ -4,6 +4,14 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.5.2] - 2027-01-02
+
+### Changed
+- **Code cleanup & EGO lifecycle hardening (`shelf3d.js`, `surface2d.js`, `windowPreviews.js`, `dock.js`, `prefs.js`)**:
+  - Extracted shared `getGrooveColors()` helper in `shelf3d.js` for bottom and vertical 3D etched seams and removed 8 unused legacy `rung` palette entries.
+  - Removed unused `accentRgb` plumbing from `surface2d.js`, `dock.js`, and `prefs.js` (`icons.js` keeps its active accent color).
+  - Tracked deferred preview `GLib.idle_add` destruction callbacks in `windowPreviews.js` via `flushPendingPreviewDestroys()` so `dock.js` cancels and destroys any pending menu cleanly on disable/reload with zero idle or actor leaks.
+
 ## [1.5.1] - 2027-01-02
 
 ### Fixed
