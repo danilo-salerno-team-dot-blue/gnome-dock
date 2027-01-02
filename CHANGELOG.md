@@ -4,6 +4,21 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.2.0] - 2027-01-01
+
+### Added
+- **Multi-window live preview popup (`windowPreviews.js`)**: new `focus-or-previews` click action displays an Adwaita-styled popup with live `Clutter.Clone` thumbnails, window titles, click-to-focus, and close buttons.
+- **Mounted removable drives (`volumes.js`)**: optional `show-mounts` setting (default `false`) watches `Gio.VolumeMonitor` asynchronously and displays removable drives before Trash with click-to-open and right-click Open / Eject or Unmount actions.
+- **Workspace isolation & dock workspace scroll**: added `isolate-workspaces` (default `false`) to scope running dots and focus priority to the active workspace, and `scroll-workspace` (default `true`) to switch adjacent workspaces by scrolling empty dock space (with 180 ms debounce).
+- **System theme icons option**: added `use-system-icons` (default `false`) to render standard icon theme icons (`user-trash` / `user-trash-full`, `view-app-grid-symbolic`) for Trash and Show Applications.
+- **Show Applications context menu**: right-click now provides direct access to *Dock Settings*.
+- **High-contrast focus ring**: applies `.gd-high-contrast` live on the dock actor with a dedicated high-contrast keyboard focus outline.
+- **Power Saver awareness & guarded shelf repaints**: respects `Gio.PowerProfileMonitor` (disables continuous urgent dot pulsing under Power Saver) and skips redundant 3D canvas repaints via a state signature guard.
+- **i18n template & unit tests**: added `"gettext-domain": "shelf-dock"` in `metadata.json`, `po/shelf-dock.pot`, and `scripts/test-units.mjs` executed inside `make check`.
+
+### Changed
+- **Contextual Libadwaita preferences UI (`prefs.js`)**: hides controls that do not apply to the active theme or display mode (blur vs. 3D icon effects, reflection intensity, custom edge distance), disables `Dark / Light` while `Follow system Light / Dark` is active, and shows the active theme variant in the first group description.
+
 ## [1.1.0] - 2027-01-01
 
 ### Added
