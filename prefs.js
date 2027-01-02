@@ -91,30 +91,6 @@ const THEME_GROUPS = [
                 is3D: false,
             },
             {
-                id: 'sharp',
-                title: 'Sharp Corners',
-                subtitle: 'Architectural 11 px corners, accent-tinted rim, and pill indicators',
-                dark: 'sharp-dark',
-                light: 'sharp-light',
-                swatches: {
-                    dark: [[0.16, 0.16, 0.18], [0.21, 0.52, 0.89]],
-                    light: [[0.92, 0.92, 0.94], [0.21, 0.52, 0.89]],
-                },
-                is3D: false,
-            },
-            {
-                id: 'acrylic',
-                title: 'Acrylic Bar',
-                subtitle: 'Translucent acrylic bar with rounded-square tiles and dash indicators',
-                dark: 'acrylic-dark',
-                light: 'acrylic-light',
-                swatches: {
-                    dark: [[0.14, 0.15, 0.18], [0.46, 0.72, 1.00]],
-                    light: [[0.94, 0.95, 0.97], [0.21, 0.52, 0.89]],
-                },
-                is3D: false,
-            },
-            {
                 id: 'liquid',
                 title: 'Liquid Glass',
                 subtitle: 'Translucent capsule with squircle corners, frameless wave zoom, and 4 px dots',
@@ -123,30 +99,6 @@ const THEME_GROUPS = [
                 swatches: {
                     dark: [[0.14, 0.14, 0.18], [0.85, 0.88, 0.94]],
                     light: [[0.86, 0.89, 0.94], [0.98, 0.99, 1.00]],
-                },
-                is3D: false,
-            },
-            {
-                id: 'neutral',
-                title: 'Neutral Dock',
-                subtitle: 'Clean matte charcoal & light grey surface, 12 px corners — follows your accent color',
-                dark: 'neutral-dark',
-                light: 'neutral-light',
-                swatches: {
-                    dark: [[0.14, 0.14, 0.14], [0.85, 0.85, 0.87]],
-                    light: [[0.96, 0.96, 0.96], [0.22, 0.22, 0.24]],
-                },
-                is3D: false,
-            },
-            {
-                id: 'slate',
-                title: 'Slate Tray',
-                subtitle: 'Refined 9 px frosted tray with bevel highlight and crisp rounded tile',
-                dark: 'slate-dark',
-                light: 'slate-light',
-                swatches: {
-                    dark: [[0.20, 0.21, 0.24], [0.58, 0.62, 0.70]],
-                    light: [[0.92, 0.93, 0.95], [0.64, 0.66, 0.70]],
                 },
                 is3D: false,
             },
@@ -259,12 +211,11 @@ function createSwatch(getColors, is3D, isMinimal = false, getStyleNick = null) {
         } else if (getStyleNick) {
             // Render genuine mini-dock preview using surface2d.js (squircle, sheen, grain, Fresnel rim)
             const nick = getStyleNick();
-            const isNeutral = nick.startsWith('neutral');
             cr.save();
             cr.translate(0, 4);
             drawSurface2D(cr, w, h - 8, 0.92, 1, {
                 style: nick,
-                borderRadius: isNeutral || nick.startsWith('slate') || nick.startsWith('acrylic') ? 5 : 8,
+                borderRadius: 8,
                 extendPanel: false,
                 accentRgb: [0.21, 0.52, 0.89],
             });
@@ -711,7 +662,7 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             } else {
                 const {family} = resolveStyle(settings.get_string('dock-style'));
                 const style = settings.get_string('dock-style');
-                const def = family.is3D ? 0 : style.startsWith('slate') ? 9 : style === 'frosted' ? 6 : 8;
+                const def = family.is3D ? 0 : style === 'frosted' ? 6 : 8;
                 settings.set_int('edge-margin', def);
             }
         });

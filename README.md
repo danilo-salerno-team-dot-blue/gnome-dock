@@ -2,7 +2,7 @@
 
 ![Shelf Dock — 3D Glass Shelf Dark](assets/ego-hero-dark.png)
 
-A lightweight, independent desktop dock extension for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2, `2880×1800 @ 120 Hz + VRR / 1.5×`). It replaces the built-in Overview dash with **native shell styling**, **live system accent & Light/Dark sync**, **VSync-locked wave magnification**, and **24 Dark & Light themes** rendered in HiDPI Cairo.
+A lightweight, independent desktop dock extension for **GNOME Shell 48–51** (tested on Fedora Linux 45 / GNOME Shell 51.2, `2880×1800 @ 120 Hz + VRR / 1.5×`). It replaces the built-in Overview dash with **native shell styling**, **live system accent & Light/Dark sync**, **VSync-locked wave magnification**, and **16 Dark & Light themes** rendered in HiDPI Cairo.
 
 [![Install on GNOME Extensions](https://img.shields.io/badge/GNOME%20Extensions-Install%20Shelf%20Dock-4A86CF?style=flat-square&logo=gnome&logoColor=white)](https://extensions.gnome.org/extension/12563/shelf-dock/)
 [![Latest Release](https://img.shields.io/github/v/tag/danilo-salerno-team-dot-blue/shelf-dock?style=flat-square&label=version)](https://github.com/danilo-salerno-team-dot-blue/shelf-dock/releases)
@@ -12,7 +12,7 @@ A lightweight, independent desktop dock extension for **GNOME Shell 48–51** (t
 
 | Area | What you get |
 | --- | --- |
-| **Themes** | **24 themes / 12 Dark & Light families** — 3D Glass, Wood, Brushed Metal, Matte Shelf, Classic, Frosted, Liquid Glass, Neutral Dock, Slate Tray, Sharp Corners, Acrylic Bar, Floating Minimal |
+| **Themes** | **16 themes / 8 Dark & Light families** — 3D Glass, Wood, Brushed Metal, Matte Shelf, Classic, Frosted, Liquid Glass, Floating Minimal |
 | **Native Integration** | Matches shell `.dash-label` tooltip pills and badges, live `accent-color` (all 9 system accents), `follow-color-scheme` auto Dark/Light, Reduced Motion (`enable-animations`), High Contrast borders |
 | **Motion & HiDPI** | VSync-locked `Clutter.Timeline` wave magnification (`60–240 Hz`), zero-layout `120 Hz` loop, live drag-and-drop icon parting & glowing insertion bar, exact fractional scaling (`1×–2×`) |
 | **Badges & Progress** | `LauncherEntry` D-Bus (`count`, `urgent`, `progress`) + native `Main.messageTray` unread fallback, `3 px` download/copy progress bar, subtle `urgent` hop |
@@ -37,16 +37,16 @@ On Wayland, log out and log back in once so GNOME Shell discovers the extension,
 
 ![Shelf Dock theme showcase](assets/showcase.png)
 
-See [docs/themes.md](docs/themes.md) for the full 24-theme catalog, individual previews, and modern Cairo surface showcase.
+See [docs/themes.md](docs/themes.md) for the full 16-theme catalog, individual previews, and modern Cairo surface showcase.
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| **[docs/themes.md](docs/themes.md)** | Full catalog of all 12 families / 24 Dark & Light themes and screenshot gallery |
+| **[docs/themes.md](docs/themes.md)** | Full catalog of all 8 families / 16 Dark & Light themes and screenshot gallery |
 | **[docs/configuration.md](docs/configuration.md)** | All 17 GSettings keys, shortcuts, accessibility & blur notes, module map, development & releasing |
 | **[docs/architecture.html](docs/architecture.html)** | Interactive runtime architecture diagram ([SVG](assets/architecture.svg) · [PNG](assets/architecture.png)) |
-| **[CHANGELOG.md](CHANGELOG.md)** | Release history (`v1.3.7`) |
+| **[CHANGELOG.md](CHANGELOG.md)** | Release history (`v1.4.0`) |
 
 ## Disclaimer
 

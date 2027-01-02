@@ -31,10 +31,6 @@ body:
         - Classic (Dark / Light)
         - Frosted Glass (Dark / Light)
         - Liquid Glass (Dark / Light)
-        - Neutral Dock (Dark / Light)
-        - Slate Tray (Dark / Light)
-        - Sharp Corners (Dark / Light)
-        - Acrylic Bar (Dark / Light)
         - Floating Minimal (Dark / Light)
     validations:
       required: true

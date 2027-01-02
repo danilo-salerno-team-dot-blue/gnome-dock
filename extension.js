@@ -17,10 +17,6 @@ const THEME_PAIRS = [
     ['classic', 'classic-light'],
     ['frosted', 'frosted-light'],
     ['liquid-dark', 'liquid-light'],
-    ['neutral-dark', 'neutral-light'],
-    ['slate-dark', 'slate-light'],
-    ['sharp-dark', 'sharp-light'],
-    ['acrylic-dark', 'acrylic-light'],
     ['minimal-dark', 'minimal-light'],
 ];
 

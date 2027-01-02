@@ -276,11 +276,7 @@
 .gd-style-shelf-3d:not(.gd-style-shelf-3d-dark).gd-accent-neutral .gd-dot,
 .gd-style-classic-light.gd-accent-neutral .gd-dot,
 .gd-style-frosted-light.gd-accent-neutral .gd-dot,
-.gd-style-sharp-light.gd-accent-neutral .gd-dot,
-.gd-style-acrylic-light.gd-accent-neutral .gd-dot,
-.gd-style-neutral-light.gd-accent-neutral .gd-dot,
 .gd-style-liquid-light.gd-accent-neutral .gd-dot,
-.gd-style-slate-light.gd-accent-neutral .gd-dot,
 .gd-style-minimal-light.gd-accent-neutral .gd-dot {
     background-color: rgba(36, 39, 46, 0.72);
     box-shadow: 0 0 3px rgba(255, 255, 255, 0.70);
@@ -289,11 +285,7 @@
 .gd-style-shelf-3d:not(.gd-style-shelf-3d-dark).gd-accent-neutral .gd-dot.gd-dot-focused,
 .gd-style-classic-light.gd-accent-neutral .gd-dot.gd-dot-focused,
 .gd-style-frosted-light.gd-accent-neutral .gd-dot.gd-dot-focused,
-.gd-style-sharp-light.gd-accent-neutral .gd-dot.gd-dot-focused,
-.gd-style-acrylic-light.gd-accent-neutral .gd-dot.gd-dot-focused,
-.gd-style-neutral-light.gd-accent-neutral .gd-dot.gd-dot-focused,
 .gd-style-liquid-light.gd-accent-neutral .gd-dot.gd-dot-focused,
-.gd-style-slate-light.gd-accent-neutral .gd-dot.gd-dot-focused,
 .gd-style-minimal-light.gd-accent-neutral .gd-dot.gd-dot-focused {
     background-color: #1c1e24;
     box-shadow: 0 0 4px rgba(255, 255, 255, 0.85);
@@ -640,149 +632,6 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.50);
 }
 
-/* ---------- SHARP CORNERS (ARCHITECTURAL PILL) ---------- */
-
-.gd-style-sharp-dark {
-    border: 1px solid st-transparentize(-st-accent-color, 0.45);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
-}
-
-.gd-style-sharp-light {
-    border: 1px solid st-transparentize(-st-accent-color, 0.50);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
-}
-
-.gd-style-sharp-light .gd-app-button:hover {
-    background-color: rgba(0, 0, 0, 0.08);
-}
-
-.gd-style-sharp-light .gd-app-button.gd-focused {
-    background-color: rgba(0, 0, 0, 0.11);
-}
-
-.gd-style-sharp-light .gd-separator,
-.gd-style-sharp-light .gd-running-separator {
-    background-color: rgba(0, 0, 0, 0.18);
-    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.60);
-}
-
-.gd-style-sharp-light .gd-apps-tile {
-    background-color: rgba(44, 48, 56, 0.84);
-    border: 1px solid rgba(0, 0, 0, 0.18);
-}
-
-/* Horizontal pill indicators for sharp-corner theme */
-.gd-style-sharp .gd-dot {
-    width: 6px;
-    height: 3px;
-    border-radius: 2px;
-}
-
-.gd-style-sharp-light .gd-dot {
-    background-color: rgba(42, 46, 56, 0.72);
-}
-
-.gd-style-sharp .gd-dot.gd-dot-focused {
-    width: 14px;
-    height: 3px;
-    border-radius: 2px;
-}
-
-/* ---------- ACRYLIC BAR (ROUNDED-SQUARE TILES) ---------- */
-
-.gd-style-acrylic-dark {
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.40);
-}
-
-.gd-style-acrylic-light {
-    border: 1px solid rgba(0, 0, 0, 0.10);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
-}
-
-.gd-style-acrylic .gd-app-button:hover {
-    background-color: rgba(255, 255, 255, 0.09);
-}
-
-.gd-style-acrylic .gd-app-button.gd-focused {
-    background-color: rgba(255, 255, 255, 0.13);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-}
-
-.gd-style-acrylic-light .gd-app-button:hover {
-    background-color: rgba(0, 0, 0, 0.06);
-}
-
-.gd-style-acrylic-light .gd-app-button.gd-focused {
-    background-color: rgba(0, 0, 0, 0.09);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-
-.gd-style-acrylic-light .gd-separator,
-.gd-style-acrylic-light .gd-running-separator {
-    background-color: rgba(0, 0, 0, 0.16);
-    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.58);
-}
-
-.gd-style-acrylic-light .gd-apps-tile {
-    background-color: rgba(48, 52, 60, 0.80);
-    border: 1px solid rgba(0, 0, 0, 0.15);
-}
-
-/* Signature centered dash bar indicators */
-.gd-style-acrylic .gd-dot {
-    width: 6px;
-    height: 3px;
-    border-radius: 999px;
-}
-
-.gd-style-acrylic-light .gd-dot {
-    background-color: rgba(60, 64, 72, 0.65);
-}
-
-.gd-style-acrylic .gd-dot.gd-dot-focused {
-    width: 14px;
-    height: 3px;
-    border-radius: 999px;
-}
-
-/* ---------- NEUTRAL DOCK (CLEAN MATTE SURFACE, SYSTEM ACCENT) ---------- */
-
-.gd-style-neutral-dark .gd-app-button:hover {
-    background-color: rgba(255, 255, 255, 0.10);
-}
-
-.gd-style-neutral-dark .gd-app-button.gd-focused {
-    background-color: rgba(255, 255, 255, 0.16);
-    box-shadow: none;
-}
-
-.gd-style-neutral-light .gd-app-button:hover {
-    background-color: rgba(0, 0, 0, 0.07);
-}
-
-.gd-style-neutral-light .gd-app-button.gd-focused {
-    background-color: rgba(0, 0, 0, 0.12);
-    box-shadow: none;
-}
-
-.gd-style-neutral .gd-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-}
-
-.gd-style-neutral-dark .gd-separator,
-.gd-style-neutral-dark .gd-running-separator {
-    background-color: rgba(255, 255, 255, 0.18);
-}
-
-.gd-style-neutral-light .gd-separator,
-.gd-style-neutral-light .gd-running-separator {
-    background-color: rgba(0, 0, 0, 0.18);
-    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.62);
-}
-
 /* ---------- LIQUID GLASS (TRANSLUCENT CAPSULE) ---------- */
 
 .gd-style-liquid-dark {
@@ -831,6 +680,13 @@
     box-shadow: 1px 0 0 rgba(255, 255, 255, 0.64);
 }
 
+.gd-style-liquid-light.gd-pos-left .gd-separator,
+.gd-style-liquid-light.gd-pos-right .gd-separator,
+.gd-style-liquid-light.gd-pos-left .gd-running-separator,
+.gd-style-liquid-light.gd-pos-right .gd-running-separator {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.64);
+}
+
 .gd-style-liquid-light .gd-apps-tile {
     background-color: rgba(255, 255, 255, 0.42);
     border: 1px solid rgba(255, 255, 255, 0.65);
@@ -839,105 +695,6 @@
 
 .gd-style-liquid-light .gd-apps-tile StIcon {
     color: rgba(34, 38, 46, 0.86);
-}
-
-/* ---------- SLATE TRAY (REFINED FROSTED TRAY) ---------- */
-
-.gd-style-slate-light {
-    border: 1px solid rgba(0, 0, 0, 0.24);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.72),
-        0 1px 3px rgba(0, 0, 0, 0.18),
-        0 4px 10px rgba(0, 0, 0, 0.24);
-}
-
-.gd-style-slate-dark {
-    border: 1px solid rgba(0, 0, 0, 0.52);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        0 1px 3px rgba(0, 0, 0, 0.34),
-        0 4px 12px rgba(0, 0, 0, 0.42);
-}
-
-.gd-style-slate-light .gd-app-button:hover {
-    background-color: rgba(255, 255, 255, 0.40);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
-}
-
-.gd-style-slate-light .gd-app-button.gd-focused {
-    background-color: rgba(255, 255, 255, 0.55);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.78),
-        0 1px 3px rgba(0, 0, 0, 0.12);
-}
-
-.gd-style-slate-dark .gd-app-button:hover {
-    background-color: rgba(255, 255, 255, 0.10);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-.gd-style-slate-dark .gd-app-button.gd-focused {
-    background-color: rgba(255, 255, 255, 0.15);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.20),
-        0 1px 3px rgba(0, 0, 0, 0.28);
-}
-
-.gd-style-slate .gd-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-}
-
-.gd-style-slate-light .gd-dot {
-    background-color: rgba(52, 56, 66, 0.78);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-
-.gd-style-slate-dark .gd-dot {
-    background-color: rgba(242, 244, 248, 0.85);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-}
-
-.gd-style-slate-light .gd-separator,
-.gd-style-slate-light .gd-running-separator {
-    background-color: rgba(0, 0, 0, 0.18);
-    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.60);
-}
-
-.gd-style-sharp-light.gd-pos-left .gd-separator,
-.gd-style-sharp-light.gd-pos-right .gd-separator,
-.gd-style-acrylic-light.gd-pos-left .gd-separator,
-.gd-style-acrylic-light.gd-pos-right .gd-separator,
-.gd-style-neutral-light.gd-pos-left .gd-separator,
-.gd-style-neutral-light.gd-pos-right .gd-separator,
-.gd-style-liquid-light.gd-pos-left .gd-separator,
-.gd-style-liquid-light.gd-pos-right .gd-separator,
-.gd-style-slate-light.gd-pos-left .gd-separator,
-.gd-style-slate-light.gd-pos-right .gd-separator,
-.gd-style-sharp-light.gd-pos-left .gd-running-separator,
-.gd-style-sharp-light.gd-pos-right .gd-running-separator,
-.gd-style-acrylic-light.gd-pos-left .gd-running-separator,
-.gd-style-acrylic-light.gd-pos-right .gd-running-separator,
-.gd-style-neutral-light.gd-pos-left .gd-running-separator,
-.gd-style-neutral-light.gd-pos-right .gd-running-separator,
-.gd-style-liquid-light.gd-pos-left .gd-running-separator,
-.gd-style-liquid-light.gd-pos-right .gd-running-separator,
-.gd-style-slate-light.gd-pos-left .gd-running-separator,
-.gd-style-slate-light.gd-pos-right .gd-running-separator {
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.60);
-}
-
-.gd-style-slate-light .gd-apps-tile {
-    background-color: rgba(255, 255, 255, 0.58);
-    border: 1px solid rgba(0, 0, 0, 0.18);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.85),
-        0 1px 3px rgba(0, 0, 0, 0.16);
-}
-
-.gd-style-slate-light .gd-apps-tile StIcon {
-    color: rgba(44, 48, 56, 0.86);
 }
 
 /* ---------- FLOATING MINIMAL (ZERO BACKGROUND / BORDER) ---------- */
@@ -1035,11 +792,7 @@
 
 .gd-style-classic-light .gd-resize-grip,
 .gd-style-frosted-light .gd-resize-grip,
-.gd-style-sharp-light .gd-resize-grip,
-.gd-style-acrylic-light .gd-resize-grip,
 .gd-style-liquid-light .gd-resize-grip,
-.gd-style-neutral-light .gd-resize-grip,
-.gd-style-slate-light .gd-resize-grip,
 .gd-style-minimal-light .gd-resize-grip {
     background-color: rgba(20, 22, 28, 0.22);
     box-shadow: 0 0 3px rgba(255, 255, 255, 0.50);
@@ -1047,11 +800,7 @@
 
 .gd-style-classic-light .gd-resize-handle:hover .gd-resize-grip,
 .gd-style-frosted-light .gd-resize-handle:hover .gd-resize-grip,
-.gd-style-sharp-light .gd-resize-handle:hover .gd-resize-grip,
-.gd-style-acrylic-light .gd-resize-handle:hover .gd-resize-grip,
 .gd-style-liquid-light .gd-resize-handle:hover .gd-resize-grip,
-.gd-style-neutral-light .gd-resize-handle:hover .gd-resize-grip,
-.gd-style-slate-light .gd-resize-handle:hover .gd-resize-grip,
 .gd-style-minimal-light .gd-resize-handle:hover .gd-resize-grip {
     background-color: rgba(20, 22, 28, 0.58);
 }

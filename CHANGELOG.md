@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.4.0] - 2027-01-02
+
+### Changed
+- **Curated theme catalog (`4 3D + 4 2D = 8 families / 16 themes`)**: kept all four 3D shelves (*Glass*, *Wooden*, *Brushed Metal*, *Matte*) and streamlined the 2D themes to the four most cohesive and distinct styles for vanilla GNOME (*Classic*, *Frosted Glass*, *Liquid Glass*, and *Floating Minimal*), removing *Neutral Dock*, *Slate Tray*, *Sharp Corners*, and *Acrylic Bar*.
+
 ## [1.3.7] - 2027-01-02
 
 ### Fixed

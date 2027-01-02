@@ -7,7 +7,7 @@ Schema: `org.gnome.shell.extensions.shelf-dock` (open Preferences with `make pre
 | Key | Default | Description |
 | --- | --- | --- |
 | `dock-position` | `'bottom'` | `'bottom'`, `'left'`, or `'right'` |
-| `dock-style` | `'shelf-3d-dark'` | Any of the 24 theme nicks listed in [docs/themes.md](themes.md) |
+| `dock-style` | `'shelf-3d-dark'` | Any of the 16 theme nicks listed in [docs/themes.md](themes.md) |
 | `extend-panel` | `false` | Floating centered dock (`false`) vs. full-edge panel mode (`true`) |
 | `dock-fixed` | `true` | Reserve screen space (`true`) or enable intellihide (`false`) |
 | `hover-animation` | `true` | VSync-locked continuous wave magnification (`60–240 Hz`) |
@@ -83,7 +83,7 @@ journalctl -f -o cat /usr/bin/gnome-shell
 Versions are tracked via `version-name` in `metadata.json` (`version` is intentionally omitted because EGO manages the integer submission version).
 
 1. Bump `version-name` in `metadata.json` and update `CHANGELOG.md`.
-2. Commit and push to `main`, then create and push a matching tag (e.g. `v1.3.7`).
+2. Commit and push to `main`, then create and push a matching tag (e.g. `v1.4.0`).
 3. GitHub Actions validates the tag, runs `make check && make build`, publishes a GitHub Release with the `.zip`, and uploads the bundle to extensions.gnome.org (when `EGO_USERNAME` and `EGO_PASSWORD` repository secrets are set).
 
 > **Note on EGO page content:** extensions.gnome.org reads only `name`, `description`, `shell-version`, `url`, and `version-name` from `metadata.json`. Long-form description text and screenshots (e.g. `assets/ego-hero-dark.png`) must be updated manually in the EGO web editor.

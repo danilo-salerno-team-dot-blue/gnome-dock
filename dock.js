@@ -70,18 +70,10 @@ const STYLE_CLASSES = {
     'classic-light': 'gd-style-classic-light',
     frosted: 'gd-style-frosted',
     'frosted-light': 'gd-style-frosted-light',
-    'sharp-dark': 'gd-style-sharp gd-style-sharp-dark',
-    'sharp-light': 'gd-style-sharp gd-style-sharp-light',
-    'acrylic-dark': 'gd-style-acrylic gd-style-acrylic-dark',
-    'acrylic-light': 'gd-style-acrylic gd-style-acrylic-light',
     'minimal-dark': 'gd-style-minimal gd-style-minimal-dark',
     'minimal-light': 'gd-style-minimal gd-style-minimal-light',
-    'slate-dark': 'gd-style-slate gd-style-slate-dark',
-    'slate-light': 'gd-style-slate gd-style-slate-light',
     'liquid-dark': 'gd-style-liquid gd-style-liquid-dark',
     'liquid-light': 'gd-style-liquid gd-style-liquid-light',
-    'neutral-dark': 'gd-style-neutral gd-style-neutral-dark',
-    'neutral-light': 'gd-style-neutral gd-style-neutral-light',
 };
 
 const HOVER_PROFILES = {
@@ -97,18 +89,10 @@ const HOVER_PROFILES = {
     'shelf-matte-dark': {scale: 1.24, lift: 7},
     frosted: {scale: 1.16, lift: 5},
     'frosted-light': {scale: 1.16, lift: 5},
-    'sharp-dark': {scale: 1.14, lift: 4},
-    'sharp-light': {scale: 1.14, lift: 4},
-    'acrylic-dark': {scale: 1.12, lift: 3},
-    'acrylic-light': {scale: 1.12, lift: 3},
     'minimal-dark': {scale: 1.22, lift: 6},
     'minimal-light': {scale: 1.22, lift: 6},
-    'slate-dark': {scale: 1.18, lift: 6},
-    'slate-light': {scale: 1.18, lift: 6},
     'liquid-dark': {scale: 1.44, lift: 14},
     'liquid-light': {scale: 1.44, lift: 14},
-    'neutral-dark': {scale: 1.16, lift: 5},
-    'neutral-light': {scale: 1.16, lift: 5},
 };
 
 /**
@@ -388,13 +372,6 @@ export class ShelfDock {
             padCrossEnd = compact ? 2 : 3;
             borderRadius = 0;
             padMain = this._extendPanel ? 10 : (compact ? 6 : 8);
-        } else if (this._dockStyle.startsWith('sharp')) {
-            borderStart = 1;
-            borderEnd = this._extendPanel ? 0 : 1;
-            padCrossStart = compact ? 5 : 6;
-            padCrossEnd = compact ? 2 : 3;
-            borderRadius = this._extendPanel ? 0 : (compact ? 9 : 11);
-            padMain = this._extendPanel ? 10 : (compact ? 7 : 9);
         } else if (this._dockStyle.startsWith('liquid')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
@@ -403,27 +380,6 @@ export class ShelfDock {
             const rawThickness = borderStart + borderEnd + padCrossStart + slotSize + dotLane + padCrossEnd;
             borderRadius = this._extendPanel ? 0 : Math.max(14, Math.min(26, Math.round(rawThickness * 0.30)));
             padMain = this._extendPanel ? 10 : Math.max(compact ? 8 : 10, Math.round(borderRadius * 0.50));
-        } else if (this._dockStyle.startsWith('neutral')) {
-            borderStart = 1;
-            borderEnd = this._extendPanel ? 0 : 1;
-            padCrossStart = compact ? 5 : 6;
-            padCrossEnd = compact ? 3 : 4;
-            borderRadius = this._extendPanel ? 0 : 12;
-            padMain = this._extendPanel ? 10 : (compact ? 8 : 10);
-        } else if (this._dockStyle.startsWith('slate')) {
-            borderStart = 1;
-            borderEnd = this._extendPanel ? 0 : 1;
-            padCrossStart = compact ? 5 : 6;
-            padCrossEnd = compact ? 2 : 3;
-            borderRadius = this._extendPanel ? 0 : 9;
-            padMain = this._extendPanel ? 10 : (compact ? 6 : 7);
-        } else if (this._dockStyle.startsWith('acrylic')) {
-            borderStart = 1;
-            borderEnd = this._extendPanel ? 0 : 1;
-            padCrossStart = compact ? 4 : 5;
-            padCrossEnd = compact ? 2 : 3;
-            borderRadius = this._extendPanel ? 0 : (compact ? 7 : 9);
-            padMain = this._extendPanel ? 10 : (compact ? 7 : 8);
         } else if (this._dockStyle.startsWith('frosted')) {
             borderStart = 1;
             borderEnd = this._extendPanel ? 0 : 1;
@@ -485,8 +441,6 @@ export class ShelfDock {
             return this._edgeMargin;
         if (this._isShelf3D)
             return 0;
-        if (this._dockStyle.startsWith('slate'))
-            return 9;
         if (this._dockStyle === 'frosted')
             return 6;
         return 8;
