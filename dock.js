@@ -727,10 +727,11 @@ export class ShelfDock {
             this._shelfIconEffect = nextShelfEffect;
             this._shelfReflectionOpacity = nextReflOpacity;
             const showRefl = this._shouldShowShelfReflection();
+            const reflPct = this._getEffectiveReflectionOpacity();
             for (const item of this._appButtons.values())
-                updateShelfReflectionStyle(item.reflection, showRefl, this._shelfReflectionOpacity);
-            updateShelfReflectionStyle(this._trashReflection, showRefl, this._shelfReflectionOpacity);
-            updateShelfReflectionStyle(this._appsReflection, showRefl, this._shelfReflectionOpacity);
+                updateShelfReflectionStyle(item.reflection, showRefl, reflPct);
+            updateShelfReflectionStyle(this._trashReflection, showRefl, reflPct);
+            updateShelfReflectionStyle(this._appsReflection, showRefl, reflPct);
         }
 
         const newAccent = this._settings.get_string('accent-style');
@@ -1850,8 +1851,14 @@ export class ShelfDock {
     _shouldShowShelfReflection() {
         return this._isShelf3D &&
             !this._isVertical &&
-            !this._isShelfMatte &&
             (this._shelfIconEffect === 'both' || this._shelfIconEffect === 'reflection');
+    }
+
+    _getEffectiveReflectionOpacity() {
+        // Matte shelves use a soft satin reflection (45% of the glossy intensity slider).
+        return this._isShelfMatte
+            ? Math.max(4, Math.round(this._shelfReflectionOpacity * 0.45))
+            : this._shelfReflectionOpacity;
     }
 
     _updateShelfReflectionGeometry(reflActor, iconSize) {
@@ -1859,14 +1866,14 @@ export class ShelfDock {
     }
 
     _createShelfReflection(iconActor, iconSize) {
-        if (!this._isShelf3D || this._isVertical || this._isShelfMatte)
+        if (!this._isShelf3D || this._isVertical)
             return null;
         return createShelfReflection({
             iconActor,
             iconSize,
             metrics: this._getLayoutMetrics(),
             visible: this._shouldShowShelfReflection(),
-            opacityPct: this._shelfReflectionOpacity,
+            opacityPct: this._getEffectiveReflectionOpacity(),
         });
     }
 

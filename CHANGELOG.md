@@ -4,6 +4,12 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.3.1] - 2027-01-02
+
+### Changed
+- **Satin reflections on Matte 3D shelves (`dock.js`, `prefs.js`)**: enabled soft satin reflections (45% of the glossy intensity slider) on *Matte Shelf* Dark and Light whenever *3D shelf icon effect* is set to `Both` or `Reflection`, and exposed the live *Reflection intensity* slider accordingly.
+- **Richer satin Matte Dark & Light finishes (`shelf3d.js`)**: replaced flat fills with subtle multi-stop anodized gradients, soft horizon/sheen accents, sharper inner rim and crease highlights, deeper lip bevel contrast, and stronger contact shadows on Light.
+
 ## [1.3.0] - 2027-01-02
 
 ### Added

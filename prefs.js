@@ -588,9 +588,8 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             blurRow.visible = supported;
             blurRadiusRow.visible = supported && settings.get_boolean('background-blur');
             const effect = settings.get_string('shelf-icon-effect');
-            const isMatte = settings.get_string('dock-style').startsWith('shelf-matte');
             shelfEffectRow.visible = family.is3D;
-            reflectionOpacityRow.visible = family.is3D && !isMatte && (effect === 'both' || effect === 'reflection');
+            reflectionOpacityRow.visible = family.is3D && (effect === 'both' || effect === 'reflection');
         };
         syncBlurSensitivity();
         const blurSigIds = [
