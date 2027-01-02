@@ -135,8 +135,19 @@ export class BadgeMonitor {
 
     _getSourceAppId(source) {
         const app = source?.app ?? source?._app;
-        const id = app?.get_id?.();
-        return typeof id === 'string' && id.length > 0 ? id : null;
+        const appId = app?.get_id?.();
+        if (typeof appId === 'string' && appId.length > 0)
+            return appId;
+        const policyId = source?.policy?.id;
+        if (typeof policyId === 'string' && policyId.length > 0 && policyId !== 'generic')
+            return policyId;
+        const rawId = source?._appId ?? source?.appId;
+        if (typeof rawId === 'string' && rawId.length > 0)
+            return rawId;
+        const title = source?.title;
+        if (typeof title === 'string' && title.length > 0)
+            return title;
+        return null;
     }
 
     _trackSource(source) {
@@ -145,9 +156,17 @@ export class BadgeMonitor {
         const appId = this._getSourceAppId(source);
         if (!appId)
             return;
-        const id = source.connect?.('notify::count', () => this._syncTrayApp(appId, source));
-        if (id)
-            this._sourceSignals.set(source, {appId, id});
+        const ids = [];
+        for (const sig of ['notify::count', 'notification-added', 'notification-removed']) {
+            try {
+                const id = source.connect?.(sig, () => this._syncTrayApp(appId, source));
+                if (id)
+                    ids.push(id);
+            } catch {
+                // Ignore signals not exposed by a particular source implementation
+            }
+        }
+        this._sourceSignals.set(source, {appId, ids});
         this._syncTrayApp(appId, source);
     }
 
@@ -156,10 +175,12 @@ export class BadgeMonitor {
         if (!entry)
             return;
         this._sourceSignals.delete(source);
-        try {
-            source.disconnect?.(entry.id);
-        } catch {
-            // Source may already be disposed
+        for (const id of entry.ids ?? []) {
+            try {
+                source.disconnect?.(id);
+            } catch {
+                // Source may already be disposed
+            }
         }
         this._syncTrayCount(entry.appId);
     }
@@ -171,10 +192,17 @@ export class BadgeMonitor {
     _syncTrayCount(appId) {
         if (this._destroyed)
             return;
+        const norm = normalizeDesktopId(appId);
         let total = 0;
         for (const [src, entry] of this._sourceSignals) {
-            if (entry.appId === appId && typeof src.count === 'number')
-                total += Math.max(0, src.count);
+            if (entry.appId !== appId && (!norm || normalizeDesktopId(entry.appId) !== norm))
+                continue;
+            const c = typeof src.count === 'number'
+                ? src.count
+                : Array.isArray(src.notifications)
+                    ? src.notifications.length
+                    : 0;
+            total += Math.max(0, c);
         }
         if (total > 0)
             this._trayStates.set(appId, {count: total, visible: true, urgent: false, progress: 0, progressVisible: false});
@@ -197,9 +225,20 @@ export class BadgeMonitor {
     }
 
     getState(appId) {
-        // Explicit Unity LauncherEntry count always takes precedence over tray fallback
-        return this._lookupMap(this._unityStates, appId) ??
-            this._lookupMap(this._trayStates, appId);
+        // Explicit Unity LauncherEntry count always takes precedence over tray fallback,
+        // while preserving tray unread counts when Unity only reports progress/urgent.
+        const unity = this._lookupMap(this._unityStates, appId);
+        const tray = this._lookupMap(this._trayStates, appId);
+        if (!unity)
+            return tray;
+        if (tray && !unity.visible && unity.count <= 0) {
+            return {
+                ...unity,
+                count: tray.count,
+                visible: tray.visible,
+            };
+        }
+        return unity;
     }
 
     _onUpdate(params) {
@@ -281,10 +320,12 @@ export class BadgeMonitor {
         }
         this._traySignals = [];
         for (const [src, entry] of this._sourceSignals) {
-            try {
-                src.disconnect?.(entry.id);
-            } catch {
-                // Ignore disconnect errors on shutdown
+            for (const id of entry.ids ?? []) {
+                try {
+                    src.disconnect?.(id);
+                } catch {
+                    // Ignore disconnect errors on shutdown
+                }
             }
         }
         this._sourceSignals.clear();

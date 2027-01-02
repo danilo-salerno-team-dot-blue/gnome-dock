@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.4.1] - 2027-01-02
+
+### Fixed
+- **Notification badges on Fedora / GNOME 47–51 without `libunity` (`badges.js`)**: hardened the `Main.messageTray` fallback to resolve app IDs via `source.policy.id`, `_appId`, and `source.title` (not only `source.app`), listen to `notification-added` and `notification-removed` in addition to `notify::count`, normalize cross-source tray matching, fall back to `source.notifications.length` when `count` is missing, and preserve tray unread counts when Unity only reports `progress` or `urgent`.
+
 ## [1.4.0] - 2027-01-02
 
 ### Changed
