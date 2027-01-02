@@ -4,6 +4,13 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.5.5] - 2027-01-02
+
+### Changed
+- **Richer translucency, glass refraction & specular highlights (`shelf3d.js`, `surface2d.js`)**:
+  - Opened translucency on *3D Glass* (`Dark` & `Light`) and added subtle frosted-airiness on *3D Matte* so wallpaper hues shine naturally through the shelf, plus a delicate inner refraction highlight just behind the front bevel crease on glossy 3D shelves.
+  - Tuned *Liquid Glass*, *Frosted Glass*, and *Classic* (`Dark` & `Light`) in `surface2d.js` with airier optical fills, crisper Fresnel specular rims, and a gentle horizontal caustic glow along the upper glass band.
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed

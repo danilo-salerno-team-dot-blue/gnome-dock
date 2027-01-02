@@ -64,63 +64,63 @@ function getPalette(style, alpha) {
     switch (style) {
     case 'liquid-dark':
         return {
-            top: [0.11, 0.11, 0.16, alpha * 0.56],
-            bot: [0.06, 0.06, 0.10, alpha * 0.66],
-            sheen: 0.12,
-            outer: [0.0, 0.0, 0.0, 0.42],
-            fresnelTop: [1.0, 1.0, 1.0, 0.30],
-            fresnelMid: [1.0, 1.0, 1.0, 0.14],
-            fresnelBot: [1.0, 1.0, 1.0, 0.18],
+            top: [0.13, 0.14, 0.20, alpha * 0.46],
+            bot: [0.06, 0.07, 0.12, alpha * 0.58],
+            sheen: 0.16,
+            outer: [0.0, 0.0, 0.0, 0.38],
+            fresnelTop: [1.0, 1.0, 1.0, 0.38],
+            fresnelMid: [1.0, 1.0, 1.0, 0.18],
+            fresnelBot: [1.0, 1.0, 1.0, 0.22],
         };
     case 'liquid-light':
         return {
-            top: [0.95, 0.96, 0.99, alpha * 0.42],
-            bot: [0.85, 0.88, 0.93, alpha * 0.52],
-            sheen: 0.28,
-            outer: [0.18, 0.22, 0.28, 0.22],
-            fresnelTop: [1.0, 1.0, 1.0, 0.82],
-            fresnelMid: [1.0, 1.0, 1.0, 0.46],
-            fresnelBot: [1.0, 1.0, 1.0, 0.56],
+            top: [0.96, 0.97, 1.00, alpha * 0.34],
+            bot: [0.85, 0.88, 0.94, alpha * 0.44],
+            sheen: 0.34,
+            outer: [0.18, 0.22, 0.28, 0.20],
+            fresnelTop: [1.0, 1.0, 1.0, 0.92],
+            fresnelMid: [1.0, 1.0, 1.0, 0.52],
+            fresnelBot: [1.0, 1.0, 1.0, 0.66],
         };
     case 'frosted':
         return {
-            top: [0.24, 0.25, 0.29, alpha * 0.64],
-            bot: [0.15, 0.16, 0.20, alpha * 0.78],
-            sheen: 0.13,
-            outer: [0.0, 0.0, 0.0, 0.38],
-            fresnelTop: [1.0, 1.0, 1.0, 0.30],
-            fresnelMid: [1.0, 1.0, 1.0, 0.14],
-            fresnelBot: [1.0, 1.0, 1.0, 0.18],
+            top: [0.24, 0.26, 0.31, alpha * 0.56],
+            bot: [0.14, 0.15, 0.20, alpha * 0.70],
+            sheen: 0.16,
+            outer: [0.0, 0.0, 0.0, 0.36],
+            fresnelTop: [1.0, 1.0, 1.0, 0.36],
+            fresnelMid: [1.0, 1.0, 1.0, 0.16],
+            fresnelBot: [1.0, 1.0, 1.0, 0.20],
         };
     case 'frosted-light':
         return {
-            top: [0.95, 0.96, 0.98, alpha * 0.74],
-            bot: [0.87, 0.89, 0.92, alpha * 0.84],
-            sheen: 0.22,
-            outer: [0.14, 0.16, 0.21, 0.20],
-            fresnelTop: [1.0, 1.0, 1.0, 0.84],
-            fresnelMid: [1.0, 1.0, 1.0, 0.44],
-            fresnelBot: [1.0, 1.0, 1.0, 0.54],
+            top: [0.96, 0.97, 0.99, alpha * 0.62],
+            bot: [0.87, 0.89, 0.93, alpha * 0.74],
+            sheen: 0.28,
+            outer: [0.14, 0.16, 0.21, 0.18],
+            fresnelTop: [1.0, 1.0, 1.0, 0.90],
+            fresnelMid: [1.0, 1.0, 1.0, 0.48],
+            fresnelBot: [1.0, 1.0, 1.0, 0.60],
         };
     case 'classic-light':
         return {
-            top: [0.95, 0.96, 0.97, alpha * 0.92],
-            bot: [0.89, 0.90, 0.92, alpha * 0.95],
-            sheen: 0.09,
+            top: [0.95, 0.96, 0.98, alpha * 0.86],
+            bot: [0.88, 0.90, 0.92, alpha * 0.91],
+            sheen: 0.12,
             outer: [0.12, 0.14, 0.18, 0.18],
-            fresnelTop: [1.0, 1.0, 1.0, 0.78],
-            fresnelMid: [1.0, 1.0, 1.0, 0.32],
-            fresnelBot: [1.0, 1.0, 1.0, 0.36],
+            fresnelTop: [1.0, 1.0, 1.0, 0.84],
+            fresnelMid: [1.0, 1.0, 1.0, 0.34],
+            fresnelBot: [1.0, 1.0, 1.0, 0.40],
         };
     default: // classic (Classic Dark)
         return {
-            top: [0.21, 0.22, 0.25, alpha * 0.92],
-            bot: [0.16, 0.17, 0.20, alpha * 0.95],
-            sheen: 0.06,
-            outer: [0.0, 0.0, 0.0, 0.44],
-            fresnelTop: [1.0, 1.0, 1.0, 0.18],
-            fresnelMid: [1.0, 1.0, 1.0, 0.09],
-            fresnelBot: [1.0, 1.0, 1.0, 0.08],
+            top: [0.22, 0.23, 0.26, alpha * 0.86],
+            bot: [0.16, 0.17, 0.20, alpha * 0.91],
+            sheen: 0.08,
+            outer: [0.0, 0.0, 0.0, 0.42],
+            fresnelTop: [1.0, 1.0, 1.0, 0.22],
+            fresnelMid: [1.0, 1.0, 1.0, 0.10],
+            fresnelBot: [1.0, 1.0, 1.0, 0.09],
         };
     }
 }
@@ -156,8 +156,23 @@ export function drawSurface2D(cr, w, h, alpha, scale, opts) {
         cr.fill();
     }
 
-    // 2b. Ultra-subtle frosted micro-noise grain (eliminates 8-bit gradient banding on HiDPI)
+    // 2a. Subtle horizontal caustic glow along upper band of translucent glass docks
     const isGlassLike = style.startsWith('liquid') || style.startsWith('frosted');
+    if (isGlassLike && !highContrast) {
+        const causticH = Math.max(6, h * 0.28);
+        const caustic = new Cairo.LinearGradient(pad, pad, w - pad, pad);
+        const cAlpha = style.endsWith('-light') ? 0.16 : 0.10;
+        caustic.addColorStopRGBA(0.00, 1, 1, 1, 0.0);
+        caustic.addColorStopRGBA(0.28, 1, 1, 1, cAlpha * 0.45);
+        caustic.addColorStopRGBA(0.50, 1, 1, 1, cAlpha);
+        caustic.addColorStopRGBA(0.72, 1, 1, 1, cAlpha * 0.45);
+        caustic.addColorStopRGBA(1.00, 1, 1, 1, 0.0);
+        cr.setSource(caustic);
+        cr.rectangle(pad, pad, w - pad * 2, causticH);
+        cr.fill();
+    }
+
+    // 2b. Ultra-subtle frosted micro-noise grain (eliminates 8-bit gradient banding on HiDPI)
     if (isGlassLike && !highContrast) {
         try {
             cr.setSource(getNoisePattern());
