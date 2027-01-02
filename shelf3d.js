@@ -438,8 +438,8 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     // Lower rear edge with generous visible glass deck in front of the icons
     const shelfTop = Math.round(h * 0.44);
     const deckH = frontY - shelfTop;
-    // Wide ~51° angled bevel so trapezoid perspective stays clear even on wide docks
-    const inset = extendPanel ? 0 : Math.min(Math.round(deckH * 0.80), Math.round(w * 0.06));
+    // ~61° angled bevel matching classic 3D shelf perspective and docs
+    const inset = extendPanel ? 0 : Math.min(Math.round(deckH * 0.55), Math.round(w * 0.06));
     const cornerR = extendPanel ? 0 : Math.max(1, Math.round(1.5 * scale));
 
     const shadowGrad = new Cairo.LinearGradient(0, bottomY, 0, h);

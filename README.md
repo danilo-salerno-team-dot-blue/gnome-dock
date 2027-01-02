@@ -46,7 +46,7 @@ See [docs/themes.md](docs/themes.md) for the full 16-theme catalog, individual p
 | **[docs/themes.md](docs/themes.md)** | Full catalog of all 8 families / 16 Dark & Light themes and screenshot gallery |
 | **[docs/configuration.md](docs/configuration.md)** | All 17 GSettings keys, shortcuts, accessibility & blur notes, module map, development & releasing |
 | **[docs/architecture.html](docs/architecture.html)** | Interactive runtime architecture diagram ([SVG](assets/architecture.svg) · [PNG](assets/architecture.png)) |
-| **[CHANGELOG.md](CHANGELOG.md)** | Release history (`v1.5.3`) |
+| **[CHANGELOG.md](CHANGELOG.md)** | Release history (`v1.5.4`) |
 
 ## Disclaimer
 

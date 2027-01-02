@@ -4,6 +4,11 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.5.4] - 2027-01-02
+
+### Changed
+- **Calibrated bottom 3D shelf bevel to `~61°` (`shelf3d.js`)**: tuned `inset` from `deckH * 0.80` (`~51°`) to `deckH * 0.55` (`~61.2°`), matching the documented geometry and keeping etched seam separators aligned to the exact vanishing point automatically.
+
 ## [1.5.3] - 2027-01-02
 
 ### Changed
