@@ -4,6 +4,13 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.3.4] - 2027-01-02
+
+### Changed
+- **Shared anti-banding micro-grain on 3D Matte & Glass shelves (`surface2d.js`, `shelf3d.js`)**: exported the cached 96×96 deterministic grain tile and applied subtle tactile grain to *Matte* and *Glass* shelves (bottom and vertical) to remove 8-bit banding on HiDPI displays.
+- **2D lower depth lip & crisp Glass Light balance (`surface2d.js`, `shelf3d.js`)**: added a delicate 1 px lower depth lip on 2D docks (Dark and Light) and slightly strengthened *Glass Light* contrast and icon contact shadows.
+- **Consistent etched separator bevel across 2D Light themes (`stylesheet.css`)**: aligned *Sharp*, *Acrylic*, *Neutral*, *Liquid*, and *Slate* Light separators with the same etched seam bevel highlight.
+
 ## [1.3.3] - 2027-01-02
 
 ### Changed

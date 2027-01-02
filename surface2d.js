@@ -8,7 +8,7 @@ let cachedNoisePattern = null;
  * Lazily build and cache a tiny deterministic monochrome frosted-glass grain tile
  * (zero allocations after first call, removes 8-bit gradient banding on HiDPI).
  */
-function getNoisePattern() {
+export function getNoisePattern() {
     if (cachedNoisePattern)
         return cachedNoisePattern;
     const sz = 96;
@@ -274,4 +274,16 @@ export function drawSurface2D(cr, w, h, alpha, scale, opts) {
     cr.setSource(rim);
     cr.setLineWidth(Math.max(0.8, scale * 0.75));
     cr.stroke();
+
+    // 5. Subtle lower depth lip grounding the 2D bar without adding heavy chrome
+    if (!highContrast && h > 16 * scale) {
+        const lipH = Math.max(1, Math.round(scale * 1.1));
+        cr.save();
+        squirclePath(cr, pad, pad, w - pad * 2, h - pad * 2, r);
+        cr.clip();
+        cr.setSourceRGBA(0, 0, 0, isLight ? 0.08 : 0.22);
+        cr.rectangle(pad, h - pad - lipH, w - pad * 2, lipH);
+        cr.fill();
+        cr.restore();
+    }
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Cairo from 'cairo';
+import {getNoisePattern} from './surface2d.js';
 
 function drawRoundedBottomRect(cr, x, y, w, h, r) {
     const crR = Math.min(r, w / 2, h / 2);
@@ -293,37 +294,37 @@ function getShelfPalette(isDark, isWood, isMatte, isMetal) {
     }
     return {
         deckStops: [
-            [0.00, 0.95, 0.96, 0.99, 0.62],
-            [0.28, 0.78, 0.81, 0.86, 0.56],
-            [0.60, 0.67, 0.71, 0.77, 0.62],
-            [0.88, 0.86, 0.89, 0.93, 0.72],
-            [1.00, 0.97, 0.98, 1.00, 0.80],
+            [0.00, 0.94, 0.96, 0.99, 0.66],
+            [0.28, 0.77, 0.81, 0.86, 0.60],
+            [0.60, 0.65, 0.70, 0.76, 0.66],
+            [0.88, 0.84, 0.88, 0.92, 0.75],
+            [1.00, 0.96, 0.98, 1.00, 0.84],
         ],
-        horizon: [1.0, 1.0, 1.0, 0.34],
-        sheen: [0.94, 0.96, 1.0, 0.16],
-        contactStrength: 0.30,
+        horizon: [1.0, 1.0, 1.0, 0.36],
+        sheen: [0.94, 0.96, 1.0, 0.17],
+        contactStrength: 0.34,
         flare: [1.0, 1.0, 1.0],
         rung: [1.0, 1.0, 1.0, 1.25],
-        outerStroke: [0.18, 0.22, 0.28, 0.34],
-        innerRim: [1.0, 1.0, 1.0, 0.64],
+        outerStroke: [0.16, 0.20, 0.27, 0.36],
+        innerRim: [1.0, 1.0, 1.0, 0.68],
         lipStops: [
-            [0.00, 0.99, 0.99, 1.00, 0.90],
-            [0.28, 0.84, 0.87, 0.90, 0.82],
-            [0.78, 0.62, 0.65, 0.70, 0.84],
-            [1.00, 0.46, 0.49, 0.55, 0.88],
+            [0.00, 0.99, 0.99, 1.00, 0.92],
+            [0.28, 0.83, 0.86, 0.90, 0.86],
+            [0.78, 0.59, 0.63, 0.69, 0.88],
+            [1.00, 0.43, 0.47, 0.53, 0.92],
         ],
-        crease: [1.0, 1.0, 1.0, 0.86],
-        bottomEdge: [0.24, 0.27, 0.32, 0.30],
-        shadowAlpha: 0.44,
+        crease: [1.0, 1.0, 1.0, 0.88],
+        bottomEdge: [0.20, 0.24, 0.30, 0.34],
+        shadowAlpha: 0.46,
         sideDeck: [
-            [0.00, 0.95, 0.96, 0.99, 0.62],
-            [0.45, 0.70, 0.74, 0.80, 0.60],
-            [1.00, 0.97, 0.98, 1.00, 0.80],
+            [0.00, 0.94, 0.96, 0.99, 0.66],
+            [0.45, 0.69, 0.73, 0.79, 0.64],
+            [1.00, 0.96, 0.98, 1.00, 0.84],
         ],
         sideLip: [
-            [0.00, 0.46, 0.49, 0.55, 0.88],
-            [0.72, 0.84, 0.87, 0.90, 0.82],
-            [1.00, 0.99, 0.99, 1.00, 0.90],
+            [0.00, 0.43, 0.47, 0.53, 0.92],
+            [0.72, 0.83, 0.86, 0.90, 0.86],
+            [1.00, 0.99, 0.99, 1.00, 0.92],
         ],
     };
 }
@@ -446,10 +447,18 @@ function drawBottomShelf3D(cr, w, h, alpha, scale, ctx) {
     cr.setSource(deckGrad);
     cr.fill();
 
-    if (isWood)
+    if (isWood) {
         drawWoodGrain(cr, 0, shelfTop, w, deckH, alpha, scale, isDark, false, false);
-    else if (isMetal)
+    } else if (isMetal) {
         drawBrushedMetal(cr, 0, shelfTop, w, deckH, alpha, scale, isDark, false, false);
+    } else if (!ctx.highContrast) {
+        try {
+            cr.setSource(getNoisePattern());
+            cr.paintWithAlpha((isMatte ? (isDark ? 0.36 : 0.28) : (isDark ? 0.24 : 0.20)) * alpha);
+        } catch {
+            // Skip grain cleanly if unavailable
+        }
+    }
 
     if (!isMatte) {
         const horizonGrad = new Cairo.LinearGradient(0, shelfTop, 0, shelfTop + deckH * 0.56);
@@ -659,10 +668,18 @@ function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
     cr.setSource(deckGrad);
     cr.fill();
 
-    if (isWood)
+    if (isWood) {
         drawWoodGrain(cr, Math.min(backX, innerFrontX), 0, deckW, h, alpha, scale, isDark, true, false);
-    else if (isMetal)
+    } else if (isMetal) {
         drawBrushedMetal(cr, Math.min(backX, innerFrontX), 0, deckW, h, alpha, scale, isDark, true, false);
+    } else if (!ctx.highContrast) {
+        try {
+            cr.setSource(getNoisePattern());
+            cr.paintWithAlpha((isMatte ? (isDark ? 0.36 : 0.28) : (isDark ? 0.24 : 0.20)) * alpha);
+        } catch {
+            // Skip grain cleanly if unavailable
+        }
+    }
 
     if (!isMatte) {
         const sheenGrad = new Cairo.LinearGradient(0, 0, 0, h);

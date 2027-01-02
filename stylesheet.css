@@ -647,7 +647,8 @@
 
 .gd-style-sharp-light .gd-separator,
 .gd-style-sharp-light .gd-running-separator {
-    background-color: rgba(0, 0, 0, 0.16);
+    background-color: rgba(0, 0, 0, 0.18);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.60);
 }
 
 .gd-style-sharp-light .gd-apps-tile {
@@ -704,7 +705,8 @@
 
 .gd-style-acrylic-light .gd-separator,
 .gd-style-acrylic-light .gd-running-separator {
-    background-color: rgba(0, 0, 0, 0.14);
+    background-color: rgba(0, 0, 0, 0.16);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.58);
 }
 
 .gd-style-acrylic-light .gd-apps-tile {
@@ -762,7 +764,8 @@
 
 .gd-style-neutral-light .gd-separator,
 .gd-style-neutral-light .gd-running-separator {
-    background-color: rgba(0, 0, 0, 0.16);
+    background-color: rgba(0, 0, 0, 0.18);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.62);
 }
 
 /* ---------- LIQUID GLASS (TRANSLUCENT CAPSULE) ---------- */
@@ -810,6 +813,7 @@
 .gd-style-liquid-light .gd-separator,
 .gd-style-liquid-light .gd-running-separator {
     background-color: rgba(0, 0, 0, 0.18);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.64);
 }
 
 .gd-style-liquid-light .gd-apps-tile {
@@ -883,6 +887,30 @@
 .gd-style-slate-light .gd-separator,
 .gd-style-slate-light .gd-running-separator {
     background-color: rgba(0, 0, 0, 0.18);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.60);
+}
+
+.gd-style-sharp-light.gd-pos-left .gd-separator,
+.gd-style-sharp-light.gd-pos-right .gd-separator,
+.gd-style-acrylic-light.gd-pos-left .gd-separator,
+.gd-style-acrylic-light.gd-pos-right .gd-separator,
+.gd-style-neutral-light.gd-pos-left .gd-separator,
+.gd-style-neutral-light.gd-pos-right .gd-separator,
+.gd-style-liquid-light.gd-pos-left .gd-separator,
+.gd-style-liquid-light.gd-pos-right .gd-separator,
+.gd-style-slate-light.gd-pos-left .gd-separator,
+.gd-style-slate-light.gd-pos-right .gd-separator,
+.gd-style-sharp-light.gd-pos-left .gd-running-separator,
+.gd-style-sharp-light.gd-pos-right .gd-running-separator,
+.gd-style-acrylic-light.gd-pos-left .gd-running-separator,
+.gd-style-acrylic-light.gd-pos-right .gd-running-separator,
+.gd-style-neutral-light.gd-pos-left .gd-running-separator,
+.gd-style-neutral-light.gd-pos-right .gd-running-separator,
+.gd-style-liquid-light.gd-pos-left .gd-running-separator,
+.gd-style-liquid-light.gd-pos-right .gd-running-separator,
+.gd-style-slate-light.gd-pos-left .gd-running-separator,
+.gd-style-slate-light.gd-pos-right .gd-running-separator {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.60);
 }
 
 .gd-style-slate-light .gd-apps-tile {
