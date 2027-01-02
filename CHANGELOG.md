@@ -4,6 +4,15 @@ All notable changes to **GNOME Dock** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/) via `version-name` in `metadata.json`.
 
+## [1.3.0] - 2027-01-02
+
+### Added
+- **Interactive macOS-style dock resize handle**: drag the subtle edge grip (works on Bottom, Left, and Right — even when Trash and Show Applications are hidden) or drag the dock separator to resize icons smoothly in real time using native Wayland `NS_RESIZE`/`EW_RESIZE` cursors (`Clutter.CursorType`). Double-click resets icon size to `46 px`; writes to GSettings once on release.
+
+### Fixed
+- **Dense vertical dock auto-resize (zero overflow)**: lowered `MIN_ICON_SIZE` from `22 px` to `12 px` with an ultra-compact layout tier (`< 22 px`) so Left/Right docks with 25–40+ icons auto-shrink cleanly inside the monitor bounds and bevels instead of overflowing off the bottom edge.
+- **Left / Right 3D perspective shelf proportions (`shelf3d.js`)**: widened vertical shelf deck coverage (`backX` at `78%` / `22%` instead of `44%`), refined lip thickness, and tightened end bevel insets so icons sit grounded on the glass deck instead of hanging past the edge.
+
 ## [1.2.1] - 2027-01-02
 
 ### Changed

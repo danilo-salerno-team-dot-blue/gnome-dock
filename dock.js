@@ -46,7 +46,8 @@ const ANIMATION_TIME_MS = 180;
 const HOVER_ANIMATION_MS = 135;
 const EDGE_TRIGGER_SIZE = 4;
 const MAX_INDICATOR_DOTS = 4;
-const MIN_ICON_SIZE = 22;
+const MIN_ICON_SIZE = 12;
+const DEFAULT_ICON_SIZE = 46;
 const SCREEN_EDGE_GUTTER = 20;
 
 const ACCENT_CLASSES = {
@@ -287,6 +288,13 @@ export class ShelfDock {
         this._intellihide = null;
         this._edgeTrigger = null;
         this._badgeMonitor = null;
+        this._resizeHandle = null;
+        this._resizeGrip = null;
+        this._resizeSignals = [];
+        this._resizeStageId = 0;
+        this._isResizing = false;
+        this._resizeStartCoord = 0;
+        this._resizeStartSize = this._preferredIconSize;
         this._isDragging = false;
         this._dropTargetButton = null;
 
@@ -345,16 +353,20 @@ export class ShelfDock {
 
     _getLayoutMetrics(iconSize = this._effectiveIconSize) {
         const compact = iconSize < 36;
+        const ultraCompact = iconSize < 22;
         const is3D = this._isShelf3D;
 
-        // Balanced icon rhythm (~12.5-13.6% visual gap)
-        const btnPad = compact ? 2 : 3;
+        // Balanced icon rhythm (~12.5-13.6% visual gap); tighten further below 22px
+        // so very dense vertical docks still fit inside the monitor with clean bevels.
+        const btnPad = ultraCompact ? 1 : (compact ? 2 : 3);
         const spacing = 0;
         const slotSize = iconSize + btnPad * 2;
 
         // Dedicated indicator lane outside the button (prevents overlap at any icon size)
         // On 3D shelves, leave generous visible glass deck depth in front of icons
-        const dotLane = is3D ? (compact ? 14 : 20) : 7;
+        const dotLane = is3D
+            ? (ultraCompact ? 10 : (compact ? 14 : 20))
+            : (ultraCompact ? 5 : 7);
 
         let borderStart = 0;
         let borderEnd = 0;
@@ -364,11 +376,11 @@ export class ShelfDock {
         let borderRadius = 0;
 
         if (is3D) {
-            // Leave visible angled trapezoid side bevels even on wide docks
-            padMain = this._extendPanel ? 16 : (compact ? 16 : 22);
-            padCrossStart = compact ? 6 : 8;
+            // Leave visible angled trapezoid side bevels even on wide/dense docks
+            padMain = this._extendPanel ? 12 : (ultraCompact ? 10 : (compact ? 16 : 22));
+            padCrossStart = ultraCompact ? 4 : (compact ? 6 : 8);
             // Anchor the front lip cleanly flush to the monitor edge
-            padCrossEnd = compact ? 3 : 4;
+            padCrossEnd = ultraCompact ? 2 : (compact ? 3 : 4);
         } else if (this._dockStyle.startsWith('minimal')) {
             borderStart = 0;
             borderEnd = 0;
@@ -626,6 +638,10 @@ export class ShelfDock {
             this._contentBox.add_child(this._footerBox);
         }
 
+        this._buildResizeHandle();
+        if (this._separator)
+            this._attachResizeBehavior(this._separator);
+
         this._applySurfaceStyle();
 
         this._tooltip = new DockTooltip(() => ({
@@ -665,7 +681,7 @@ export class ShelfDock {
             // Continuous cursor-tracking capsule fisheye magnification + workspace scroll
             [this._actor, this._actor.connect('captured-event', (_a, event) => {
                 const type = event.type();
-                if (this._hoverAnimation && !this._isDragging && this._menuOpenCount === 0 &&
+                if (this._hoverAnimation && !this._isDragging && !this._isResizing && this._menuOpenCount === 0 &&
                     type === Clutter.EventType.MOTION) {
                     const [stageX, stageY] = event.get_coords();
                     this._applyFisheyeAt(stageX, stageY);
@@ -838,6 +854,152 @@ export class ShelfDock {
         this._actor.set_style(`background-color: transparent; border: none; ${radiusRule} ${sizeRule}`);
         this._syncBlurEffect();
         this._surfaceCanvas?.queue_repaint();
+    }
+
+    _buildResizeHandle() {
+        const isVert = this._isVertical;
+        this._resizeHandle = new St.Widget({
+            style_class: 'gd-resize-handle',
+            layout_manager: new Clutter.BinLayout(),
+            reactive: true,
+            track_hover: true,
+            x_expand: !isVert,
+            y_expand: isVert,
+            x_align: this._position === 'left'
+                ? Clutter.ActorAlign.END
+                : this._position === 'right'
+                    ? Clutter.ActorAlign.START
+                    : Clutter.ActorAlign.FILL,
+            y_align: isVert
+                ? Clutter.ActorAlign.FILL
+                : Clutter.ActorAlign.START,
+        });
+        this._resizeHandle.set_style(isVert ? 'width: 8px;' : 'height: 8px;');
+
+        this._resizeGrip = new St.Widget({
+            style_class: 'gd-resize-grip',
+            reactive: false,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._resizeGrip.set_style(isVert
+            ? 'width: 3px; height: 34px;'
+            : 'width: 34px; height: 3px;');
+        this._resizeHandle.add_child(this._resizeGrip);
+        this._actor.add_child(this._resizeHandle);
+
+        this._attachResizeBehavior(this._resizeHandle);
+    }
+
+    _attachResizeBehavior(actor) {
+        actor.reactive = true;
+        const cursor = this._isVertical
+            ? Clutter.CursorType.EW_RESIZE
+            : Clutter.CursorType.NS_RESIZE;
+        if (typeof actor.set_cursor_type === 'function')
+            actor.set_cursor_type(cursor);
+
+        this._resizeSignals.push(
+            [actor, actor.connect('button-press-event', (_a, event) => {
+                if (event.get_button() !== Clutter.BUTTON_PRIMARY)
+                    return Clutter.EVENT_PROPAGATE;
+                if ((event.get_click_count?.() ?? 1) >= 2) {
+                    this._preferredIconSize = DEFAULT_ICON_SIZE;
+                    this._applyLiveIconSize();
+                    this._settings.set_int('icon-size', DEFAULT_ICON_SIZE);
+                    return Clutter.EVENT_STOP;
+                }
+                const [sx, sy] = event.get_coords();
+                this._startResizeDrag(sx, sy);
+                return Clutter.EVENT_STOP;
+            })]
+        );
+    }
+
+    _startResizeDrag(startX, startY) {
+        this._stopResizeDrag(false);
+        this._isResizing = true;
+        this._hideTooltip();
+        this._resetHoverTransforms();
+        this._resizeStartCoord = this._isVertical ? startX : startY;
+        this._resizeStartSize = this._preferredIconSize;
+        this._resizeHandle?.add_style_class_name('gd-resizing');
+
+        this._resizeStageId = global.stage.connect('captured-event', (_stage, event) => {
+            const type = event.type();
+            if (type === Clutter.EventType.MOTION) {
+                const [x, y] = event.get_coords();
+                const coord = this._isVertical ? x : y;
+                const scale = this._getScaleFactor();
+                // Growing direction: UP on bottom dock, RIGHT on left dock, LEFT on right dock
+                const rawDelta = this._position === 'left'
+                    ? (coord - this._resizeStartCoord)
+                    : (this._resizeStartCoord - coord);
+                const nextPref = Math.max(24, Math.min(64,
+                    Math.round((this._resizeStartSize + rawDelta / scale) / 2) * 2
+                ));
+                if (nextPref !== this._preferredIconSize) {
+                    this._preferredIconSize = nextPref;
+                    this._applyLiveIconSize();
+                }
+                return Clutter.EVENT_STOP;
+            }
+            if (type === Clutter.EventType.BUTTON_RELEASE) {
+                this._stopResizeDrag(true);
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+    }
+
+    _stopResizeDrag(persist) {
+        if (this._resizeStageId) {
+            global.stage.disconnect(this._resizeStageId);
+            this._resizeStageId = 0;
+        }
+        if (this._isResizing) {
+            this._isResizing = false;
+            this._resizeHandle?.remove_style_class_name('gd-resizing');
+            if (persist && this._settings && !this._destroyed &&
+                this._settings.get_int('icon-size') !== this._preferredIconSize) {
+                this._settings.set_int('icon-size', this._preferredIconSize);
+            }
+        }
+    }
+
+    _applyLiveIconSize() {
+        if (this._destroyed || !this._actor)
+            return;
+
+        this._effectiveIconSize = this._computeEffectiveIconSize(
+            this._appButtons.size,
+            Boolean(this._runningSep)
+        );
+        const m = this._getLayoutMetrics();
+        const btnStyle = `padding: ${m.btnPad}px; width: ${m.slotSize}px; height: ${m.slotSize}px; border-radius: ${m.btnRadius}px;`;
+        const laneStyle = this._isVertical
+            ? `width: ${m.dotLane}px;`
+            : `height: ${m.dotLane}px;`;
+
+        this._appsBox?.set_style(`spacing: ${m.spacing}px;`);
+        this._footerBox?.set_style(`spacing: ${m.spacing}px;`);
+        if (this._separator)
+            this._styleSeparator(this._separator, m);
+        if (this._runningSep)
+            this._styleSeparator(this._runningSep, m);
+
+        for (const item of this._appButtons.values()) {
+            item.button.set_style(btnStyle);
+            if (item.iconActor && 'icon_size' in item.iconActor)
+                item.iconActor.icon_size = this._effectiveIconSize;
+            this._updateShelfReflectionGeometry(item.reflection, this._effectiveIconSize);
+            item.dotsBox?.set_style(laneStyle);
+        }
+
+        this._syncFooterIconSizes();
+        this._applySurfaceStyle();
+        this._updateGeometry();
+        this._queueShelfRepaint(true);
     }
 
     _drawShelf3D(area) {
@@ -2203,6 +2365,7 @@ export class ShelfDock {
             app,
             container,
             button,
+            iconActor,
             reflection,
             badgeLabel,
             progressTrack,
@@ -2877,6 +3040,11 @@ export class ShelfDock {
 
         if (this._appsButton)
             this._appsButton._delegate = null;
+
+        this._stopResizeDrag(false);
+        this._disconnectPairs(this._resizeSignals);
+        this._resizeHandle = null;
+        this._resizeGrip = null;
 
         this._disconnectPairs(this._trashSignals);
         this._disconnectPairs(this._appsBtnSignals);

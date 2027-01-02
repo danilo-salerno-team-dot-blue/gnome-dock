@@ -801,6 +801,7 @@ export default class ShelfDockPrefs extends ExtensionPreferences {
             ['Super + 1–9 / Ctrl + Super + 1–9', 'Switch to pinned app or open a new window'],
             ['Ctrl + Click / Middle-click', 'Open a new window of any app'],
             ['Scroll over an icon / dock', 'Cycle an app’s open windows, or switch workspaces on empty dock space'],
+            ['Drag dock edge grip / separator', 'Resize icons smoothly (double-click to reset to default)'],
             ['Drag icons', 'Reorder favorites, drag from App Grid to pin, drop on Show Apps to unpin'],
         ]) {
             tipsGroup.add(new Adw.ActionRow({title, subtitle}));

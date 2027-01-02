@@ -2,7 +2,7 @@
   "uuid": "shelf-dock@danilo-salerno.github.io",
   "name": "Shelf Dock",
   "description": "A lightweight dock extension for GNOME Shell 48–51 featuring native shell styling, live system accent sync, VSync-locked wave magnification, intellihide, unread badges, download progress bars, live Trash, and Libadwaita preferences — with 24 Dark and Light themes across 3D Glass, Wood, Brushed Metal, Matte Shelf, Classic, Frosted, Liquid Glass, Neutral Dock, Slate Tray, Sharp Corners, Acrylic Bar, and Floating Minimal.",
-  "version-name": "1.2.1",
+  "version-name": "1.3.0",
   "shell-version": [
     "48",
     "49",

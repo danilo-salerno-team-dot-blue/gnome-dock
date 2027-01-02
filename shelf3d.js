@@ -609,13 +609,15 @@ function drawSideShelf3D(cr, w, h, alpha, scale, isLeft, ctx) {
     const {isDark, isWood, isMatte, isMetal, extendPanel} = ctx;
     const pal = getShelfPalette(isDark, isWood, isMatte, isMetal);
     const shadowW = Math.max(2, Math.round(2 * scale));
-    const lipW = Math.max(Math.round(8 * scale), Math.min(Math.round(10 * scale), Math.round(w * 0.11)));
+    const lipW = Math.max(Math.round(5 * scale), Math.min(Math.round(8 * scale), Math.round(w * 0.11)));
 
     const outerX = isLeft ? shadowW : w - shadowW;
     const innerFrontX = isLeft ? outerX + lipW : outerX - lipW;
-    const backX = isLeft ? w - Math.round(w * 0.44) : Math.round(w * 0.44);
+    // Extend the vertical shelf deck generously beneath the full icon slot (~78% of w),
+    // matching the bottom shelf proportion so icons never hang off the glass edge.
+    const backX = isLeft ? Math.round(w * 0.78) : Math.round(w * 0.22);
     const deckW = Math.abs(backX - innerFrontX);
-    const inset = extendPanel ? 0 : Math.min(Math.round(deckW * 0.80), Math.round(h * 0.06));
+    const inset = extendPanel ? 0 : Math.min(Math.round(deckW * 0.42), Math.round(h * 0.024));
 
     const shadowGrad = isLeft
         ? new Cairo.LinearGradient(outerX, 0, 0, 0)
